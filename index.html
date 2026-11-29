@@ -1441,6 +1441,11 @@ body.tema-loja .nav button.tab-btn.active, body.tema-loja .nav button.tab-btn.on
 .rbx-bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rbx-bts .btn{margin:0}.rbx-pri{border-color:var(--c3);color:var(--c3);font-weight:700}
 #tab-recomeco .rbx,#tab-rep .rbx{margin-bottom:12px}
 
+.bi-grid{display:flex;flex-wrap:wrap;gap:6px}.bi-livro{width:100%;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.bi-c{position:relative;min-width:46px;height:42px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.bi-c small{position:absolute;top:1px;right:4px;font-size:10px;color:var(--ok)}.bi-c.lido{background:color-mix(in srgb,var(--ok) 22%,var(--panel));border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.bi-c.prox{outline:2px dashed var(--c3);outline-offset:1px}.bi-c.sel{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.bi-c.lido.sel{background:var(--bad);border-color:var(--bad);color:#fff;text-decoration:line-through}
+
 </style>
 </head>
 <body>
@@ -4361,7 +4366,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '10.5';
+const APP_VERSAO = '10.6';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13444,6 +13449,7 @@ CEL_NOVIDADES['10.2'] = ['🤖 Fontes do robô mostram criptos e índices; o pla
 CEL_NOVIDADES['10.3'] = ['🤖 Botão Análise em cada cartão (ações, FIIs, ETFs, Tesouro e criptos): nota, margem de segurança, como se comportou e cenários para 6 e 12 meses'];
 CEL_NOVIDADES['10.4'] = ['🙏 Devoção de hoje em Leituras: como você está, gratidão, momento de oração, desafio do dia e versículo para memorizar', '🙌 Pedidos de oração com "Deus respondeu" e testemunho', '📅 Calendário do mês com dias seguidos e noites com a Helen', '🖼️ Frase do dia vira card para o WhatsApp e o Status', '🗂️ Meu caderno: tudo o que você escreveu, com busca'];
 CEL_NOVIDADES['10.5'] = ['🤖 Robô das dívidas (em Recomeço): qual atacar primeiro, quando fica livre e quanto propor nos acordos', '🤖 Robô da representação: clientes que sumiram, comissão atrasada, quem deixa mais comissão e o ritmo do mês', '🤖 Robô da casa (Painel e Início): como o mês deve fechar, contas que subiram, assinaturas e meses pesados', '🔤 Fontes do robô de investimentos com os nomes novos (CNBC, Nasdaq) e as duas rodadas do dia'];
+CEL_NOVIDADES['10.6'] = ['✝️ A caixinha da Bíblia agora abre a lista de capítulos: marque um ou vários, de hoje ou de ontem (e desmarque se errar)'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -15233,6 +15239,43 @@ if (CELULAR && typeof INI_BLOCOS !== 'undefined') {
 }
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-rbx-tg]'); if (!t) return; e.stopPropagation(); ui.rbxFechado = ui.rbxFechado || {}; ui.rbxFechado[t.dataset.rbxTg] = !rbxFechado(t.dataset.rbxTg); try { lsSet('rbx-fechado', JSON.stringify(ui.rbxFechado)); } catch (er) { /* */ } renderAll(); }, true);
 try { ui.rbxFechado = JSON.parse(lsGet('rbx-fechado') || '{}'); } catch (e) { ui.rbxFechado = {}; }
+
+/* ---------- 10.6 · marcar a leitura da Bíblia pela caixinha (vários capítulos, hoje ou ontem) ---------- */
+function biLidos(p) { return (db.diario || []).filter((x) => x.quem === leiQ && x.tipo === 'leitura' && x.plano === p.id); }
+function biAbrir() {
+  const p = leiPlano(); if (!p) { const bt = document.querySelector('[data-md-planos-lei]'); if (bt) return bt.click(); return toast('Escolha um plano da Bíblia primeiro'); }
+  const pr = mdProgresso(p); const L = biLidos(p); const lido = new Map(L.map((x) => [x.dia, x]));
+  const ini = Math.max(0, pr.prox - 6), fim = Math.min(pr.total - 1, pr.prox + 9);
+  ui.biSel = new Set(); ui.biQuando = ui.biQuando || 'hoje';
+  const chips = []; let livroAnt = null;
+  for (let i = ini; i <= fim; i++) { const cap = (pr.dias[i] || [])[0]; if (!cap) continue; const [b, c] = cap;
+    if (b !== livroAnt) { chips.push(`<div class="bi-livro">${esc(MD_LIVROS[b][0])}</div>`); livroAnt = b; }
+    const x = lido.get(i); chips.push(`<button class="bi-c ${x ? 'lido' : ''} ${i === pr.prox ? 'prox' : ''}" data-bi-dia="${i}" title="${x ? `lido em ${dmy(x.data)}` : ''}">${c}${x ? '<small>✓</small>' : ''}</button>`); }
+  vgJanela(`<div class="bi"><h3 style="margin:0 0 4px">✝️ O que você leu?</h3><p class="dv-s" style="margin:0 0 8px">${esc(p.nome)} · toque nos capítulos que leu. Pode marcar vários. Os que têm ✓ já estão registrados (toque para desmarcar).</p>
+    <div class="bi-grid">${chips.join('')}</div>
+    <div class="dv-chips sm" style="margin-top:12px"><span class="dv-s" style="margin:0 6px 0 0;align-self:center">Quando leu:</span>${[['hoje', 'Hoje'], ['ontem', 'Ontem']].map(([k, n]) => `<button class="${ui.biQuando === k ? 'on' : ''}" data-bi-quando="${k}">${n}</button>`).join('')}</div>
+    <p class="dv-s">Provérbios ${+hoje().slice(8, 10)} vai junto: o dia conta como Bíblia lida.</p>
+    <div class="row" style="gap:6px;margin-top:10px"><button class="btn primary" data-bi-ok>Salvar</button><button class="btn" data-bi-cancel>Cancelar</button></div></div>`);
+}
+function biSalvar() {
+  const p = leiPlano(); if (!p) return; const pr = mdProgresso(p); const L = biLidos(p); const d = ui.biQuando === 'ontem' ? addDias(hoje(), -1) : hoje();
+  let add = 0, rem = 0;
+  [...(ui.biSel || [])].forEach((i) => { const ja = L.filter((x) => x.dia === i);
+    if (ja.length) { db.diario = db.diario.filter((x) => !ja.includes(x)); rem++; }
+    else { db.diario.push({ id: uid(), quem: leiQ, data: d, tipo: 'leitura', plano: p.id, dia: i, ref: mdRef(pr.dias[i]) }); add++; if (i === pr.total - 1) leiAdd({ tipo: 'fimplano', ref: p.nome }); } });
+  if (add && !mdDe(leiQ, 'dia').some((x) => x.data === d)) db.diario.push({ id: uid(), quem: leiQ, data: d, tipo: 'dia' });
+  vgFecharJanela(); if (add || rem) { changed(); toast(add ? `✝️ ${add} ${add === 1 ? 'capítulo registrado' : 'capítulos registrados'}${d !== hoje() ? ' em ontem' : ''}` : 'Leitura desmarcada'); }
+}
+document.addEventListener('click', (e) => {
+  let t;
+  if ((t = e.target.closest('[data-lei-it="biblia"], [data-bi-abrir]'))) { e.stopPropagation(); e.preventDefault(); if (CELULAR && typeof celFecharFolha === 'function' && ui.tab !== 'leit') { celFecharFolha(); } biAbrir(); return; }
+  if ((t = e.target.closest('[data-bi-dia]'))) { const i = +t.dataset.biDia; ui.biSel = ui.biSel || new Set(); if (ui.biSel.has(i)) ui.biSel.delete(i); else ui.biSel.add(i); t.classList.toggle('sel', ui.biSel.has(i)); return; }
+  if ((t = e.target.closest('[data-bi-quando]'))) { ui.biQuando = t.dataset.biQuando; $$('[data-bi-quando]').forEach((b) => b.classList.toggle('on', b === t)); return; }
+  if (e.target.closest('[data-bi-ok]')) return biSalvar();
+  if (e.target.closest('[data-bi-cancel]')) return vgFecharJanela();
+}, true);
+// o passo 1 da Devoção de hoje também abre a lista
+{ const _dch = dvCardHoje; dvCardHoje = function () { return _dch().replace("Marque no cartão da Bíblia, logo abaixo, quando ler.", '<button class="dv-link" data-bi-abrir>Marcar o que li ›</button>').replace('Lido hoje ✓', 'Lido hoje ✓ <button class="dv-link" data-bi-abrir>Editar</button>'); }; }
 
 /* ---------- início ---------- */
 (async function boot() {
