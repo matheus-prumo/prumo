@@ -1,9 +1,26 @@
 // Prumo no celular: guarda o app para abrir sem internet, recebe o que é compartilhado e avisa das contas.
 // Só guarda os arquivos do próprio app; os dados ficam no celular e no OneDrive.
-const CACHE = 'prumo-app-v2';
+// v3: atualiza todas as cópias guardadas e, sem internet, abre sempre a cópia MAIS NOVA (nunca uma antiga).
+const CACHE = 'prumo-app-v3';
 const ARQS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQS)).then(() => self.skipWaiting())); });
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('prumo-app-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+// número da versão escrito dentro da página (APP_VERSAO = '10.3')
+function versao(txt) { const m = /APP_VERSAO\s*=\s*'([0-9.]+)'/.exec(txt || ''); return m ? m[1].split('.').map(Number) : [0]; }
+function maior(a, b) { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0; } return false; }
+async function guardar(c, r) { // guarda a página nova nas duas chaves usadas para abrir o app
+  try { const txt = await r.text(); const h = { headers: { 'Content-Type': 'text/html; charset=utf-8' } };
+    await Promise.all([c.put('index.html', new Response(txt, h)), c.put('./', new Response(txt, h))]); } catch (err) { /* */ }
+}
+async function maisNova(c) { // entre as cópias guardadas, devolve a de versão mais alta
+  let melhor = null, vm = [0];
+  for (const k of ['index.html', './']) {
+    const r = await c.match(k); if (!r) continue;
+    const txt = await r.text(); const v = versao(txt);
+    if (!melhor || maior(v, vm)) { melhor = txt; vm = v; }
+  }
+  return melhor === null ? null : new Response(melhor, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   // "Compartilhar com o Prumo": guarda o texto e a foto e abre o app
@@ -24,11 +41,16 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate') {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
+      const rede = fetch(e.request, { cache: 'no-store' }).then((r) => { if (r.ok && !r.redirected) e.waitUntil(guardar(c, r.clone())); return r; });
+      rede.catch(() => {});
       try {
-        const r = await Promise.race([fetch(e.request, { cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej(new Error('lento')), 4000))]);
-        if (r.ok) c.put('index.html', r.clone());
-        return r;
-      } catch (err) { return (await c.match('index.html')) || (await c.match('./')) || Response.error(); }
+        // internet lenta: espera até 10 s pela versão nova antes de abrir a guardada
+        const r = await Promise.race([rede, new Promise((_, rej) => setTimeout(() => rej(new Error('lento')), 10000))]);
+        if (r.ok) return r;
+        return (await maisNova(c)) || r; // site com erro: abre a cópia guardada
+      } catch (err) {
+        return (await maisNova(c)) || rede.catch(() => Response.error());
+      }
     })());
     return;
   }
