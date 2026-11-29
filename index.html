@@ -1428,6 +1428,19 @@ body.tema-loja .nav button.tab-btn.active, body.tema-loja .nav button.tab-btn.on
 .dv-share-w canvas{display:block;width:100%;max-width:360px;margin:10px auto 0;border-radius:12px;box-shadow:var(--shadow)}
 .dv-share-w .dv-chips button{width:42px;height:34px;padding:0;font:700 14px Georgia,serif;border:2px solid transparent}.dv-share-w .dv-chips button.on{border-color:var(--accent)}
 
+/* 10.5 · robôs das abas */
+.rbx{border:1px solid color-mix(in srgb,var(--c3) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--c3) 7%,var(--panel)),var(--panel))}
+.rbx-h{display:flex;align-items:center;gap:8px;margin-bottom:2px}.rbx-h>b{font-size:15.5px;flex:1}
+.rbx-pill{font-size:11px;border-radius:20px;padding:2px 9px;background:var(--panel-2);color:var(--muted);font-weight:600}
+.rbx-tg{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;min-width:30px;height:26px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.rbx-it{display:flex;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:13.4px;line-height:1.45}.rbx-it:first-of-type{border-top:0}
+.rbx-ic{font-size:17px;width:22px;flex:none;text-align:center}.rbx-it>span:last-child{flex:1;min-width:0}
+.rbx-m{color:var(--muted);font-size:12.3px}.rbx .good{color:var(--ok)}.rbx .bad{color:var(--bad)}.rbx .warn{color:var(--warn)}
+.rbx-bar{position:relative;height:8px;border-radius:5px;background:var(--line);margin:6px 0 3px}.rbx-bar i{display:block;height:100%;border-radius:5px;background:var(--ok)}
+.rbx-bar s{position:absolute;top:-3px;width:2px;height:14px;background:var(--fg);opacity:.55;text-decoration:none}
+.rbx-bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rbx-bts .btn{margin:0}.rbx-pri{border-color:var(--c3);color:var(--c3);font-weight:700}
+#tab-recomeco .rbx,#tab-rep .rbx{margin-bottom:12px}
+
 </style>
 </head>
 <body>
@@ -4348,7 +4361,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '10.4';
+const APP_VERSAO = '10.5';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13430,6 +13443,7 @@ CEL_NOVIDADES['10.1'] = ['🤖 Robô Investidor (Investimentos › 🤖 Robô): 
 CEL_NOVIDADES['10.2'] = ['🤖 Fontes do robô mostram criptos e índices; o placar compara com a média do mercado'];
 CEL_NOVIDADES['10.3'] = ['🤖 Botão Análise em cada cartão (ações, FIIs, ETFs, Tesouro e criptos): nota, margem de segurança, como se comportou e cenários para 6 e 12 meses'];
 CEL_NOVIDADES['10.4'] = ['🙏 Devoção de hoje em Leituras: como você está, gratidão, momento de oração, desafio do dia e versículo para memorizar', '🙌 Pedidos de oração com "Deus respondeu" e testemunho', '📅 Calendário do mês com dias seguidos e noites com a Helen', '🖼️ Frase do dia vira card para o WhatsApp e o Status', '🗂️ Meu caderno: tudo o que você escreveu, com busca'];
+CEL_NOVIDADES['10.5'] = ['🤖 Robô das dívidas (em Recomeço): qual atacar primeiro, quando fica livre e quanto propor nos acordos', '🤖 Robô da representação: clientes que sumiram, comissão atrasada, quem deixa mais comissão e o ritmo do mês', '🤖 Robô da casa (Painel e Início): como o mês deve fechar, contas que subiram, assinaturas e meses pesados', '🔤 Fontes do robô de investimentos com os nomes novos (CNBC, Nasdaq) e as duas rodadas do dia'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -14422,9 +14436,9 @@ document.addEventListener('click', (ev) => { if (!ev.target.closest('[data-fi-ad
 async function roboDetalhes() {
   vgJanela('<h3 style="margin:0">🤖 Robô do Prumo</h3><p class="small muted">Buscando…</p>');
   let R = null; try { R = await roboAtualizar(true); } catch (e) {}
-  const nomes = { acoes: '📈 Ações (Fundamentus)', fiis: '🏢 FIIs: liquidez e vacância (Fundamentus)', tesouro: '📜 Tesouro Direto (Tesouro Transparente)', etfus: '🌎 ETFs do exterior (Yahoo)' };
+  const nomes = { acoes: '📈 Ações (Fundamentus)', fiis: '🏢 FIIs: liquidez e vacância (Fundamentus)', tesouro: '📜 Tesouro Direto (Tesouro Transparente / Tesouro Direto)', etfus: '🌎 ETFs do exterior (Yahoo)' };
   const C = cvmCache(); const FU = fundosDados();
-  vgJanela(`<h3 style="margin:0 0 6px">🤖 Robô do Prumo</h3><p class="small muted" style="margin:0 0 8px">Roda sozinho no seu GitHub nos dias úteis, às 19h40, e guarda os dados junto com o Prumo.</p>
+  vgJanela(`<h3 style="margin:0 0 6px">🤖 Robô do Prumo</h3><p class="small muted" style="margin:0 0 8px">Roda sozinho no seu GitHub nos dias úteis, às 9h20 e às 19h40, e guarda os dados junto com o Prumo.</p>
     ${R ? Object.entries(nomes).map(([k, n]) => { const f = R.fontes?.[k]; return `<div class="cvm93"><b>${f?.ok ? '✅' : '⚠️'} ${n}</b><br><span class="small">${f ? (f.ok ? 'Atualizado em ' + roboDataTxt(f.em) : 'Falhou na última vez: ' + esc(f.erro || '') + (f.em ? ' · usando os dados de ' + roboDataTxt(f.em) : '')) : 'sem dados'}${k === 'acoes' && R.acoes ? ` · ${Object.keys(R.acoes).length} ações` : ''}${k === 'fiis' && R.fiis ? ` · ${Object.keys(R.fiis).length} fundos` : ''}${k === 'tesouro' && R.tesouro ? ` · ${R.tesouro.titulos.length} títulos` : ''}</span></div>`; }).join('') : `<p class="small bad">${esc(roboErro || 'Robô ainda não ligado.')}</p>`}
     <div class="cvm93"><b>${C ? '✅' : '⚠️'} 🏛️ FIIs: dados oficiais (CVM)</b><br><span class="small">${C ? 'Lidos em ' + roboDataTxt(C.em) + ' · ' + Object.keys(C.F).length + ' fundos' : 'ainda não lidos'}</span></div>
     <div class="cvm93"><b>${FU ? '✅' : '⚠️'} 💼 Fundos de investimento (CVM)</b><br><span class="small">${FU ? 'Cotas de ' + (FU.ref || '').split('-').reverse().join('/') + ' · ' + Object.keys(FU.F).length + ' fundos · atualiza às segundas' : 'carrega quando você abre o comparador de fundos'}</span></div>
@@ -14722,10 +14736,10 @@ rbGuardarMes = function (listas) {
 roboDetalhes = async function () {
   vgJanela('<h3 style="margin:0">🤖 Robô do Prumo</h3><p class="small muted">Buscando…</p>');
   let R = null; try { R = await roboAtualizar(true); } catch (e) {}
-  const nomes = { acoes: '📈 Ações (Fundamentus)', fiis: '🏢 FIIs: liquidez e vacância (Fundamentus)', tesouro: '📜 Tesouro Direto (Tesouro Transparente)', etfus: '🌎 ETFs do exterior (Yahoo / Stooq)', cripto: '₿ Criptos (CoinGecko + Binance)', indices: '📊 Índices: Ibovespa e IFIX (Yahoo)' };
+  const nomes = { acoes: '📈 Ações (Fundamentus)', fiis: '🏢 FIIs: liquidez e vacância (Fundamentus)', tesouro: '📜 Tesouro Direto (Tesouro Transparente / Tesouro Direto)', etfus: '🌎 ETFs do exterior (Yahoo / CNBC / Nasdaq)', cripto: '₿ Criptos (CoinGecko + Binance)', indices: '📊 Índices: Ibovespa e IFIX (CNBC / Yahoo)' };
   const extra = (k) => { if (!R) return ''; if (k === 'acoes' && R.acoes) return ` · ${Object.keys(R.acoes).length} ações`; if (k === 'fiis' && R.fiis) return ` · ${Object.keys(R.fiis).length} fundos`; if (k === 'tesouro' && R.tesouro) return ` · ${R.tesouro.titulos.length} títulos`; if (k === 'etfus' && R.etfus) return ` · ${Object.keys(R.etfus).length} ETFs`; if (k === 'cripto' && R.cripto) { const M = R.cripto.moedas || []; return ` · ${M.length} moedas · ${M.filter((m) => m.beta != null).length} com análise do Bitcoin`; } if (k === 'indices' && R.indices) return ` · ${Object.keys(R.indices).join(', ')}`; return ''; };
   const C = cvmCache(); const FU = fundosDados();
-  vgJanela(`<h3 style="margin:0 0 6px">🤖 Robô do Prumo</h3><p class="small muted" style="margin:0 0 8px">Roda sozinho no seu GitHub nos dias úteis, às 19h40, e guarda os dados junto com o Prumo.</p>
+  vgJanela(`<h3 style="margin:0 0 6px">🤖 Robô do Prumo</h3><p class="small muted" style="margin:0 0 8px">Roda sozinho no seu GitHub nos dias úteis, às 9h20 e às 19h40, e guarda os dados junto com o Prumo.</p>
     ${R ? Object.entries(nomes).map(([k, n]) => { const f = R.fontes?.[k]; const ok = f?.ok; const op = k === 'indices'; return `<div class="cvm93"><b>${ok ? '✅' : op ? 'ℹ️' : '⚠️'} ${n}</b><br><span class="small">${f ? (ok ? 'Atualizado em ' + roboDataTxt(f.em) : (op ? 'Opcional: o placar usa a média do mercado no lugar. ' : 'Falhou na última vez: ') + esc(f.erro || '') + (f.em ? ' · usando os dados de ' + roboDataTxt(f.em) : '')) : 'ainda sem dados: rode o robô de novo'}${extra(k)}</span></div>`; }).join('') : `<p class="small bad">${esc(roboErro || 'Robô ainda não ligado.')}</p>`}
     <div class="cvm93"><b>${C ? '✅' : '⚠️'} 🏛️ FIIs: dados oficiais (CVM)</b><br><span class="small">${C ? 'Lidos em ' + roboDataTxt(C.em) + ' · ' + Object.keys(C.F).length + ' fundos' : 'ainda não lidos'}</span></div>
     <div class="cvm93"><b>${FU ? '✅' : 'ℹ️'} 💼 Fundos de investimento (CVM)</b><br><span class="small">${FU ? 'Cotas de ' + (FU.ref || '').split('-').reverse().join('/') + ' · ' + Object.keys(FU.F).length + ' fundos · atualiza às segundas' : 'Carrega quando você abre o comparador de fundos (Explorar › Fundos de investimento).'}</span></div>
@@ -15099,6 +15113,126 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'cadQ') { ui.cadQ = e.target.value; clearTimeout(ui.cadT); ui.cadT = setTimeout(() => { const pos = e.target.selectionStart; renderAll(); const n = $('#cadQ'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* */ } } }, 350); }
 }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList?.contains('dv-mv')) { const b = $('[data-mv-conf]'); if (b) b.click(); } });
+
+/* ---------- 10.5 · Robôs de Dívidas, Representação e Casa ---------- */
+// Só leem os lançamentos e avisam: não mudam nenhum valor nem cálculo. Funcionam sem internet.
+const rbxDias = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const rbxNome = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const rbxR = (v) => fmt0(Math.round(v));
+const rbxMes = (ym) => `${MESES[+ym.slice(5, 7) - 1].toLowerCase()} de ${ym.slice(0, 4)}`;
+const rbxMesN = (ym) => MESES[+ym.slice(5, 7) - 1].toLowerCase();
+const rbxCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function rbxCard(k, titulo, pill, itens, rodape = '') {
+  if (!itens.length) return '';
+  const fechado = rbxFechado(k); const mostra = fechado ? itens.slice(0, 1) : itens;
+  return `<div class="card rbx" data-rbx="${k}"><div class="rbx-h"><b>🤖 ${titulo}</b>${pill ? `<span class="rbx-pill">${pill}</span>` : ''}<button class="rbx-tg" data-rbx-tg="${k}" title="${fechado ? 'Mostrar tudo' : 'Recolher'}">${fechado ? `+${itens.length - 1}` : '−'}</button></div>
+    ${mostra.map(([ic, h]) => `<div class="rbx-it"><span class="rbx-ic">${ic}</span><span>${h}</span></div>`).join('')}${fechado ? '' : rodape}</div>`;
+}
+const RBX_FECHADO_PADRAO = new Set(['repv']);
+const rbxFechado = (k) => { const v = (ui.rbxFechado || {})[k]; return v == null ? RBX_FECHADO_PADRAO.has(k) : !!v; };
+const rbxBt = (attr, txt, pri) => `<button class="btn sm${pri ? ' rbx-pri' : ''}" ${attr}>${txt}</button>`;
+
+/* ===== Dívidas ===== */
+function rbxJuros(d) { const v = Number(String(d.juros ?? '').replace(',', '.')); return isFinite(v) && v > 0 ? { v, est: false } : { v: JUROS_EST[d.tipo] ?? 3, est: true }; }
+function rbxDividas() {
+  if (!db.dividas.length) return rbxCard('div', 'Robô das dívidas', '', [['📝', 'Cadastre suas dívidas em <b>Minhas dívidas</b> e eu te digo qual atacar primeiro, quando você fica livre e quanto propor nos acordos.']]);
+  const ab = divAbertas(); if (!ab.length) return rbxCard('div', 'Robô das dívidas', '', [['🎉', '<b>Nenhuma dívida em aberto.</b> Agora o dinheiro que ia para elas pode virar reserva e investimento.']]);
+  const it = []; const H = hoje(); const mH = ymOf(H);
+  // 1) qual atacar primeiro (pela conta dos juros)
+  const livres = ab.filter((d) => !temParcela(d) && (Number(d.valorAtual) || 0) > 0).map((d) => ({ d, j: rbxJuros(d) })).sort((a, b) => b.j.v - a.j.v || a.d.valorAtual - b.d.valorAtual);
+  if (livres.length) { const { d, j } = livres[0];
+    let txt = `<b>Ataque primeiro: ${esc(d.credor)}</b> — é a que mais cresce (juros ${j.est ? 'estimados em ' : ''}~${String(j.v).replace('.', ',')}% ao mês). Cada R$ 100 a mais nela evita ~R$ ${Math.round(j.v)} de juros por mês.`;
+    const est = db.recomeco.estrategia; const sim0 = simular(sobraMensal().v); const prim = sim0.ordem && sim0.ordem[0] ? db.dividas.find((x) => x.id === sim0.ordem[0]) : null;
+    if (est !== 'avalanche' && prim && prim.id !== d.id) txt += ` <span class="rbx-m">Seu plano (${est === 'avista' ? 'acordos à vista' : 'menores primeiro'}) começa por ${esc(prim.credor)}: também funciona e dá ânimo; pela conta dos juros, seria ${esc(d.credor)}.</span>`;
+    if (j.est) txt += ` <span class="rbx-m">Você não informou os juros dela; usei a média de "${esc(d.tipo)}".</span>`;
+    it.push(['🎯', txt]); }
+  const agi = ab.find((d) => d.tipo === 'Agiota ou particular'); if (agi) it.push(['⚠️', `<b>${esc(agi.credor)}</b> é com particular/agiota: priorize sair dela e nunca pague com outro empréstimo.`]);
+  // 2) quando fica livre
+  const sob = sobraMensal(); const sim = simular(sob.v);
+  if (sim.fim) { const alt = simular(sob.v + 150); const ganho = alt.fim ? diffM(alt.fim, sim.fim) : 0;
+    it.push(['🏁', `No ritmo atual (${rbxR(sob.v)}/mês) você fica <b class="good">livre em ${rbxMes(sim.fim)}</b>.${ganho > 0 ? ` Com +R$ 150/mês: <b class="good">${rbxMes(alt.fim)}</b> (${ganho} ${ganho === 1 ? 'mês' : 'meses'} antes).` : ''}`]); }
+  else it.push(['🏁', `Para eu prever quando você fica livre, informe quanto sobra por mês em <b>Recomeço › Ajustes</b> (ou lance o mês no Painel).`]);
+  // 3) acordos nas dívidas antigas
+  const velhas = ab.filter((d) => (d.situacao === 'sem_pagar' || d.situacao === 'negociando') && d.atrasoDesde).map((d) => ({ d, m: Math.max(0, diffM(d.atrasoDesde, mH)) })).filter((x) => x.m >= 12).sort((a, b) => b.m - a.m);
+  velhas.slice(0, 2).forEach(({ d, m }) => { const v = Number(d.valorAtual) || 0; const a = Math.round((v * 0.3) / 10) * 10, b = Math.round((v * 0.45) / 10) * 10;
+    it.push(['🤝', `<b>${esc(d.credor)}</b> está atrasada há ${m} meses. Em dívida antiga, os credores costumam aceitar desconto grande à vista. Para começar a conversa: <b>${rbxR(a)} a ${rbxR(b)}</b> (hoje ${rbxR(v)}). <span class="rbx-m">É uma referência, não garantia; proponha o menor valor primeiro.</span>`]); });
+  // 4) negativação perto de sair (o registro dura no máximo 5 anos)
+  ab.filter((d) => d.negativada === 'Sim' && d.atrasoDesde).forEach((d) => { const falta = 60 - Math.max(0, diffM(d.atrasoDesde, mH));
+    if (falta > 0 && falta <= 12) it.push(['📆', `<b>${esc(d.credor)}</b>: pelo mês do atraso, o nome deve sair do cadastro de devedores em cerca de ${falta} ${falta === 1 ? 'mês' : 'meses'} (o registro dura no máximo 5 anos). A dívida continua existindo, mas não aceite acordo ruim por pressa.`]); });
+  // 5) dados que faltam
+  const semJ = ab.filter((d) => rbxJuros(d).est && !temParcela(d) && d.tipo !== 'Pessoa da família ou amigo'); if (semJ.length) it.push(['✏️', `${semJ.length === 1 ? `A dívida <b>${esc(semJ[0].credor)}</b> está` : `<b>${semJ.length} dívidas</b> estão`} sem a taxa de juros. Preencha (fica no app do banco ou no contrato) para a ordem ficar certa.`]);
+  it.push(['🔎', 'Antes de pagar à vista, veja se a dívida aparece no Serasa Limpa Nome ou em algum mutirão de renegociação: os descontos costumam ser maiores.']);
+  return rbxCard('div', 'Robô das dívidas', `${ab.length} ${ab.length === 1 ? 'dívida' : 'dívidas'}`, it, `<div class="rbx-bts">${rbxBt('data-sub="recomeco:dividas"', 'Minhas dívidas', true)}${rbxBt('data-sub="recomeco:negociacoes"', 'Negociações')}</div>`);
+}
+
+/* ===== Representação ===== */
+function rbxUteis(de, ate) { let n = 0, d = de; while (d <= ate) { const w = new Date(d + 'T12:00').getDay(); if (w > 0 && w < 6) n++; d = addDias(d, 1); } return n; }
+function rbxRep(chave = 'rep') {
+  const R = db.rep; const P = (R.pedidos || []).filter((p) => p.status !== 'cancelado'); const H = hoje(); const it = [];
+  if (!P.length) return rbxCard(chave, 'Robô da representação', '', [['📝', 'Lance seus pedidos em <b>Pedidos</b> e eu acompanho clientes que sumiram, comissões atrasadas e o ritmo do mês.']]);
+  // 1) clientes que sumiram
+  const cli = new Map(); P.forEach((p) => { const k = rbxNome(p.cliente); if (!k) return; const o = cli.get(k) || { nome: p.cliente, ds: new Set() }; o.ds.add(p.data); cli.set(k, o); });
+  const sum = [...cli.values()].map((o) => { const ds = [...o.ds].sort(); if (ds.length < 3) return null; const ints = ds.slice(1).map((d, i) => rbxDias(ds[i], d)); const med = ints.reduce((s, x) => s + x, 0) / ints.length; const ult = rbxDias(ds[ds.length - 1], H); return ult > Math.max(21, med * 1.6) ? { nome: o.nome, med: Math.round(med), ult, r: ult / med } : null; }).filter(Boolean).sort((a, b) => b.r - a.r);
+  if (sum.length) it.push(['📉', `<b>${sum.length === 1 ? '1 cliente sumiu' : `${sum.length} clientes sumiram`}:</b> ${sum.slice(0, 3).map((c) => `${esc(c.nome)} (comprava a cada ~${c.med} dias, já são ${c.ult})`).join(', ')}${sum.length > 3 ? ` e mais ${sum.length - 3}` : ''}. <span class="rbx-m">Vale uma visita ou ligação.</span>`]);
+  // 2) comissão atrasada
+  const atr = P.filter((p) => p.status === 'a_receber' && p.previsao && p.previsao < H).sort((a, b) => (a.previsao < b.previsao ? -1 : 1));
+  if (atr.length) it.push(['💸', `<b class="warn">${rbxR(soma(atr, comissao))} de comissão atrasada</b> — ${atr.length} ${atr.length === 1 ? 'pedido' : 'pedidos'} com previsão vencida. O mais antigo: ${esc(atr[0].cliente || repNomeSeguro(atr[0]))}, previsto para ${dmy(atr[0].previsao).slice(0, 5)}.`]);
+  // 3) quem deixa mais comissão (90 dias) e quanto as despesas comem
+  const d90 = addDias(H, -90); const P90 = P.filter((p) => p.data >= d90); const by = new Map(); P90.forEach((p) => { const o = by.get(p.representadaId) || { c: 0, n: 0, v: 0 }; o.c += comissao(p); o.n++; o.v += Number(p.valor) || 0; by.set(p.representadaId, o); });
+  const rk = [...by.entries()].sort((a, b) => b[1].c - a[1].c); const desp90 = soma(despSemPL((R.despesas || []).filter((d) => d.data >= d90 && d.data <= H)), 'valor'); const com90 = soma(P90, comissao);
+  if (rk.length) it.push(['🏆', `Últimos 90 dias: ${rk.slice(0, 3).map(([id, o], i) => `${i === 0 ? '<b>' : ''}${esc(repNomeSeguro({ representadaId: id }))} ${rbxR(o.c)}${i === 0 ? '</b>' : ''} <span class="rbx-m">(${o.n} ped.)</span>`).join(' · ')}.${com90 > 0 && desp90 > 0 ? ` Despesas e viagens comeram <b>${Math.round((desp90 / com90) * 100)}%</b> da comissão (${rbxR(desp90)} de ${rbxR(com90)}).` : ''}`]);
+  // 4) ritmo do mês
+  const mes = ymOf(H); const vend = soma(noMes(P, mes), 'valor'); const ant = [1, 2, 3].map((i) => addM(mes, -i)).map((m) => soma(noMes(P, m), 'valor')).filter((v) => v > 0);
+  if (ant.length) { const med = ant.reduce((s, v) => s + v, 0) / ant.length; const ini = mes + '-01'; const fimM = addDias(addM(mes, 1) + '-01', -1); const tot = rbxUteis(ini, fimM), pas = rbxUteis(ini, H), falta = tot - pas; const pct = Math.round((vend / med) * 100); const esperado = Math.round((pas / Math.max(1, tot)) * 100);
+    it.push(['📈', `Mês: <b>${rbxR(vend)}</b> em pedidos — ${pct}% da média dos últimos ${ant.length} ${ant.length === 1 ? 'mês' : 'meses'} (${rbxR(med)}).<div class="rbx-bar"><i style="width:${Math.min(100, pct)}%"></i><s style="left:${Math.min(100, esperado)}%"></s></div><span class="rbx-m">${falta > 0 ? (falta === 1 ? 'falta 1 dia útil · ' : `faltam ${falta} dias úteis · `) : ''}a marca mostra onde deveria estar hoje (${esperado}%)</span>`]); }
+  return rbxCard(chave, 'Robô da representação', rbxMesN(ymOf(H)), it, `<div class="rbx-bts">${rbxBt('data-sub="rep:pedidos"', 'Pedidos', true)}${rbxBt('data-sub="rep:resultado"', 'Resultado')}</div>`);
+}
+function repNomeSeguro(p) { try { return (db.rep.representadas.find((r) => r.id === p.representadaId) || {}).nome || 'Sem representada'; } catch (e) { return ''; } }
+
+/* ===== Casa ===== */
+function rbxCasa() {
+  const H = hoje(); const mes = ymOf(H); const it = [];
+  const L = (m) => lancs({ mes: m, membro: '', categoria: '' }); const tot = (m) => totais(L(m));
+  const ant = [1, 2, 3].map((i) => addM(mes, -i)).filter((m) => L(m).length); if (!ant.length) return '';
+  const diasMes = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate(); const dia = +H.slice(8, 10); const rest = Math.max(0, diasMes - dia) / diasMes;
+  // 1) como o mês deve fechar
+  const agora = tot(mes); const mR = ant.reduce((s, m) => s + tot(m).r, 0) / ant.length; const mD = ant.reduce((s, m) => s + tot(m).d, 0) / ant.length;
+  const pend = soma((db.contasPagar || []).filter((c) => ymOf(c.vencimento) === mes && c.status !== 'Pago'), 'valor');
+  const projD = Math.max(agora.d + pend, agora.d + mD * rest); const projR = Math.max(agora.r, mR); const sob = Math.round((projR - projD) / 10) * 10;
+  let ontem = null; try { const o = JSON.parse(lsGet('rbx-casa') || '{}'); ontem = o.d === H ? (o.ontem ?? null) : o.d ? o.v : null; lsSet('rbx-casa', JSON.stringify({ d: H, v: sob, ontem })); } catch (e) { /* */ }
+  it.push(['🔮', `Pelo ritmo dos últimos meses e pelas contas que ainda vencem, ${rbxMesN(mes)} deve fechar <b class="${sob >= 0 ? 'good' : 'bad'}">${sob >= 0 ? 'sobrando' : 'faltando'} ~${rbxR(Math.abs(sob))}</b>.${ontem != null && Math.abs(ontem - sob) >= 20 ? ` <span class="rbx-m">(ontem: ${ontem >= 0 ? '' : '−'}${rbxR(Math.abs(ontem))})</span>` : ''}`]);
+  // 2) contas que subiram (mesma descrição todo mês)
+  const recor = new Map(); [...ant, mes].forEach((m) => L(m).filter((l) => l.tipo === 'Despesa').forEach((l) => { const k = rbxNome(l.descricao); if (!k) return; const o = recor.get(k) || { nome: l.descricao, ms: {} }; o.ms[m] = (o.ms[m] || 0) + l.valor; recor.set(k, o); }));
+  const subiu = [...recor.values()].filter((o) => o.ms[mes] && ant.filter((m) => o.ms[m]).length >= 2).map((o) => { const vs = ant.filter((m) => o.ms[m]).map((m) => o.ms[m]); const med = vs.reduce((s, v) => s + v, 0) / vs.length; return { ...o, med, at: o.ms[mes], pct: (o.ms[mes] / med - 1) * 100 }; }).filter((o) => o.pct >= 20 && o.at - o.med >= 30).sort((a, b) => b.at - b.med - (a.at - a.med));
+  subiu.slice(0, 2).forEach((o) => it.push(['⚡', `<b>${esc(o.nome)} subiu ${Math.round(o.pct)}%</b> em relação à média de ${ant.length} ${ant.length === 1 ? 'mês' : 'meses'} (${rbxR(o.at)} × ${rbxR(o.med)}).`]));
+  // 3) categorias que já passaram da média
+  const cats = new Map(); L(mes).filter((l) => l.tipo === 'Despesa').forEach((l) => cats.set(l.categoria, (cats.get(l.categoria) || 0) + l.valor));
+  const fora = [...cats.entries()].map(([c, v]) => { const med = ant.reduce((s, m) => s + soma(L(m).filter((l) => l.tipo === 'Despesa' && l.categoria === c), 'valor'), 0) / ant.length; return { c, v, med }; }).filter((x) => x.med > 0 && x.v > x.med * 1.2 && x.v - x.med >= 80).sort((a, b) => b.v - b.med - (a.v - a.med));
+  if (fora.length) it.push(['📊', `<b>Já passou da média do mês:</b> ${fora.slice(0, 2).map((x) => `${esc(x.c)} ${rbxR(x.v)} <span class="rbx-m">(média ${rbxR(x.med)})</span>`).join(' · ')}${dia < diasMes ? (diasMes - dia === 1 ? ' — e ainda falta 1 dia.' : ` — e ainda faltam ${diasMes - dia} dias.`) : '.'}`]);
+  // 4) assinaturas
+  const ult = addM(mes, -1); const ass = L(ult).filter((l) => l.tipo === 'Despesa' && /assinatura/i.test(l.categoria || ''));
+  if (ass.length) { const desde = ass.map((a) => { let m = ult, n = 0; while (n < 36 && L(addM(m, -1)).some((l) => rbxNome(l.descricao) === rbxNome(a.descricao))) { m = addM(m, -1); n++; } return { a, m }; }).sort((x, y) => (x.m < y.m ? -1 : 1));
+    it.push(['🔁', `<b>Assinaturas:</b> ${ass.length} ${ass.length === 1 ? 'cobrança soma' : 'cobranças somam'} ${rbxR(soma(ass, 'valor'))}/mês (${rbxR(soma(ass, 'valor') * 12)} por ano).${desde[0] && desde[0].m < addM(ult, -5) ? ` A mais antiga, ${esc(desde[0].a.descricao)}, vem desde ${rbxMes(desde[0].m)} — ainda usa?` : ''}`]); }
+  // 5) meses pesados pela frente (pelo mesmo mês do ano passado)
+  const ano = Array.from({ length: 12 }, (_, i) => addM(mes, -1 - i)).filter((m) => L(m).length); if (ano.length >= 6) { const medAno = ano.reduce((s, m) => s + tot(m).d, 0) / ano.length;
+    for (let k = 1; k <= 3; k++) { const fut = addM(mes, k); const passado = addM(fut, -12); if (!L(passado).length) continue; const dp = tot(passado).d; const extra = dp - medAno; if (extra < 300 || dp < medAno * 1.12) continue;
+      const porCat = new Map(); L(passado).filter((l) => l.tipo === 'Despesa').forEach((l) => porCat.set(l.categoria, (porCat.get(l.categoria) || 0) + l.valor));
+      const culp = [...porCat.entries()].map(([c, v]) => [c, v - ano.reduce((s, m) => s + soma(L(m).filter((l) => l.tipo === 'Despesa' && l.categoria === c), 'valor'), 0) / ano.length]).filter((x) => x[1] > 50).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
+      const por = Math.ceil(extra / k / 10) * 10; it.push(['🗓️', `<b>${rbxCap(rbxMesN(fut))} pesa:</b> no ano passado esse mês custou ${rbxR(dp)}, ${rbxR(extra)} acima de um mês normal${culp.length ? ` (${culp.map(esc).join(', ')})` : ''}. ${k === 1 ? `Vale separar <b>${rbxR(extra)}</b> já neste mês.` : `Guardando <b>${rbxR(por)}/mês</b> desde já, chega sem aperto.`}`]); break; } }
+  return rbxCard('casa', 'Robô da casa', rbxMesN(mes), it, `<div class="rbx-bts">${rbxBt('data-go="contas"', 'Contas a pagar', true)}${rbxBt('data-go="metas"', 'Criar reserva')}</div>`);
+}
+
+/* encaixes */
+{ const _rr = renderRecomeco; renderRecomeco = function () { _rr.apply(this, arguments); try { const el = $('#tab-recomeco'); const sub = subAtual('recomeco', 'plano'); if (el && db && (sub === 'plano' || sub === 'dividas')) { const c = rbxDividas(); const sn = el.querySelector('.subnav'); if (c) (sn ? sn.insertAdjacentHTML('afterend', c) : el.insertAdjacentHTML('afterbegin', c)); } } catch (e) { console.warn('robô dívidas', e); } }; }
+{ const _rp = renderRep; renderRep = function () { _rp.apply(this, arguments); try { const el = $('#tab-rep'); const sub = subAtual('rep', 'viagens'); if (el && db && (sub === 'viagens' || sub === 'resultado' || sub === 'pedidos')) { const c = rbxRep(sub === 'viagens' ? 'repv' : 'rep'); const sn = el.querySelector('.subnav'); if (c) (sn ? sn.insertAdjacentHTML('afterend', c) : el.insertAdjacentHTML('afterbegin', c)); } } catch (e) { console.warn('robô rep', e); } }; }
+{ const _rpn = renderPainel; renderPainel = function () { const r = _rpn.apply(this, arguments); if (CELULAR && !ui.celPainel) return r; try { const g = $('#tab-painel .painel-g'); if (g && db && !$('[data-wid="robocasa"]', g)) { const c = rbxCasa(); if (c) { g.insertAdjacentHTML('afterbegin', `<div class="wide" data-wid="robocasa">${c}</div>`); aplicarLayoutPainel($('#tab-painel')); } } } catch (e) { console.warn('robô casa', e); } return r; }; }
+if (CELULAR && typeof INI_BLOCOS !== 'undefined') {
+  INI_BLOCOS.splice(2, 0, ['robocasa', '🤖 Robô da casa']);
+  INI_EXTRA.robocasa = () => { const c = rbxCasa(); return c ? c.replace('class="card rbx"', 'class="card cel-c rbx"') : ''; };
+  try { const p = JSON.parse(lsGet('cel-inicio') || '{}'); if (Array.isArray(p.ordem) && p.ordem.length && !p.ordem.includes('robocasa')) { const i = Math.max(0, p.ordem.indexOf('rapido') + 1); p.ordem.splice(i, 0, 'robocasa'); lsSet('cel-inicio', JSON.stringify(p)); } } catch (e) { /* */ }
+}
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-rbx-tg]'); if (!t) return; e.stopPropagation(); ui.rbxFechado = ui.rbxFechado || {}; ui.rbxFechado[t.dataset.rbxTg] = !rbxFechado(t.dataset.rbxTg); try { lsSet('rbx-fechado', JSON.stringify(ui.rbxFechado)); } catch (er) { /* */ } renderAll(); }, true);
+try { ui.rbxFechado = JSON.parse(lsGet('rbx-fechado') || '{}'); } catch (e) { ui.rbxFechado = {}; }
 
 /* ---------- início ---------- */
 (async function boot() {
