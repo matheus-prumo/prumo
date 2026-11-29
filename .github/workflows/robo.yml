@@ -12,7 +12,7 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,9 +24,46 @@ jobs:
       - name: Ações, FIIs, Tesouro, ETFs e fundos
         continue-on-error: true
         run: python scripts/robo.py .
+      - name: Histórico (uma foto por pregão) e métricas
+        continue-on-error: true
+        env:
+          BRAPI_TOKEN: ${{ secrets.BRAPI_TOKEN }}
+        run: python scripts/historico.py .
+      - name: Cripto (peneira, sinais e teste honesto)
+        continue-on-error: true
+        run: python scripts/cripto_sinais.py .
+      - name: Alertas no Telegram
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: python scripts/alertas.py .
+      - name: Estado da Binance (cache privado, fora do repositório)
+        uses: actions/cache/restore@v4
+        with:
+          path: binance-estado.json
+          key: binance-estado-${{ github.run_id }}
+          restore-keys: binance-estado-
+      - name: Operar por mim (Binance, só com SIM no Telegram)
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          BINANCE_MODO: ${{ secrets.BINANCE_MODO }}
+          BINANCE_TESTNET_KEY: ${{ secrets.BINANCE_TESTNET_KEY }}
+          BINANCE_TESTNET_SECRET: ${{ secrets.BINANCE_TESTNET_SECRET }}
+          BINANCE_KEY: ${{ secrets.BINANCE_KEY }}
+          BINANCE_SECRET: ${{ secrets.BINANCE_SECRET }}
+          BINANCE_LIMITE_ORDEM: ${{ secrets.BINANCE_LIMITE_ORDEM }}
+          BINANCE_LIMITE_MES: ${{ secrets.BINANCE_LIMITE_MES }}
+        run: python scripts/binance_robo.py .
+      - name: Guardar o estado da Binance
+        if: always() && hashFiles('binance-estado.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: binance-estado.json
+          key: binance-estado-${{ github.run_id }}
       - name: Salvar
         run: |
           git config user.name "prumo-bot"
           git config user.email "prumo-bot@users.noreply.github.com"
-          git add cvm-fii.json dados.json fundos.json 2>/dev/null || true
+          git add cvm-fii.json dados.json fundos.json metricas.json sinais.json alertas-estado.json hist 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "Robô: dados atualizados" && git pull --rebase -q && git push)
