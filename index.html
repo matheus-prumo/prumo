@@ -1446,6 +1446,53 @@ body.tema-loja .nav button.tab-btn.active, body.tema-loja .nav button.tab-btn.on
 .bi-c small{position:absolute;top:1px;right:4px;font-size:10px;color:var(--ok)}.bi-c.lido{background:color-mix(in srgb,var(--ok) 22%,var(--panel));border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
 .bi-c.prox{outline:2px dashed var(--c3);outline-offset:1px}.bi-c.sel{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.bi-c.lido.sel{background:var(--bad);border-color:var(--bad);color:#fff;text-decoration:line-through}
 
+/* 10.7 · abas em grupos, histórico, triagem */
+.inv-nav{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}.inv-snav{font-size:.94em}.inv-snav button{padding-top:5px;padding-bottom:5px}
+.mt-tend{display:flex;gap:10px;align-items:center;background:var(--panel-2);border-radius:10px;padding:8px 10px}.mt-tend>span{font-size:22px}.mt-tend.alta b{color:var(--ok)}.mt-tend.baixa b{color:var(--bad)}
+.mt-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.mt-k div{background:var(--panel-2);border-radius:9px;padding:6px 4px;text-align:center}.mt-k b{display:block;font-size:15px}.mt-k small{font-size:10.5px;color:var(--muted);display:block}
+.mt-bar-l{display:flex;justify-content:space-between;font-size:12.3px;margin-top:8px}.mt-bar{position:relative;height:9px;border-radius:5px;background:linear-gradient(90deg,#3fa06a,#e0a54d 55%,#e0705b);margin:4px 0 2px}.mt-bar i{position:absolute;top:-4px;width:4px;height:17px;border-radius:2px;background:var(--fg);transform:translateX(-2px)}
+.mt-bar-e{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+.inv-cr-lim{text-align:center;background:var(--panel-2);border-radius:12px;padding:6px 14px}.inv-cr-lim b{display:block;font-size:20px;color:var(--ok)}.inv-cr-lim.bad b{color:var(--bad)}.inv-cr-lim small{font-size:11px;color:var(--muted);display:block}
+.rb-risco{font-size:12px;color:var(--warn);margin-top:4px;line-height:1.4}
+#tab-invest[data-grupo="radar"] [data-rb-tipo="cripto"],#tab-invest[data-grupo="radar"] [data-ex-t="cripto"],#tab-invest[data-grupo="cripto"] [data-ex-t]{display:none}
+#tab-invest[data-grupo="cripto"] .rb-tipos{display:none}
+.an-prem{font-size:12.3px;line-height:1.5;background:var(--panel-2);border-radius:9px;padding:8px 10px;margin-top:8px}
+/* 10.8 · Radar e Mesa de decisão */
+.rd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.rd-grid .card{margin:0}
+.rd-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rd-chip{font-size:12px;border:1px solid var(--c3);color:var(--fg);border-radius:14px;padding:3px 9px;background:color-mix(in srgb,var(--c3) 10%,transparent)}
+.rd-ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;background:var(--panel-2);border-radius:10px;padding:10px}.rd-ed label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.rd-ed input,.rd-ed select{font:inherit;font-size:14px}
+.rd-n{color:var(--ok)}.rd-tw{max-height:none}.rd-t{width:100%;border-collapse:collapse;font-size:13px}.rd-t th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:4px}.rd-t th:first-child,.rd-t td:first-child{text-align:left}
+.rd-t td{border-top:1px solid var(--line);padding:6px 4px;text-align:right;vertical-align:top}.rd-t tr[data-an]{cursor:pointer}.rd-t tr[data-an]:hover td{background:var(--panel-2)}.rd-t small{font-size:11px}
+.mdc-bt{width:100%;margin:10px 0 6px;font-size:15px}
+.mdc-val{background:var(--panel-2);border-radius:12px;padding:10px 12px;margin:10px 0}.mdc-val label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:13.5px}.mdc-in{display:inline-flex;align-items:center;gap:4px}.mdc-in input{width:110px;font:inherit;font-size:16px;font-weight:700}
+.mdc-s{border-top:1px solid var(--line);padding:10px 0}.mdc-s h4{margin:0 0 6px;font-size:14px}
+.mdc-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.mdc-k div{background:var(--panel-2);border-radius:10px;padding:7px;text-align:center}.mdc-k b{display:block;font-size:15px}.mdc-k small{display:block;font-size:11px;color:var(--muted)}.mdc-k .bad b{color:var(--bad)}
+.mdc-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mdc-sc div{background:var(--panel-2);border-radius:10px;padding:7px;text-align:center}.mdc-sc b{display:block;font-size:16px}.mdc-sc small{font-size:11px;color:var(--muted)}
+.mdc-r{margin:0;padding-left:18px;font-size:13px;line-height:1.45}.mdc-r li{margin:3px 0}
+.mdc label.small{display:grid;gap:4px;margin-top:8px}.mdc textarea{font:inherit;font-size:13.5px;width:100%;resize:vertical}.mdc select{font:inherit}
+.mdc-bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mdc-bts .btn{flex:1 1 auto}
+.mdc-d{border-top:1px solid var(--line);padding:8px 0;font-size:13px}.mdc-d:first-of-type{border-top:0}.mdc-d.due{background:color-mix(in srgb,var(--warn) 9%,transparent);border-radius:8px;padding:8px}
+
+/* 10.9 · cripto: peneira, sinais, teste */
+.sn-fun>div,.sn-fun summary{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}.sn-fun>div:first-child{border-top:0}
+.sn-fun summary{cursor:pointer;list-style:none}.sn-fun summary::-webkit-details-marker{display:none}.sn-fun details p{margin:0 0 6px}.sn-fim{font-size:14px}
+.sn-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.sn-b{background:var(--panel-2);border-radius:12px;padding:10px}.sn-b h4{margin:0 0 6px;font-size:13.5px}
+.sn-r{display:flex;flex-direction:column;padding:5px 0;border-top:1px solid var(--line)}.sn-r:first-of-type{border-top:0}.sn-r[data-an]{cursor:pointer}.sn-r[data-an] b::after{content:' ›';color:var(--muted)}
+.sn-t{width:100%;border-collapse:collapse;font-size:12.5px}.sn-t th{font-size:11px;color:var(--muted);font-weight:600;text-align:right;padding:3px}.sn-t td{text-align:right;padding:5px 3px;border-top:1px solid var(--line)}.sn-t td:first-child{text-align:left}
+.sn-t .sn-sep td{text-align:left;font-size:11.5px;color:var(--muted);background:var(--panel-2)}
+.sn-ver{margin-top:8px;border-radius:10px;padding:8px 10px;font-size:12.8px;line-height:1.45;background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}.sn-ver.ok{background:color-mix(in srgb,var(--ok) 12%,var(--panel));border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+
+/* 11.0 · alertas no Telegram */
+.al-st{margin:6px 0;font-size:13.5px}.al-ol{margin:6px 0;padding-left:20px;font-size:13px;line-height:1.5}.al-ol li{margin:4px 0}.al code,.al-cmd code{font-size:12px;background:var(--panel-2);border-radius:5px;padding:1px 4px;word-break:break-all}
+.al-t{display:flex;align-items:center;gap:8px;font-size:13.3px;padding:4px 0}.al-t input{width:18px;height:18px}
+.al-tg{background:#17212b;color:#f1f5f9;border-radius:12px;padding:10px;margin:8px 0}.al-tg small{color:#a9c4de;font-size:11px}.al-tg div{background:#2b5278;border-radius:10px 10px 10px 3px;padding:8px 10px;margin-top:5px;font-size:13px;line-height:1.45}
+.al-cmd{margin-top:10px;background:var(--panel-2);border-radius:10px;padding:10px}.al-cmd code{display:block;padding:8px;margin-bottom:6px;user-select:all;-webkit-user-select:all}
+
+/* 11.1 · Binance */
+.bn{border:1px dashed color-mix(in srgb,var(--warn) 60%,var(--line))}.bn-modo{font-size:11.5px;border-radius:20px;padding:3px 9px;background:var(--panel-2);color:var(--warn);font-weight:700}.bn-modo.ok{color:var(--ok)}
+.bn-ck{display:grid;gap:4px}.bn-ck label{display:flex;gap:8px;align-items:center;font-size:13.3px}.bn-ck label.ok{color:var(--ok)}.bn-ck input{width:18px;height:18px}.bn-t{font-size:12.8px;color:var(--muted);margin-top:2px}.bn-t label{display:inline-flex;gap:5px;align-items:center}
+.bn details{margin-top:10px}.bn summary{cursor:pointer;font-size:13.5px}.bn-c{display:flex;gap:8px;align-items:baseline;font-size:12.8px;padding:3px 0;flex-wrap:wrap}.bn-c code{background:var(--panel-2);border-radius:5px;padding:1px 6px;font-weight:700;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -4366,7 +4413,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '10.6';
+const APP_VERSAO = '11.1';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -6193,8 +6240,8 @@ function irExterior(ano) {
 /* ---------- TELA ---------- */
 function renderInvest() {
   garantirInvest(); const el = $('#tab-invest'); const sub = subAtual('invest', 'visao');
-  const corpo = { visao: invVisao, robo: () => invRobo(), carteira: invCarteira, proventos: invProventos, imposto: invImposto, explorar: invExplorar, estudar: invEstudar, graficos: () => invGraficos(), lab: () => invLab(), diario: () => invDiario(), simular: invSimular, guia: invGuia }[sub]();
-  el.innerHTML = `<div class="row-between" style="align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">${subnav('invest', [['visao', 'Visão geral'], ['robo', '🤖 Robô'], ['carteira', 'Carteira'], ['proventos', 'Proventos'], ['imposto', 'Imposto'], ['explorar', '🔎 Explorar'], ['estudar', '📚 Estudar'], ['graficos', '📊 Gráficos'], ['lab', '🧪 Laboratório'], ['diario', '📓 Diário'], ['simular', 'Simuladores'], ['guia', 'Guia e perfil']])}
+  const corpo = { visao: invVisao, robo: () => invRobo(), carteira: invCarteira, proventos: invProventos, imposto: invImposto, explorar: invExplorar, radar: () => invRadar(), cripto: () => invCriptoG(), alertas: () => invAlertas(), estudar: invEstudar, graficos: () => invGraficos(), lab: () => invLab(), diario: () => invDiario(), simular: invSimular, guia: invGuia }[sub]();
+  el.innerHTML = `<div class="row-between" style="align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">${invNav(sub)}
     <span class="row"><button class="btn" data-inv="importar">⬆ Importar (B3, Rico, Avenue)</button><button class="btn" data-inv="cotar" title="Busca preços, dólar, Selic, CDI e IPCA na internet">↻ Atualizar cotações</button><button class="btn" data-inv="pdf">📄 Relatório</button></span></div>
     ${db.invest.perfil?.protecao ? '<div class="lembrete info"><span>🛡 <b>Modo proteção ligado:</b> investir é diferente de apostar. Aqui o caminho é devagar e sempre: aportes todo mês, fundos de índice e nada de operar no mesmo dia, opções ou alavancagem.</span></div>' : ''}
     ${corpo}
@@ -13450,6 +13497,11 @@ CEL_NOVIDADES['10.3'] = ['🤖 Botão Análise em cada cartão (ações, FIIs, E
 CEL_NOVIDADES['10.4'] = ['🙏 Devoção de hoje em Leituras: como você está, gratidão, momento de oração, desafio do dia e versículo para memorizar', '🙌 Pedidos de oração com "Deus respondeu" e testemunho', '📅 Calendário do mês com dias seguidos e noites com a Helen', '🖼️ Frase do dia vira card para o WhatsApp e o Status', '🗂️ Meu caderno: tudo o que você escreveu, com busca'];
 CEL_NOVIDADES['10.5'] = ['🤖 Robô das dívidas (em Recomeço): qual atacar primeiro, quando fica livre e quanto propor nos acordos', '🤖 Robô da representação: clientes que sumiram, comissão atrasada, quem deixa mais comissão e o ritmo do mês', '🤖 Robô da casa (Painel e Início): como o mês deve fechar, contas que subiram, assinaturas e meses pesados', '🔤 Fontes do robô de investimentos com os nomes novos (CNBC, Nasdaq) e as duas rodadas do dia'];
 CEL_NOVIDADES['10.6'] = ['✝️ A caixinha da Bíblia agora abre a lista de capítulos: marque um ou vários, de hoje ou de ontem (e desmarque se errar)'];
+CEL_NOVIDADES['10.7'] = ['💼 Investimentos em 6 abas: Visão geral, Carteira, Radar, Cripto, Alertas e Aprender', '📈 O robô agora guarda uma foto da bolsa por dia: tendência, retornos, maior queda e caro ou barato contra o próprio passado e os pares', '🔎 Triagem no lugar de nota: mostra em quantos critérios cada ativo passou', '🔭 Cenários pessimista, base e otimista com as premissas escritas', '🎢 Criptos baratas continuam, agora com os riscos escritos do lado', '₿ Aba Cripto mostra quanto do patrimônio está em cripto contra o seu limite de 1%'];
+CEL_NOVIDADES['10.8'] = ['🎯 Radar › Meus filtros: FIIs por DY, P/VP, vacância e liquidez; ações por ROE, P/L, dívida, liquidez e tendência, na bolsa inteira', '🧭 Mesa de decisão: antes de comprar, uma tela com o que muda na carteira, o preço, cenários, riscos escondidos e uma alternativa mais simples', '📝 Pré-mortem: o que teria que dar errado para você se arrepender', '⏰ Minhas decisões: o Prumo mostra como cada decisão envelheceu, inclusive as de esperar', '📇 A Análise virou Ficha do ativo'];
+CEL_NOVIDADES['10.9'] = ['🧹 Cripto › Peneira de lixo: das 250 maiores, tira estáveis, pouco volume, risco de desbloqueio, cara de pump e moedas novas, mostrando quais', '📡 Sinais de hoje: mais fortes que o Bitcoin, volume fora do normal, quebras de tendência e condição de entrada', '🧪 Teste honesto: a condição de entrada testada com taxas, separando treino e prova; se não for melhor que entrar em qualquer dia, o Prumo diz']; 
+CEL_NOVIDADES['11.0'] = ['📲 Alertas no Telegram: FII que entrou nos seus critérios, quebra de tendência, volume fora do normal e condição de entrada em cripto (só se passar no teste honesto)', '🔕 No máximo um resumo por rodada (9h20 e 19h40), só quando há algo novo, sem repetir o mesmo aviso por 7 dias', '🔐 O token do bot fica só no GitHub; para o robô vão só códigos e critérios, nunca valores'];
+CEL_NOVIDADES['11.1'] = ['🔒 Operar por mim (Binance): compra à vista só com o seu SIM no Telegram, com limite por ordem e por mês e /parar a qualquer hora', '🧪 Começa na rede de teste da Binance (dinheiro de mentira); a conta real só aparece quando a lista de travas estiver toda ✅', '🛡️ O robô se recusa a usar uma chave que permita saque, margem ou futuros'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -14615,9 +14667,9 @@ function rbVeredito() {
 const rbCor = { g: 'rb-g', y: 'rb-y', r: 'rb-r', b: 'rb-b' }, rbIco = { g: '🟢', y: '🟡', r: '🔴', b: '🔵' };
 function rbAvisoHtml(a, i) { return `<div class="rb-al ${rbCor[a.nivel]}"><b>${rbIco[a.nivel]} ${a.titulo}</b><span>${a.texto}</span><div class="rb-al-b"><button class="rb-lk" data-rb-pq="${i}">Por que este aviso?</button><button class="rb-lk" data-rb-sil="${esc(a.key)}">Silenciar 30 dias</button></div><div class="rb-pq" data-rb-pqbox="${i}" hidden>${a.porque}</div></div>`; }
 function rbItemHtml(x, i, tipo) {
-  const md = ['🥇', '🥈', '🥉'][i] || `${i + 1}.`; const linha = tipo === 'acoes' ? `${esc(x.nome || '')}${x.seg ? ' · ' + esc(x.seg) : ''}` : tipo === 'fiis' ? `${esc((x.nome || '').slice(0, 34))}${x.seg ? ' · ' + esc(x.seg) : ''}` : esc(x.nome || '');
+  const md = `${i + 1}.`; const linha = tipo === 'acoes' ? `${esc(x.nome || '')}${x.seg ? ' · ' + esc(x.seg) : ''}` : tipo === 'fiis' ? `${esc((x.nome || '').slice(0, 34))}${x.seg ? ' · ' + esc(x.seg) : ''}` : esc(x.nome || '');
   const preco = tipo === 'cripto' ? rbUSD(x.m.preco) : x.d?.cot ? fmt(x.d.cot) : '';
-  return `<div class="rb-pk" data-rb-det="${tipo}|${esc(x.t)}"><div class="rb-pk-h"><span><span class="rb-md">${md}</span><b>${esc(x.t)}</b> <small class="muted">${linha}</small></span><span><small class="muted">${preco}</small> <b class="rb-nota">${x.nota}</b></span></div><div class="rb-bar"><i style="width:${x.nota}%"></i></div>
+  return `<div class="rb-pk" data-rb-det="${tipo}|${esc(x.t)}"><div class="rb-pk-h"><span><span class="rb-md">${md}</span><b>${esc(x.t)}</b> <small class="muted">${linha}</small></span><span><small class="muted">${preco}</small> <b class="rb-nota">${rbCrit(x)}</b></span></div>
     ${i < 5 ? `<div class="rb-pros">${x.pros.slice(0, 4).map((p) => '✔ ' + p).join(' · ')}${x.contras.length ? ' · ' + x.contras.slice(0, 2).map((p) => '✘ ' + p).join(' · ') : ''}</div>` : ''}</div>`;
 }
 function rbIndicacoes(tipo) {
@@ -14626,7 +14678,7 @@ function rbIndicacoes(tipo) {
     const r = tipo === 'acoes' ? rbAcoes() : rbFiis(); if (!r) return rbSemDados();
     return `<p class="small muted" style="margin:0 0 8px">Analisou <b>${r.total}</b> ${tipo === 'acoes' ? 'ações' : 'FIIs'} da bolsa · <b>${r.peneira}</b> passaram na peneira · toque numa indicação para ver a conta da nota.</p>
       ${r.L.slice(0, n).map((x, i) => rbItemHtml(x, i, tipo)).join('')}
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-rb-mais="${tipo}">${mais ? 'Ver só as 5' : 'Ver as 20 melhores'}</button><button class="btn sm primary" data-rb-cesta="${tipo}">🧺 Usar a 1ª na Compra do mês</button></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-rb-mais="${tipo}">${mais ? 'Ver só as 5' : 'Ver as 20 primeiras'}</button><button class="btn sm primary" data-rb-cesta="${tipo}">🧺 Usar a 1ª na Compra do mês</button></div>
       ${rbComoDecide(tipo)}`;
   }
   if (tipo === 'cripto') {
@@ -14634,13 +14686,13 @@ function rbIndicacoes(tipo) {
     const sim = rbI().roboSim; const ini = sim.length ? sim.map((s) => s.em).sort()[0] : null; const meses = ini ? Math.floor((Date.now() - new Date(ini).getTime()) / (30.4 * 864e5)) : 0;
     return `<div class="rb-cx"><b>🧱 Cripto com fundamento</b> <small class="muted">(pode ir para a carteira, até ${rbRegra('cripto').v}% do patrimônio)</small><p class="small muted" style="margin:4px 0 8px">Analisou ${f.total} moedas · ${f.peneira} passaram (entre as 100 maiores, mais de US$ 1 bi, negociadas todo dia, com 2 anos ou mais).</p>
       ${f.L.slice(0, mais ? 15 : 5).map((x, i) => rbItemHtml(x, i, 'cripto')).join('')}<button class="btn sm" data-rb-mais="cripto">${mais ? 'Ver só as 5' : 'Ver mais'}</button></div>
-      <div class="rb-cx rb-vol"><b>🎢 Alta volatilidade</b> <small class="muted">(só no Laboratório, com dinheiro de mentira)</small>
+      <div class="rb-cx rb-vol"><b>🎢 Baratas e voláteis</b> <small class="muted">(só no Laboratório, com dinheiro de mentira)</small>
       <p class="small" style="margin:4px 0 8px">Moedas que acompanham o Bitcoin com movimentos maiores. <b>Elas sobem mais e caem mais.</b> O robô simula cada indicação com R$ 100 de mentira; o placar mostra se teria dado certo.</p>
-      ${v.L.slice(0, 6).map((x) => `<div class="rb-v"><div><b>${esc(x.t)}</b> <small class="muted">${esc(x.nome)} · nº ${x.m.rank}</small><br><span class="small">Quando o BTC sobe 10%, ela sobe uns <b class="good">${Math.round(x.m.up * 10)}%</b> · quando cai 10%, ela cai uns <b class="bad">${Math.round((x.m.down || x.m.up) * 10)}%</b> · maior queda em 1 ano <b class="bad">${rbP(x.m.dd, 0)}</b></span></div><button class="btn sm" data-rb-sim="${esc(x.t)}">🧪 Simular R$ 100</button></div>`).join('') || '<p class="small muted">Nenhuma moeda passou nos critérios hoje.</p>'}
+      ${v.L.slice(0, 6).map((x) => `<div class="rb-v"><div><b>${esc(x.t)}</b> <small class="muted">${esc(x.nome)} · nº ${x.m.rank}</small><br><span class="small">Quando o BTC sobe 10%, ela sobe uns <b class="good">${Math.round(x.m.up * 10)}%</b> · quando cai 10%, ela cai uns <b class="bad">${Math.round((x.m.down || x.m.up) * 10)}%</b> · maior queda em 1 ano <b class="bad">${rbP(x.m.dd, 0)}</b></span>${rbRiscosHtml(x.m)}</div><button class="btn sm" data-rb-sim="${esc(x.t)}">🧪 Simular R$ 100</button></div>`).join('') || '<p class="small muted">Nenhuma moeda passou nos critérios hoje.</p>'}
       <p class="small muted" style="margin:8px 0 0">Simulação desde ${ini ? dmy(ini) : '— (comece simulando uma)'} · ${meses} de 6 meses da regra do seu plano. Nunca com alavancagem.</p></div>`;
   }
   if (tipo === 'tesouro') { const r = rbTesouro(); if (!r) return rbSemDados(); return `<p class="small muted" style="margin:0 0 8px">Taxas de compra do Tesouro Direto em ${r.data.split('-').reverse().join('/')} (Tesouro Transparente).</p>${r.it.map((x) => `<div class="rb-pk"><div class="rb-pk-h"><span><b>${x.nome}</b> <small class="muted">${x.uso}</small></span><b class="${x.ok ? 'good' : 'warn'}">${x.taxa}</b></div><div class="rb-pros">${x.ok ? '✔' : '•'} ${x.porque}</div></div>`).join('')}`; }
-  if (tipo === 'exterior') { const L = rbExterior(); return `<p class="small muted" style="margin:0 0 8px">ETFs grandes, de taxa baixa. Pela Rico, o <b>IVVB11</b> dá o S&amp;P 500 em reais, sem conta lá fora.</p>${L.slice(0, n).map((x, i) => `<div class="rb-pk"><div class="rb-pk-h"><span><span class="rb-md">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'}</span><b>${x.t}</b> <small class="muted">${esc(x.nome)}</small></span><span><small class="muted">${x.d?.p ? 'US$ ' + rbN(x.d.p) : ''}</small> <b class="rb-nota">${x.nota}</b></span></div><div class="rb-pros">✔ ${x.pros.map(esc).join(' · ✔ ')} · ✘ ${x.contras.map(esc).join(' · ')}</div></div>`).join('')}<button class="btn sm" data-rb-mais="exterior">${mais ? 'Ver só as 5' : 'Ver todos'}</button>`; }
+  if (tipo === 'exterior') { const L = rbExterior(); return `<p class="small muted" style="margin:0 0 8px">ETFs grandes, de taxa baixa. Pela Rico, o <b>IVVB11</b> dá o S&amp;P 500 em reais, sem conta lá fora.</p>${L.slice(0, n).map((x, i) => `<div class="rb-pk"><div class="rb-pk-h"><span><span class="rb-md">${i + 1 + '.'}</span><b>${x.t}</b> <small class="muted">${esc(x.nome)}</small></span><span><small class="muted">${x.d?.p ? 'US$ ' + rbN(x.d.p) : ''}</small> <b class="rb-nota">${rbCrit(x)}</b></span></div><div class="rb-pros">✔ ${x.pros.map(esc).join(' · ✔ ')} · ✘ ${x.contras.map(esc).join(' · ')}</div></div>`).join('')}<button class="btn sm" data-rb-mais="exterior">${mais ? 'Ver só as 5' : 'Ver todos'}</button>`; }
   if (tipo === 'fundos') { const L = rbFundos(); return L.length ? `<p class="small muted" style="margin:0 0 8px">Os fundos do seu comparador, do melhor para o pior, já sem imposto, contra o Tesouro Selic.</p>${L.map(({ f, c }, i) => `<div class="rb-pk"><div class="rb-pk-h"><span><b>${i + 1}. ${esc(f.nome)}</b>${f.cnpj ? ' <small class="muted">🏛️ CVM</small>' : ''}</span><b class="${c.ganha ? 'good' : 'bad'}">${pfr(c.liqAno)}</b></div><div class="rb-pros">${c.ganha ? '✔ rende mais que o Tesouro Selic' : '✘ rende menos que o Tesouro Selic'}</div></div>`).join('')}` : '<p class="small muted">Nenhum fundo no comparador. Cadastre em Explorar › Fundos de investimento (com o CNPJ, ele se atualiza sozinho).</p>'; }
   return '';
 }
@@ -14656,7 +14708,7 @@ function rbPlacarHtml() {
   const sim = rbI().roboSim.map((s) => { const a = rbPrecoAgora('cripto', s.s); return { ...s, atual: a ? (s.valor * a) / s.preco : null }; });
   return `<p class="small muted" style="margin:0 0 8px">Todo mês o robô guarda as 5 primeiras indicações de ações e FIIs, as 5 de cripto e as 3 voláteis, com o preço do dia. Depois compara com o índice: Ibovespa (ações), IFIX (FIIs) e Bitcoin (criptos). Conta só o preço, sem dividendos.</p>
     <div class="rb-pl"><div><small>3 meses</small>${pc(A.m3)}<small>bateram o índice</small></div><div><small>6 meses</small>${pc(A.m6)}<small>bateram</small></div><div><small>12 meses</small>${pc(A.m12)}<small>bateram</small></div><div><small>acerto geral</small><b class="${A.geral.n && A.geral.ok / A.geral.n >= 0.5 ? 'good' : ''}">${A.geral.n ? Math.round((A.geral.ok / A.geral.n) * 100) + '%' : '—'}</b><small>${A.geral.n ? A.geral.n + ' indicações' : 'primeiras notas em ' + MESES[+prox.slice(5, 7) - 1].toLowerCase() + '/' + prox.slice(2, 4)}</small></div></div>
-    ${A.fatores ? `<p class="small" style="margin:10px 0 0">🧠 <b>O que mais acertou até agora:</b> ${A.fatores.slice(0, 2).map((f) => ({ qual: 'qualidade', preco: 'preço', renda: 'renda', extra: 'setor/Raio-X' }[f.k] || f.k)).join(' e ')}. Nas próximas versões, essas partes ganham mais peso.</p>` : '<p class="small muted" style="margin:10px 0 0">🧠 Com 8 indicações de 3 meses ou mais, o robô mostra quais partes da nota mais acertaram, para os pesos serem ajustados com prova.</p>'}
+    <p class="small muted" style="margin:10px 0 0">📊 Registro honesto: compara o que passou na triagem com o índice, sem ajustar nada sozinho. Ajustar pesos pelo que deu certo em poucos meses é sorte disfarçada de método.</p>
     ${A.linhas.length ? `<table class="rb-t"><tr><th>Indicação</th><th>Mês</th><th>Desde então</th><th>Índice</th></tr>${A.linhas.slice(-15).reverse().map((l) => `<tr><td>${esc(l.t)}${l.tipo === 'volatil' ? ' 🎢' : ''}</td><td>${MC[+l.ym.slice(5, 7) - 1]}/${l.ym.slice(2, 4)}</td><td class="${l.r >= 0 ? 'good' : 'bad'}">${l.r >= 0 ? '+' : ''}${rbP(l.r * 100)}</td><td>${l.rb >= 0 ? '+' : ''}${rbP(l.rb * 100)} <small class="muted">${l.bench}</small></td></tr>`).join('')}</table>` : ''}
     ${sim.length ? `<h4 style="margin:12px 0 4px">🧪 Simulação de criptos voláteis (dinheiro de mentira)</h4>${sim.map((s) => `<div class="rb-v"><span><b>${esc(s.s)}</b> <small class="muted">desde ${dmy(s.em)}</small></span><b class="${s.atual >= s.valor ? 'good' : 'bad'}">${s.atual != null ? fmt(s.atual) : '—'} <small class="muted">de ${fmt(s.valor)}</small></b></div>`).join('')}<p class="small muted">Total: ${fmt(sim.reduce((a, s) => a + (s.atual ?? s.valor), 0))} de ${fmt(sim.reduce((a, s) => a + s.valor, 0))} simulados.</p>` : ''}`;
 }
@@ -14673,7 +14725,7 @@ function invRobo() {
   return `<div class="card rb-top"><div class="row-between" style="gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">🤖 Robô Investidor</h2><span class="small muted">${R ? `dados de ${roboDataTxt(R.em)}` : 'esperando o robô de dados'} · ${RB_REGRAS.filter(([id]) => rbRegra(id).on).length} regras ligadas · versão ${RB_VERSAO}</span></div><button class="btn sm" data-robo-ver>🤖 Fontes</button></div>
     <div class="rb-ver ${V[0]}"><span class="rb-dot"></span><div><b>${V[1]}</b><br><span class="small muted">${V[2]}</span></div></div></div>
     <div class="card"><h3 style="margin:0 0 8px">📣 Avisos de hoje <small class="muted">(${av.length})</small></h3>${av.length ? av.map(rbAvisoHtml).join('') : '<p class="small muted" style="margin:0">Nada importante hoje. ✔</p>'}</div>
-    <div class="card"><div class="rb-abas">${[['ind', '🎯 Indicações'], ['placar', '📊 Placar de acertos'], ['regras', '⚙️ Regras'], ['hist', '📜 Histórico']].map(([k, n]) => `<button class="${aba === k ? 'on' : ''}" data-rb-aba="${k}">${n}</button>`).join('')}</div>
+    <div class="card"><div class="rb-abas">${[['ind', '🔎 Triagem'], ['placar', '📊 Registro honesto'], ['regras', '⚙️ Regras'], ['hist', '📜 Histórico']].map(([k, n]) => `<button class="${aba === k ? 'on' : ''}" data-rb-aba="${k}">${n}</button>`).join('')}</div>
       ${aba === 'ind' ? `<div class="rb-tipos">${tipos.map(([k, n]) => `<button class="${tipo === k ? 'on' : ''}" data-rb-tipo="${k}">${n}</button>`).join('')}</div>${rbIndicacoes(tipo)}` : aba === 'placar' ? rbPlacarHtml() : aba === 'regras' ? rbRegrasHtml() : rbHistHtml()}</div>
     <div class="card small muted">🤖 Duas análises antes de qualquer compra: a <b>do robô</b> (regras iguais para todos, sem emoção) e a <b>sua</b> (Saiba mais, Raio-X, Status Invest e o Diário de 24 h com a Helen). O robô usa dados públicos e não sabe o futuro: o placar mostra a taxa real de acerto dele. Grátis, sem enviar seus dados para ninguém.</div>`;
 }
@@ -14683,8 +14735,8 @@ function rbDetalhe(tipo, t) {
   if (tipo === 'fiis') nomes.preco = ['Preço', 20];
   const noLista = tipo === 'acoes' ? EXP_ACOES.some((y) => y[0] === t) : tipo === 'fiis' ? EXP_FIIS.some((y) => y[0] === t) : false;
   const si = tipo === 'acoes' ? `https://statusinvest.com.br/acoes/${t.toLowerCase()}` : tipo === 'fiis' ? `https://statusinvest.com.br/fundos-imobiliarios/${t.toLowerCase()}` : `https://www.coingecko.com/pt/moedas/${x.m.id}`;
-  vgJanela(`<div class="sm87"><div class="row-between" style="align-items:flex-start"><div><b class="sm87-tk">${esc(t)}</b> <span class="muted">${esc(x.nome || '')}</span><br><span class="small muted">Nota do robô: <b>${x.nota}</b> de 100</span></div><button class="btn sm" data-sm-fechar>✕</button></div>
-    <div class="sm87-s"><h4>🧮 A conta da nota</h4>${Object.entries(x.f).map(([k, v]) => `<div class="rb-f"><span>${nomes[k]?.[0] || k}</span><div class="rb-bar"><i style="width:${(v / (nomes[k]?.[1] || 25)) * 100}%"></i></div><b>${Math.round(v)}/${nomes[k]?.[1] || 25}</b></div>`).join('')}</div>
+  vgJanela(`<div class="sm87"><div class="row-between" style="align-items:flex-start"><div><b class="sm87-tk">${esc(t)}</b> <span class="muted">${esc(x.nome || '')}</span><br><span class="small muted">Triagem: <b>${rbCrit(x)}</b> critérios</span></div><button class="btn sm" data-sm-fechar>✕</button></div>
+    <div class="sm87-s"><h4>🧮 Como cada critério pesou na ordem</h4>${Object.entries(x.f).map(([k, v]) => `<div class="rb-f"><span>${nomes[k]?.[0] || k}</span><div class="rb-bar"><i style="width:${(v / (nomes[k]?.[1] || 25)) * 100}%"></i></div><b>${Math.round(v)}/${nomes[k]?.[1] || 25}</b></div>`).join('')}</div>
     <div class="sm87-s"><h4>✔ A favor</h4><p>${x.pros.map(esc).join('<br>') || '—'}</p><h4>✘ Contra</h4><p>${x.contras.map(esc).join('<br>') || 'Nada que chame atenção pelos números.'}</p></div>
     <div class="sm87-s"><h4>📚 Agora a sua análise</h4><p class="small">Leia o Saiba mais, faça o Raio-X, veja as notícias da semana e anote no Diário. A decisão é sua e da Helen.</p>
     <div class="row" style="gap:6px;flex-wrap:wrap">${tipo !== 'cripto' ? `<button class="btn primary" data-rb-lista="${tipo}|${esc(t)}">${noLista ? '🔎 Abrir no Explorar' : '➕ Pôr na lista do Explorar'}</button>` : `<button class="btn primary" data-rb-lab="${esc(t)}">🧪 Ver no Laboratório</button>`}<a class="btn" href="${si}" target="_blank" rel="noopener">${tipo === 'cripto' ? 'CoinGecko' : 'Status Invest'} ↗</a><button class="btn" data-rb-diario="${esc(t)}">📓 Diário</button></div></div></div>`);
@@ -14831,7 +14883,7 @@ function anDados(tipo, t) {
   }
   const val = o.crit.filter((c) => c.ok != null); o.passou = val.filter((c) => c.ok).length; o.total = val.length; o.fraco = o.crit.find((c) => c.ok === false)?.txt || '';
   if (o.total) { const pc = Math.round((o.passou / o.total) * 100); o.notaRobo = o.nota; o.nota = o.nota == null ? pc : Math.round((o.nota + pc) / 2); }
-  const r = o.total ? o.passou / o.total : 0; o.ver = r >= 0.8 && o.nota >= 60 ? ['g', tipo === 'cripto' ? '🟢 Fundamento sólido (no máximo 1% do patrimônio)' : '🟢 Sólida para estudar'] : r >= 0.6 ? ['y', '🟡 Atenção: estude os pontos com ✘'] : ['r', '🔴 Evitar por agora'];
+  const r = o.total ? o.passou / o.total : 0; o.ver = r >= 0.8 && o.nota >= 60 ? ['g', tipo === 'cripto' ? '🟢 Passou nos critérios (no máximo 1% do patrimônio)' : '🟢 Passou nos critérios'] : r >= 0.6 ? ['y', '🟡 Atenção: estude os pontos com ✘'] : ['r', '🔴 Não passou nos critérios'];
   return o;
 }
 function anTesouro(nome) {
@@ -14857,16 +14909,15 @@ function anHtml(tipo, t) {
     : `<p class="small muted">${carregando ? 'Buscando o histórico…' : tipo === 'etfus' && !(db.invest.cot || {}).alpha ? 'O histórico dos EUA precisa da chave grátis da Alpha Vantage (Chaves).' : 'Sem histórico de preços ainda.'}</p>`;
   const perTxt = M ? `${M.meses} ${M.meses === 1 ? 'mês' : 'meses'}${!/^[BU]:/.test(sym) || M.meses >= 6 ? '' : ' · o aparelho guarda o preço todo dia até completar 6'}` : '';
   return `<div class="sm87 an103"><div class="row-between" style="align-items:flex-start;gap:8px"><div><b class="sm87-tk">🤖 ${esc(t)}</b> <span class="muted">${esc((o.nome || '').slice(0, 40))}</span><br><span class="small muted">Análise completa · ${o.precoTxt}${roboCache()?.em ? ' · dados de ' + roboDataTxt(roboCache().em) : ''}</span></div><button class="btn sm" data-sm-fechar>✕</button></div>
-    <div class="rb-ver ${o.ver[0]}"><b class="an-big">${o.nota ?? '—'}</b><div><b>${o.ver[1]}</b><br><span class="small muted">Passou em ${o.passou} de ${o.total} critérios${o.notaRobo != null ? ` · nota na bolsa toda: ${o.notaRobo}` : ''}.${o.fraco ? ' Ponto fraco: ' + esc(o.fraco) + '.' : ''}</span></div></div>
+    <div class="rb-ver ${o.ver[0]}"><b class="an-big">${o.passou}/${o.total}</b><div><b>${o.ver[1]}</b><br><span class="small muted">Passou em ${o.passou} de ${o.total} critérios.${o.fraco ? ' Ponto fraco: ' + esc(o.fraco) + '.' : ''}</span></div></div>
     <div class="sm87-s"><h4>🛡️ Margem de segurança</h4>${mgHtml}</div>
     <div class="sm87-s"><h4>📉 Como se comportou <small class="muted">${perTxt}</small></h4>${passado}</div>
     <div class="sm87-s"><h4>🔭 E daqui pra frente? <small class="muted">(cenários, não previsão)</small></h4>
       <span class="small">Com <b>R$ 1.000</b> hoje${tipo === 'acoes' || tipo === 'fiis' ? ', contando os proventos' : ''}:</span>
-      <div class="an-sc"><div></div><div><small>ruim</small></div><div><small>provável</small></div><div><small>bom</small></div>
+      <div class="an-sc"><div></div><div><small>pessimista</small></div><div><small>base</small></div><div><small>otimista</small></div>
         <div><small>6 meses</small></div><b class="bad">${fmt0(c6.ruim)}</b><b class="good">${fmt0(c6.prov)}</b><b class="good">${fmt0(c6.bom)}</b>
         <div><small>12 meses</small></div><b class="bad">${fmt0(c12.ruim)}</b><b class="good">${fmt0(c12.prov)}</b><b class="good">${fmt0(c12.bom)}</b></div>
-      ${anLeque(o.mu, sigma)}
-      <p class="small muted" style="margin:4px 0 0">"Provável" = ${o.muTxt}. A faixa vem de quanto ${tipo === 'cripto' ? 'ela' : 'o preço'} costuma oscilar (${rbP(sigma * 100, 0)} ao ano${M && M.W.length >= 40 ? ', medido' : ', típico do tipo'}): em 2 de cada 3 situações parecidas, o resultado ficou entre "ruim" e "bom".</p>
+      <div class="an-prem"><b>Premissas</b><br>• <b>Base</b> = ${o.muTxt}.<br>• <b>Pessimista e otimista</b> = base ∓ 1 vez o quanto ${tipo === 'cripto' ? 'ela' : 'o preço'} costuma oscilar (${rbP(sigma * 100, 0)} ao ano${M && M.W.length >= 40 ? ', medido' : ', típico do tipo'}). Em 2 de cada 3 períodos parecidos o resultado ficou entre os dois.<br>• Não considera notícias, juros, impostos nem mudança na empresa. <b>Não é previsão.</b></div>
       ${tipo === 'cripto' && o.m?.beta ? `<p class="small" style="margin:6px 0 0">₿ Se o Bitcoin subir 20%, ${esc(t)} tende a ${o.m.up ? `subir uns <b>${Math.round(o.m.up * 20)}%</b>` : 'acompanhar'}; se cair 20%, tende a cair uns <b>${Math.round((o.m.down || o.m.beta) * 20)}%</b>.</p>` : ''}</div>
     <div class="sm87-s"><h4>✅ Checagem completa <small class="muted">(${o.passou} de ${o.total})</small></h4><div class="an-ck">${o.crit.map((c) => `<span class="${c.ok == null ? 'muted' : ''}">${c.ok == null ? '•' : c.ok ? '✔' : '✘'} ${esc(c.txt)}</span>`).join('')}</div></div>
     <div class="an-nota">⚠️ O robô olha números e o passado. Ele não sabe de notícias, mudanças na empresa ou no país. Use a análise dele junto com a sua (Saiba mais, Raio-X, notícias) e o Diário de 24 h.${tipo === 'cripto' ? ' Cripto: no máximo 1% do patrimônio, só depois dos 6 meses de simulação, nunca com alavancagem.' : ''}</div>
@@ -15276,6 +15327,360 @@ document.addEventListener('click', (e) => {
 }, true);
 // o passo 1 da Devoção de hoje também abre a lista
 { const _dch = dvCardHoje; dvCardHoje = function () { return _dch().replace("Marque no cartão da Bíblia, logo abaixo, quando ler.", '<button class="dv-link" data-bi-abrir>Marcar o que li ›</button>').replace('Lido hoje ✓', 'Lido hoje ✓ <button class="dv-link" data-bi-abrir>Editar</button>'); }; }
+
+/* ---------- 10.7 · Investimentos em 6 abas, histórico do robô e triagem ---------- */
+// métricas que precisam de passado (o robô guarda uma foto por pregão e calcula no GitHub)
+let MT_MEM = null, mtEstado = '', mtTentou = false;
+const mtCache = () => { if (MT_MEM) return MT_MEM; try { const j = JSON.parse(lsGet('robo-metricas') || 'null'); if (j) MT_MEM = j; return j; } catch (e) { return null; } };
+async function mtAtualizar(forcar) {
+  const C = mtCache(); if (!forcar && C && Date.now() - C.lido < 6 * 3600e3) return C; if (mtEstado === 'baixando') return C; mtEstado = 'baixando';
+  try { const j = await roboBaixar('metricas.json'); j.lido = Date.now(); MT_MEM = j; try { lsSet('robo-metricas', JSON.stringify(j)); } catch (e) { /* grande demais: fica só na memória */ } mtEstado = 'ok'; return j; }
+  catch (e) { mtEstado = 'erro'; throw e; }
+}
+function mtGarantir() { const C = mtCache(); if ((!C || Date.now() - C.lido > 6 * 3600e3) && !mtTentou) { mtTentou = true; mtAtualizar(false).then(() => { if (ui.tab === 'invest') renderAll(); }).catch(() => {}); } return C; }
+function mtDe(tipo, t) { const M = mtGarantir(); if (!M) return null; const k = { acoes: 'a', fiis: 'f', etfus: 'e', etfbr: 'a', cripto: 'c' }[tipo]; return (k && M[k] && M[k][String(t).toUpperCase()]) || null; }
+const mtPct = (v) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`);
+const mtCls = (v) => (v == null ? '' : v >= 0 ? 'good' : 'bad');
+function mtBarra(barato, rot) { // 0 = caro, 100 = barato (posição contra o próprio passado ou os pares)
+  if (barato == null) return '';
+  const txt = barato >= 70 ? 'barato' : barato >= 40 ? 'no meio' : 'caro';
+  return `<div class="mt-bar-l"><span>${rot}</span><b class="${barato >= 70 ? 'good' : barato >= 40 ? '' : 'bad'}">${txt}</b></div><div class="mt-bar"><i style="left:${100 - barato}%"></i></div><div class="mt-bar-e"><span>barato</span><span>caro</span></div>`;
+}
+function mtSecao(tipo, t) {
+  const M = mtCache(); const m = mtDe(tipo, t); const N = M?.dias || 0;
+  if (!m || (m.n || 0) < 15) return `<div class="sm87-s"><h4>📈 Tendência e histórico</h4><p class="small muted" style="margin:0">${M ? `O robô guarda uma foto por pregão desde ${M.desde ? dmy(M.desde) : 'agora'} (${N} ${N === 1 ? 'dia' : 'dias'}).` : 'O robô ainda não criou o arquivo de histórico.'} Este ativo ainda não tem dias suficientes: a tendência aparece com 15 pregões, a média de 200 dias com 200.</p></div>`;
+  const tend = { alta: ['📈', 'Em alta', 'preço acima das médias'], baixa: ['📉', 'Em baixa', 'preço abaixo das médias'], lateral: ['➡️', 'De lado', 'sem direção clara'] }[m.tend] || ['•', 'Sem leitura', ''];
+  const medias = `${m.mm50 ? `média de 50 dias ${fmt(m.mm50)}` : m.mm20 ? `média de 20 dias ${fmt(m.mm20)}` : ''}${m.mm200 ? ` · de 200 dias ${fmt(m.mm200)}` : ' · média de 200 dias quando houver 200 pregões'}`;
+  const cruz = m.cruz ? `<p class="small" style="margin:6px 0 0">${m.cruz === 'acima' ? '🔼 Nos últimos 5 pregões o preço <b>passou para cima</b> da média.' : '🔽 Nos últimos 5 pregões o preço <b>caiu abaixo</b> da média.'}</p>` : '';
+  const caro = [];
+  if (tipo === 'acoes') { if (m.pl_pct != null) caro.push(mtBarra(100 - m.pl_pct, 'P/L contra o próprio passado')); if (m.pvp_pct != null) caro.push(mtBarra(100 - m.pvp_pct, 'P/VP contra o próprio passado')); if (m.dy_pct != null) caro.push(mtBarra(m.dy_pct, 'Dividendos contra o próprio passado')); }
+  if (tipo === 'fiis') { if (m.pvp_pct != null) caro.push(mtBarra(100 - m.pvp_pct, 'P/VP contra o próprio passado')); if (m.pvp_par != null) caro.push(mtBarra(100 - m.pvp_par, `P/VP contra ${m.par_n} FIIs do mesmo segmento (mediana ${String(m.par_med_pvp).replace('.', ',')})`)); if (m.dy_par != null) caro.push(mtBarra(m.dy_par, `Dividendos contra o segmento (mediana ${String(m.par_med_dy).replace('.', ',')}%)`)); }
+  return `<div class="sm87-s"><h4>📈 Tendência e histórico <small class="muted">(${m.n} pregões guardados)</small></h4>
+    <div class="mt-tend ${m.tend || ''}"><span>${tend[0]}</span><div><b>${tend[1]}</b> <span class="small muted">· ${tend[2]}</span><br><span class="small muted">${medias}</span></div></div>${cruz}
+    <div class="mt-k">${[['1 mês', m.r1m], ['3 meses', m.r3m], ['6 meses', m.r6m], ['12 meses', m.r12m]].map(([n, v]) => `<div><small>${n}</small><b class="${mtCls(v)}">${mtPct(v)}</b></div>`).join('')}<div><small>sobe e desce</small><b>${m.vol != null ? m.vol.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + '%' : '—'}</b><small>ao ano</small></div><div><small>maior queda</small><b class="bad">${mtPct(m.dd)}</b><small>no período</small></div></div>
+    ${m.forca != null ? `<p class="small" style="margin:6px 0 0">Contra o mercado em 3 meses: <b class="${mtCls(m.forca)}">${mtPct(m.forca)}</b> ${m.forca >= 0 ? 'acima' : 'abaixo'} da ação típica da bolsa.</p>` : ''}
+    ${caro.length ? `<div style="margin-top:8px">${caro.join('')}</div>` : tipo === 'acoes' || tipo === 'fiis' ? `<p class="small muted" style="margin:6px 0 0">Caro ou barato contra o próprio passado: aparece com 20 pregões de fotos (hoje ${N}).</p>` : ''}</div>`;
+}
+{ const _ah = anHtml; anHtml = function (tipo, t) { const h = _ah.apply(this, arguments); if (!['acoes', 'fiis', 'etfus', 'cripto'].includes(tipo)) return h; let sec = ''; try { sec = mtSecao(tipo, t); } catch (e) { console.warn('métricas', e); } return h.replace('<div class="sm87-s"><h4>🔭', sec + '<div class="sm87-s"><h4>🔭'); }; }
+
+/* ---------- as 6 abas ---------- */
+const INV_G = [
+  ['visao', 'Visão geral', [['visao', 'Visão geral']]],
+  ['carteira', '💼 Carteira', [['carteira', 'Carteira'], ['proventos', 'Proventos'], ['imposto', 'Imposto']]],
+  ['radar', '🔎 Radar', [['robo', '🤖 Triagem do robô'], ['explorar', '📋 Explorar a lista']]],
+  ['cripto', '₿ Cripto', [['cripto', 'Cripto']]],
+  ['alertas', '🔔 Alertas', [['alertas', 'Alertas']]],
+  ['aprender', '📚 Aprender', [['estudar', 'Estudar'], ['diario', '📓 Diário'], ['graficos', 'Gráficos'], ['lab', 'Laboratório'], ['simular', 'Simuladores'], ['guia', 'Guia e perfil']]],
+];
+const invGrupoDe = (sub) => (INV_G.find((g) => g[2].some(([k]) => k === sub)) || INV_G[0])[0];
+function invNav(sub) {
+  const g = invGrupoDe(sub); const G = INV_G.find((x) => x[0] === g);
+  return `<div class="inv-nav"><div class="subnav inv-gnav">${INV_G.map(([k, n]) => `<button class="${k === g ? 'on' : ''}" data-inv-g="${k}">${n}</button>`).join('')}</div>${G[2].length > 1 ? `<div class="subnav inv-snav">${G[2].map(([k, n]) => `<button class="${k === sub ? 'on' : ''}" data-sub="invest:${k}">${n}</button>`).join('')}</div>` : ''}</div>`;
+}
+{ const _ri = renderInvest; renderInvest = function () {
+  const sub = subAtual('invest', 'visao'); const g = invGrupoDe(sub); ui.invUlt = ui.invUlt || {}; ui.invUlt[g] = sub;
+  if (g === 'radar') { if (ui.rbTipo === 'cripto') ui.rbTipo = 'acoes'; if (ui.expTipo === 'cripto') ui.expTipo = 'acoes'; }
+  const r = _ri.apply(this, arguments); const el = $('#tab-invest'); if (el) el.dataset.grupo = g; return r; }; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-inv-g]'); if (!b) return; e.stopPropagation(); const g = b.dataset.invG; const G = INV_G.find((x) => x[0] === g); ui.sub.invest = (ui.invUlt || {})[g] || G[2][0][0]; renderAll(); }, true);
+
+function invCriptoPct() { try { const T = investTotal(); const cr = soma(T.lista.filter((x) => /cripto/i.test(x.a.classe || '') || /cripto/i.test(x.a.nome || '')), 'atual'); return T.atual > 0 ? (cr / T.atual) * 100 : 0; } catch (e) { return null; } }
+function invCriptoG() {
+  garantirInvest(); const prevE = ui.expTipo; ui.expTipo = 'cripto'; let ex = ''; try { ex = invExplorar(); } catch (e) { console.warn(e); } ui.expTipo = prevE && prevE !== 'cripto' ? prevE : 'acoes';
+  let rb = ''; try { rbI(); roboGarantir(); rb = rbIndicacoes('cripto'); } catch (e) { rb = '<p class="small muted">Esperando os dados do robô.</p>'; }
+  const pct = invCriptoPct(); const lim = 1;
+  return `<div class="card inv-cr-top"><div class="row-between" style="gap:10px;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0">₿ Cripto</h2><span class="small muted">As suas regras: no máximo ${lim}% do patrimônio, sem alavancagem, e as baratas só em simulação.</span></div>
+    ${pct != null ? `<div class="inv-cr-lim ${pct > lim ? 'bad' : ''}"><small>hoje em cripto</small><b>${pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</b><small>limite ${lim}%</small></div>` : ''}</div></div>
+    <div class="card">${rb}</div>${ex}`;
+}
+function invAlertas() {
+  rbI(); roboGarantir(); mtGarantir(); let av = []; try { av = rbAvisos(); } catch (e) { /* */ }
+  return `<div class="card"><div class="row-between" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">🔔 Alertas de hoje <small class="muted">(${av.length})</small></h2><button class="btn sm" data-robo-ver>🤖 Fontes do robô</button></div>
+    <p class="small muted" style="margin:4px 0 10px">Aparecem aqui e no sininho. Na versão 11.0 também vão para o seu Telegram, em 2 resumos por dia.</p>
+    ${av.length ? av.map(rbAvisoHtml).join('') : '<p class="small muted" style="margin:0">Nada importante hoje. ✔</p>'}</div>`;
+}
+
+/* ---------- triagem: critérios no lugar de nota ---------- */
+const rbCrit = (x) => { const p = (x.pros || []).length, c = (x.contras || []).length; return p + c ? `✔ ${p} de ${p + c}` : '—'; };
+
+/* ---------- criptos baratas e voláteis: o risco escrito do lado ---------- */
+function rbRiscos(m) {
+  const R = [];
+  if (m.circ && m.total && m.total > 0 && m.circ / m.total < 0.5) R.push(`só ${Math.round((m.circ / m.total) * 100)}% das moedas em circulação (o resto pode ser liberado e derrubar o preço)`);
+  if (m.vol && m.mc && m.vol / m.mc > 0.25) R.push(`num dia gira ${Math.round((m.vol / m.mc) * 100)}% do valor de mercado (giro alto, típico de especulação)`);
+  if (m.ch30 != null && m.ch30 > 80) R.push(`subiu ${Math.round(m.ch30)}% em 30 dias (cuidado com pump and dump)`);
+  if (m.ath_chg != null && m.ath_chg < -85) R.push(`está ${Math.round(-m.ath_chg)}% abaixo do topo histórico`);
+  if (m.idade != null && m.idade < 1) R.push('menos de 1 ano de histórico');
+  R.push('concentração em carteiras e calendário de desbloqueio: não verificados (sem dado gratuito)');
+  return R;
+}
+const rbRiscosHtml = (m) => `<div class="rb-risco">⚠️ ${rbRiscos(m).map(esc).join(' · ')}</div>`;
+
+/* ---------- 10.8 · Radar (meus filtros), Ficha do ativo e Mesa de decisão ---------- */
+const RD_PADRAO = { fii: { dy: 8, pvp: 1, vac: 10, liq: 1, seg: '' }, acao: { roe: 12, pl: 15, dy: 0, div: 1.5, liq: 2, tend: 'qualquer' } };
+function rdCfg() { const I = garantirInvest(); I.radar = I.radar || {}; ['fii', 'acao'].forEach((k) => { I.radar[k] = { ...RD_PADRAO[k], ...(I.radar[k] || {}) }; }); return I.radar; }
+const rdN = (v, c = 1) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: c }));
+function rdAvaliar(tipo, t, d) { // critérios do Radar: ok true/false; null = sem dado (não conta como falha)
+  const C = rdCfg()[tipo === 'fiis' ? 'fii' : 'acao']; const m = mtDe(tipo, t); const k = [];
+  const add = (ok, txt) => k.push({ ok, txt });
+  if (tipo === 'fiis') {
+    add(d.dy == null ? null : d.dy >= C.dy, `DY ≥ ${rdN(C.dy)}%`); add(d.pvp == null ? null : d.pvp > 0 && d.pvp <= C.pvp, `P/VP ≤ ${rdN(C.pvp, 2)}`);
+    add(d.vac == null ? null : d.vac <= C.vac, `Vacância ≤ ${rdN(C.vac)}%`); add(d.liq == null ? null : d.liq >= C.liq, `Liquidez ≥ R$ ${rdN(C.liq)} mi/dia`);
+    if (C.seg) add(rbNomeSeg(d.seg) === rbNomeSeg(C.seg), `Segmento: ${C.seg}`);
+  } else {
+    add(d.roe == null ? null : d.roe >= C.roe, `ROE ≥ ${rdN(C.roe)}%`); add(d.pl == null ? null : d.pl > 0 && d.pl <= C.pl, `P/L entre 0 e ${rdN(C.pl)}`);
+    if (C.dy > 0) add(d.dy == null ? null : d.dy >= C.dy, `DY ≥ ${rdN(C.dy)}%`); add(d.div == null ? null : d.div <= C.div, `Dívida/patrimônio ≤ ${rdN(C.div)}`);
+    add(d.liq == null ? null : d.liq >= C.liq, `Liquidez ≥ R$ ${rdN(C.liq)} mi/dia`);
+    if (C.tend === 'alta') add(m?.tend ? m.tend === 'alta' : null, 'Tendência de alta');
+  }
+  const falhas = k.filter((x) => x.ok === false).length; return { k, falhas, sem: k.filter((x) => x.ok == null).length };
+}
+const rbNomeSeg = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+function rdLista(tipo) {
+  const R = roboCache(); const D = tipo === 'fiis' ? R?.fiis : R?.acoes; if (!D) return null;
+  return Object.entries(D).map(([t, d]) => ({ t, d, ...rdAvaliar(tipo, t, d) })).filter((x) => x.falhas <= 1 && x.sem < 2).sort((a, b) => a.falhas - b.falhas || (b.d.liq || 0) - (a.d.liq || 0));
+}
+function rdCard(tipo) {
+  const L = rdLista(tipo); const C = rdCfg()[tipo === 'fiis' ? 'fii' : 'acao']; const k = tipo === 'fiis' ? 'fii' : 'acao';
+  const tot = Object.keys((tipo === 'fiis' ? roboCache()?.fiis : roboCache()?.acoes) || {}).length;
+  if (!L) return `<div class="card"><h3>${tipo === 'fiis' ? '🏢 FIIs' : '📈 Ações'}</h3>${rbSemDados()}</div>`;
+  const ok = L.filter((x) => !x.falhas), quase = L.filter((x) => x.falhas === 1); const ver = ui['rdQuase' + k] ? L : ok; const mais = ui['rdMais' + k]; const mostra = ver.slice(0, mais ? 60 : 12);
+  const chips = rdAvaliar(tipo, '', {}).k.map((c) => `<span class="rd-chip">${esc(c.txt)}</span>`).join('');
+  const segs = tipo === 'fiis' ? [...new Set(Object.values(roboCache()?.fiis || {}).map((d) => d.seg).filter(Boolean))].sort() : [];
+  const ed = ui.rdEd === k ? `<div class="rd-ed">${tipo === 'fiis' ? `<label>DY mínimo (%)<input type="number" step="0.5" data-rd="fii.dy" value="${C.dy}"></label><label>P/VP máximo<input type="number" step="0.05" data-rd="fii.pvp" value="${C.pvp}"></label><label>Vacância máxima (%)<input type="number" step="1" data-rd="fii.vac" value="${C.vac}"></label><label>Liquidez mínima (R$ mi/dia)<input type="number" step="0.5" data-rd="fii.liq" value="${C.liq}"></label><label>Segmento<select data-rd="fii.seg"><option value="">Todos</option>${segs.map((s) => `<option ${s === C.seg ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>`
+    : `<label>ROE mínimo (%)<input type="number" step="1" data-rd="acao.roe" value="${C.roe}"></label><label>P/L máximo<input type="number" step="1" data-rd="acao.pl" value="${C.pl}"></label><label>DY mínimo (%) <small>0 = não olhar</small><input type="number" step="0.5" data-rd="acao.dy" value="${C.dy}"></label><label>Dívida/patrimônio máx.<input type="number" step="0.1" data-rd="acao.div" value="${C.div}"></label><label>Liquidez mínima (R$ mi/dia)<input type="number" step="0.5" data-rd="acao.liq" value="${C.liq}"></label><label>Tendência<select data-rd="acao.tend"><option value="qualquer" ${C.tend !== 'alta' ? 'selected' : ''}>Qualquer</option><option value="alta" ${C.tend === 'alta' ? 'selected' : ''}>Só em alta</option></select></label>`}
+    <button class="btn sm" data-rd-padrao="${k}">Voltar ao padrão</button></div>` : '';
+  const linha = (x) => { const m = mtDe(tipo, x.t); const d = x.d; const tend = m?.tend ? { alta: '📈', baixa: '📉', lateral: '➡️' }[m.tend] : '';
+    const cols = tipo === 'fiis' ? [`${rdN(d.dy)}%`, rdN(d.pvp, 2), d.vac != null ? rdN(d.vac) + '%' : '—', rdN(d.liq)] : [rdN(d.roe) + '%', rdN(d.pl), rdN(d.div, 2), rdN(d.liq)];
+    return `<tr data-an="${tipo}|${esc(x.t)}"><td><b>${esc(x.t)}</b> ${tend}${x.falhas ? `<br><small class="warn">✘ ${esc(x.k.find((c) => c.ok === false).txt)}</small>` : tipo === 'fiis' && d.seg ? `<br><small class="muted">${esc(d.seg)}</small>` : ''}</td>${cols.map((c) => `<td>${c}</td>`).join('')}</tr>`; };
+  return `<div class="card rd"><div class="row-between" style="gap:8px;flex-wrap:wrap"><h3 style="margin:0">${tipo === 'fiis' ? '🏢 FIIs' : '📈 Ações'} <small class="muted">· seus critérios</small></h3><button class="btn sm" data-rd-ed="${k}">${ui.rdEd === k ? 'Pronto' : '✎ Ajustar critérios'}</button></div>
+    <div class="rd-chips">${chips}</div>${ed}
+    <p class="small muted" style="margin:6px 0">${tot} ${tipo === 'fiis' ? 'FIIs' : 'ações'} → <b class="rd-n">${ok.length} ${ok.length === 1 ? 'passou' : 'passaram'}</b>${quase.length ? ` · ${quase.length} por um critério` : ''} · dados de ${roboDataTxt(roboCache()?.fontes?.[tipo === 'fiis' ? 'fiis' : 'acoes']?.em || roboCache()?.em)}</p>
+    ${mostra.length ? `<div class="tbl-wrap rd-tw"><table class="rd-t"><tr><th>${tipo === 'fiis' ? 'FII' : 'Ação'}</th>${(tipo === 'fiis' ? ['DY', 'P/VP', 'Vac.', 'Liq. mi'] : ['ROE', 'P/L', 'Dív.', 'Liq. mi']).map((h) => `<th>${h}</th>`).join('')}</tr>${mostra.map(linha).join('')}</table></div>` : '<p class="small muted">Nenhum passou em todos. Veja os que falharam em um critério ou ajuste os critérios.</p>'}
+    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${quase.length ? `<button class="btn sm" data-rd-quase="${k}">${ui['rdQuase' + k] ? 'Só os que passaram' : `Ver também os ${quase.length} que falharam em 1`}</button>` : ''}${ver.length > 12 ? `<button class="btn sm" data-rd-mais="${k}">${mais ? 'Ver menos' : `Ver todos (${ver.length})`}</button>` : ''}</div>
+    <p class="small muted" style="margin:8px 0 0">Triagem, não indicação: mostra quem passou nos <b>seus</b> critérios. Toque num ativo para abrir a ficha e a Mesa de decisão.</p></div>`;
+}
+function invRadar() { rbI(); roboGarantir(); mtGarantir(); return `<div class="rd-grid">${rdCard('fiis')}${rdCard('acoes')}</div>`; }
+INV_G[2][2].unshift(['radar', '🎯 Meus filtros']);
+
+/* ---------- Ficha do ativo: o nome novo e o botão Decidir ---------- */
+{ const _ah = anHtml; anHtml = function (tipo, t) { const h = _ah.apply(this, arguments); return h.replace(/Análise completa/g, 'Ficha do ativo').replace('<b class="sm87-tk">🤖 ', '<b class="sm87-tk">📇 ').replace(/<div class="rb-ver /, `<button class="btn primary mdc-bt" data-mdc="${tipo}|${esc(t)}">🧭 Decidir: devo comprar?</button><div class="rb-ver `); }; }
+
+/* ---------- Mesa de decisão ---------- */
+const MDC_ALT = { acoes: ['BOVA11', 'ETF do Ibovespa: as principais ações do Brasil num papel só, taxa de 0,10% ao ano. Ninguém precisa acertar qual empresa.'], fiis: ['XFIX11', 'ETF de fundos imobiliários: dezenas de FIIs num papel só. Menos risco de um único fundo dar errado.'], etfus: ['IVVB11', 'As 500 maiores dos EUA em reais, comprado aqui na corretora, sem conta lá fora.'], cripto: ['BTC', 'Se for cripto, o Bitcoin é a mais antiga e a mais negociada. As outras costumam cair mais quando ele cai.'], etfbr: ['BOVA11', 'O ETF mais simples da bolsa brasileira.'] };
+const mdcGrupo = (tipo) => (tipo === 'etfus' ? 'Exterior' : tipo === 'cripto' ? 'Outros' : 'Renda variável');
+function mdcPreco(tipo, t) { const R = roboCache(); if (tipo === 'acoes' || tipo === 'etfbr') return R?.acoes?.[t]?.cot || precoLista(t)?.p; if (tipo === 'fiis') return R?.fiis?.[t]?.cot || precoLista(t)?.p; if (tipo === 'etfus') return R?.etfus?.[t]?.p || precoLista(t)?.p; if (tipo === 'cripto') return (R?.cripto?.moedas || []).find((m) => m.s === t)?.preco; return precoLista(t)?.p; }
+function mdcRiscos(tipo, t, o, m, val, P) {
+  const R = []; const d = tipo === 'fiis' ? roboCache()?.fiis?.[t] : roboCache()?.acoes?.[t];
+  if (P.pat < 1) R.push('A carteira de investimentos ainda está vazia no Prumo: as contas de concentração ficam certas depois de lançar o que vocês já têm.');
+  else if (P.pctDepois > 10) R.push(`Concentração: ${t} passaria a ser ${rdN(P.pctDepois)}% de tudo o que vocês investem. Acima de 10% num ativo só, um problema nele pesa muito.`);
+  if (tipo === 'fiis' && d?.seg) { const mesmo = (db.invest.ativos || []).filter((a) => !a.encerrado && a.ticker && a.ticker !== t && roboCache()?.fiis?.[a.ticker]?.seg === d.seg); if (mesmo.length) R.push(`Você já tem ${mesmo.length} FII${mesmo.length > 1 ? 's' : ''} de ${d.seg} (${mesmo.map((a) => a.ticker).join(', ')}). Mais um aumenta a aposta no mesmo setor.`); }
+  if (m?.tend === 'baixa') R.push('O preço está em tendência de baixa. Pode ser oportunidade, mas também pode ser o mercado vendo um problema antes de você.');
+  if (d?.liq != null && d.liq < 1) R.push(`Pouco negociado (R$ ${rdN(d.liq)} mi por dia): na hora de vender pode demorar ou sair mais barato.`);
+  if (tipo === 'fiis' && d?.dy > 14) R.push(`DY de ${rdN(d.dy)}% é alto demais para durar: pode ter rendimento extraordinário (venda de imóvel) que não se repete.`);
+  if (tipo === 'acoes' && d?.dy > 14) R.push(`DY de ${rdN(d.dy)}% muito alto costuma ser dividendo que não se repete ou preço caindo por algum motivo.`);
+  if (tipo === 'acoes' && d?.pl != null && d.pl <= 0) R.push('A empresa está com prejuízo (P/L negativo).');
+  if (tipo === 'acoes' && d?.div > 2) R.push(`Dívida alta: ${rdN(d.div, 1)} vezes o patrimônio.`);
+  if (m?.dd != null && m.dd < -30) R.push(`Já caiu ${rdN(-m.dd, 0)}% no período guardado: confira o motivo antes.`);
+  if (tipo === 'cripto') { const mo = (roboCache()?.cripto?.moedas || []).find((x) => x.s === t); if (mo) rbRiscos(mo).forEach((r) => R.push(r.charAt(0).toUpperCase() + r.slice(1) + '.')); if (P.crDepois > 1) R.push(`Passaria do seu limite: cripto ficaria em ${rdN(P.crDepois, 2)}% do patrimônio (limite 1%).`); }
+  const compras30 = (db.invest.movs || []).filter((x) => x.tipo === 'compra' && x.data >= addDias(hoje(), -30)).length; if (compras30 >= 3) R.push(`Você fez ${compras30} compras nos últimos 30 dias. Comprar com frequência alta costuma ser sinal de decisão por impulso.`);
+  const fal = (o.crit || []).filter((c) => c.ok === false).map((c) => c.txt); if (fal.length) R.push(`Não passou em: ${fal.slice(0, 3).join(' · ')}${fal.length > 3 ? '…' : ''}.`);
+  return R;
+}
+function mdcHtml(tipo, t) {
+  const o = anDados(tipo, t); const m = mtDe(tipo, t); const T = investTotal(); const pat = T.atual || 0; const val = Math.max(0, Number(ui.mdcV ?? 500) || 0);
+  const ja = soma(T.lista.filter((x) => x.a.ticker === t), 'atual'); const g = mdcGrupo(tipo); const gAt = soma(T.lista.filter((x) => grupoDe(x.a.classe) === g), 'atual'); const alvo = (db.invest.alvo || {})[g];
+  const crAt = soma(T.lista.filter((x) => /cripto/i.test(x.a.classe || '') || /cripto/i.test(x.a.nome || '')), 'atual');
+  const P = { pat, pctAntes: pat ? (ja / pat) * 100 : 0, pctDepois: pat + val ? ((ja + val) / (pat + val)) * 100 : 0, gAntes: pat ? (gAt / pat) * 100 : 0, gDepois: pat + val ? ((gAt + val) / (pat + val)) * 100 : 0, crDepois: pat + val ? ((crAt + (tipo === 'cripto' ? val : 0)) / (pat + val)) * 100 : 0 };
+  const V = rbVeredito(); const sigma = (m?.vol && m.n >= 40 ? m.vol / 100 : o.sigma0) || 0.3; const c = o.mu != null ? anCenarios(o.mu, sigma, 12) : null; const k = val / 1000;
+  const riscos = mdcRiscos(tipo, t, o, m, val, P); const alt = MDC_ALT[tipo]; const p0 = mdcPreco(tipo, t);
+  const caro = []; if (m) { if (m.pvp_pct != null) caro.push(`P/VP ${m.pvp_pct <= 30 ? 'barato' : m.pvp_pct >= 70 ? 'caro' : 'no meio'} contra o próprio passado`); if (m.pvp_par != null) caro.push(`${m.pvp_par <= 30 ? 'barato' : m.pvp_par >= 70 ? 'caro' : 'no meio'} contra o segmento`); if (m.pl_pct != null) caro.push(`P/L ${m.pl_pct <= 30 ? 'barato' : m.pl_pct >= 70 ? 'caro' : 'no meio'} contra o próprio passado`); if (m.tend) caro.push({ alta: 'tendência de alta', baixa: 'tendência de baixa', lateral: 'preço de lado' }[m.tend]); }
+  if (o.margem?.m != null) caro.push(o.margem.m >= 0 ? `${rbP(o.margem.m * 100, 0)} abaixo do preço justo (Graham/Bazin)` : `${rbP(-o.margem.m * 100, 0)} acima do preço justo`);
+  return `<div class="sm87 mdc"><div class="row-between"><div><b class="sm87-tk">🧭 ${esc(t)}</b> <span class="muted">Mesa de decisão</span><br><span class="small muted">Tudo numa tela antes de decidir. Nada aqui é ordem de compra.</span></div><button class="btn sm" data-sm-fechar>✕</button></div>
+    <div class="mdc-val"><label>Quanto você pensa em colocar? <span class="mdc-in">R$ <input type="number" inputmode="decimal" id="mdcV" value="${val}" step="50" min="0"></span></label></div>
+    <div class="mdc-s"><h4>1 · Hoje é dia de investir?</h4><div class="rb-ver ${V[0]}"><span class="rb-dot"></span><div><b>${V[1]}</b><br><span class="small muted">${V[2]}</span></div></div></div>
+    <div class="mdc-s"><h4>2 · O que muda na sua carteira</h4>
+      <div class="mdc-k"><div><small>${esc(t)} na carteira</small><b>${rdN(P.pctAntes)}% → ${rdN(P.pctDepois)}%</b></div><div><small>${g}</small><b>${rdN(P.gAntes)}% → ${rdN(P.gDepois)}%</b><small>${alvo != null ? `seu alvo: ${alvo}%` : ''}</small></div>${tipo === 'cripto' ? `<div class="${P.crDepois > 1 ? 'bad' : ''}"><small>cripto no patrimônio</small><b>${rdN(P.crDepois, 2)}%</b><small>limite 1%</small></div>` : ''}</div>
+      ${alvo != null && P.gDepois > alvo + 2 ? `<p class="small warn" style="margin:6px 0 0">⚠️ ${g} passaria do seu alvo (${alvo}%). O seu plano diz para colocar o dinheiro novo no que está abaixo do alvo.</p>` : ''}</div>
+    <div class="mdc-s"><h4>3 · O preço</h4><p class="small" style="margin:0">Triagem: <b>${o.passou ?? '—'} de ${o.total ?? '—'}</b> critérios · ${o.ver ? esc(o.ver[1]) : ''}</p>${caro.length ? `<p class="small" style="margin:4px 0 0">${caro.map(esc).join(' · ')}</p>` : '<p class="small muted" style="margin:4px 0 0">Caro ou barato contra o passado aparece quando o robô tiver histórico suficiente.</p>'}</div>
+    ${c ? `<div class="mdc-s"><h4>4 · Com R$ ${fmt0(val).replace('R$', '').trim()} em 12 meses <small class="muted">(cenários, não previsão)</small></h4>
+      <div class="mdc-sc"><div><small>pessimista</small><b class="bad">${fmt0(c.ruim * k)}</b></div><div><small>base</small><b>${fmt0(c.prov * k)}</b></div><div><small>otimista</small><b class="good">${fmt0(c.bom * k)}</b></div></div>
+      <p class="small muted" style="margin:4px 0 0">Base = ${esc(o.muTxt || '')}. Faixa = ±1 vez o quanto oscila (${rbP(sigma * 100, 0)} ao ano).</p></div>` : ''}
+    <div class="mdc-s"><h4>5 · Riscos que talvez você não esteja vendo <small class="muted">(${riscos.length})</small></h4>${riscos.length ? `<ul class="mdc-r">${riscos.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p class="small muted" style="margin:0">Nenhum risco extra apareceu nos números. Isso não quer dizer risco zero.</p>'}</div>
+    ${alt && alt[0] !== t ? `<div class="mdc-s"><h4>6 · Uma alternativa mais simples</h4><p class="small" style="margin:0"><b>${alt[0]}</b>: ${esc(alt[1])}</p></div>` : ''}
+    <div class="mdc-s"><h4>7 · Antes de decidir</h4>
+      <label class="small">Por que comprar? <textarea id="mdcMot" rows="2" placeholder="Ex.: FII de logística barato, para renda mensal">${esc(ui.mdcMot || '')}</textarea></label>
+      <label class="small">O que teria que dar errado para você se arrepender? <textarea id="mdcPM" rows="2" placeholder="Ex.: vacância subir e o rendimento cair">${esc(ui.mdcPM || '')}</textarea></label>
+      <label class="small">Rever esta decisão em <select id="mdcRev"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label></div>
+    <div class="mdc-bts"><button class="btn primary" data-mdc-dec="comprar|${tipo}|${esc(t)}">Vou comprar → Diário de 24 h</button><button class="btn" data-mdc-dec="esperar|${tipo}|${esc(t)}">Vou esperar</button><button class="btn" data-mdc-dec="nao|${tipo}|${esc(t)}">Não vou comprar</button></div>
+    <p class="small muted" style="margin:8px 0 0">Qualquer escolha fica registrada com o preço de hoje (${p0 ? (tipo === 'cripto' || tipo === 'etfus' ? 'US$ ' + rdN(p0, 2) : fmt(p0)) : '—'}). Depois o Prumo mostra como cada decisão envelheceu, inclusive as de esperar.</p></div>`;
+}
+function mdcAbrir(tipo, t) { ui.mdcAberto = tipo + '|' + t; ui.mdcMot = ''; ui.mdcPM = ''; vgJanela(mdcHtml(tipo, t)); }
+function mdcDecidir(dec, tipo, t) {
+  const I = garantirInvest(); I.decisoes = I.decisoes || []; const val = Number($('#mdcV')?.value) || 0; const mot = ($('#mdcMot')?.value || '').trim(); const pm = ($('#mdcPM')?.value || '').trim(); const rev = +($('#mdcRev')?.value || 6);
+  if (dec === 'comprar' && !mot) return toast('Escreva por que comprar. É isso que você vai reler depois.');
+  const o = anDados(tipo, t);
+  I.decisoes.push({ id: uid(), data: hoje(), tipo, t, valor: val, preco: mdcPreco(tipo, t) || null, decisao: dec, motivo: mot, premortem: pm, rever: addDias(hoje(), Math.round(rev * 30.4)), crit: o.passou != null ? `${o.passou}/${o.total}` : null });
+  vgFecharJanela(); ui.mdcAberto = null;
+  if (dec === 'comprar') { ui.diPre = { acao: `comprar ${t} (${fmt0(val)})`, motivo: mot + (pm ? ` · risco que aceito: ${pm}` : '') }; ui.sub.invest = 'diario'; toast('Anotado. Agora o Diário: se amanhã ainda fizer sentido, você compra.', 5000); }
+  else toast(dec === 'esperar' ? 'Decisão registrada: esperar. O Prumo acompanha o preço.' : 'Decisão registrada: não comprar.');
+  changed();
+}
+
+/* ---------- como as decisões envelheceram ---------- */
+function mdcRevisao() {
+  const D = (garantirInvest().decisoes || []).slice().sort((a, b) => (a.data < b.data ? 1 : -1)); if (!D.length) return `<div class="card"><h3 style="margin:0 0 4px">🧭 Minhas decisões</h3><p class="small muted" style="margin:0">Quando você usar <b>🧭 Decidir</b> numa ficha, a decisão aparece aqui com o preço do dia. Depois dá para ver como ela envelheceu.</p></div>`;
+  const H = hoje(); const devidas = D.filter((x) => x.rever <= H && !x.rev);
+  const lin = (x) => { const p = mdcPreco(x.tipo, x.t); const v = x.preco && p ? (p / x.preco - 1) * 100 : null; const dec = { comprar: '🛒 Comprar', esperar: '⏳ Esperar', nao: '✋ Não comprar' }[x.decisao];
+    const due = x.rever <= H && !x.rev;
+    return `<div class="mdc-d ${due ? 'due' : ''}"><div class="row-between" style="gap:6px"><span><b>${esc(x.t)}</b> <small class="muted">${dec} · ${dmy(x.data)}${x.valor ? ' · ' + fmt0(x.valor) : ''}</small></span><b class="${v == null ? '' : v >= 0 ? 'good' : 'bad'}">${v == null ? '—' : (v >= 0 ? '+' : '−') + rdN(Math.abs(v)) + '%'}</b></div>
+      ${x.motivo ? `<div class="small">“${esc(x.motivo)}”</div>` : ''}${x.premortem ? `<div class="small muted">Se desse errado: ${esc(x.premortem)}</div>` : ''}
+      ${due ? `<div class="small" style="margin-top:4px">⏰ <b>Hora de rever.</b> O que aconteceu? <span class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" data-mdc-rev="${x.id}|certo">Saiu como pensei</button><button class="btn sm" data-mdc-rev="${x.id}|errado">O risco aconteceu</button><button class="btn sm" data-mdc-rev="${x.id}|cedo">Ainda é cedo</button></span></div>` : x.rev ? `<div class="small muted">Revisto: ${{ certo: 'saiu como pensei', errado: 'o risco aconteceu', cedo: 'ainda cedo' }[x.rev.res]}</div>` : `<div class="small muted">Rever em ${dmy(x.rever)}</div>`}</div>`; };
+  const rv = D.filter((x) => x.rev && x.rev.res !== 'cedo'); const certo = rv.filter((x) => x.rev.res === 'certo').length;
+  const esp = D.filter((x) => x.decisao !== 'comprar' && x.preco && mdcPreco(x.tipo, x.t)); const espSub = esp.filter((x) => mdcPreco(x.tipo, x.t) > x.preco).length;
+  return `<div class="card"><div class="row-between" style="gap:8px;flex-wrap:wrap"><h3 style="margin:0">🧭 Minhas decisões <small class="muted">(${D.length})</small></h3>${devidas.length ? `<span class="badge atr">${devidas.length} para rever</span>` : ''}</div>
+    <p class="small muted" style="margin:4px 0 8px">${rv.length ? `Das ${rv.length} revistas, <b>${certo}</b> saíram como você pensou. ` : ''}${esp.length ? `Quando você decidiu não comprar ou esperar, o preço depois subiu em ${espSub} de ${esp.length}. ` : ''}Isso mostra como você decide, não só o que o mercado fez.</p>
+    ${D.slice(0, ui.mdcTodas ? 100 : 6).map(lin).join('')}${D.length > 6 ? `<button class="btn sm" data-mdc-todas>${ui.mdcTodas ? 'Ver menos' : `Ver todas (${D.length})`}</button>` : ''}</div>`;
+}
+{ const _ia = invAlertas; invAlertas = function () { return mdcRevisao() + _ia.apply(this, arguments); }; }
+{ const _ra = rbAvisos; rbAvisos = function () { const L = _ra.apply(this, arguments) || []; try { const n = (db.invest.decisoes || []).filter((x) => x.rever <= hoje() && !x.rev).length; if (n) L.unshift({ id: 'mdc', key: 'mdc-rev-' + hoje(), nivel: 'y', titulo: `${n} ${n === 1 ? 'decisão chegou' : 'decisões chegaram'} na data de rever`, texto: 'Veja em Investimentos › Alertas › Minhas decisões.', porque: 'Na Mesa de decisão você marcou quando rever. Comparar o que pensou com o que aconteceu é o jeito mais rápido de decidir melhor.' }); } catch (e) { /* */ } return L; }; }
+
+document.addEventListener('click', (e) => {
+  let b;
+  if ((b = e.target.closest('[data-rd-ed]'))) { ui.rdEd = ui.rdEd === b.dataset.rdEd ? null : b.dataset.rdEd; return renderAll(); }
+  if ((b = e.target.closest('[data-rd-quase]'))) { const k = 'rdQuase' + b.dataset.rdQuase; ui[k] = !ui[k]; return renderAll(); }
+  if ((b = e.target.closest('[data-rd-mais]'))) { const k = 'rdMais' + b.dataset.rdMais; ui[k] = !ui[k]; return renderAll(); }
+  if ((b = e.target.closest('[data-rd-padrao]'))) { rdCfg()[b.dataset.rdPadrao] = { ...RD_PADRAO[b.dataset.rdPadrao] }; return changed(); }
+  if ((b = e.target.closest('[data-mdc]'))) { e.stopPropagation(); const [tp, ...r] = b.dataset.mdc.split('|'); return mdcAbrir(tp, r.join('|')); }
+  if ((b = e.target.closest('[data-mdc-dec]'))) { e.stopPropagation(); const [d, tp, ...r] = b.dataset.mdcDec.split('|'); return mdcDecidir(d, tp, r.join('|')); }
+  if ((b = e.target.closest('[data-mdc-rev]'))) { const [id, res] = b.dataset.mdcRev.split('|'); const x = (db.invest.decisoes || []).find((y) => y.id === id); if (x) { x.rev = { em: hoje(), res }; if (res === 'cedo') { x.rever = addDias(hoje(), 91); x.rev = null; } changed(); } return; }
+  if (e.target.closest('[data-mdc-todas]')) { ui.mdcTodas = !ui.mdcTodas; return renderAll(); }
+}, true);
+document.addEventListener('change', (e) => {
+  const r = e.target.closest('[data-rd]'); if (r) { const [k, c] = r.dataset.rd.split('.'); const C = rdCfg()[k]; C[c] = r.tagName === 'SELECT' ? r.value : Number(String(r.value).replace(',', '.')) || 0; return changed(); }
+  if (e.target.id === 'mdcV' && ui.mdcAberto) { ui.mdcV = Number(e.target.value) || 0; ui.mdcMot = $('#mdcMot')?.value || ''; ui.mdcPM = $('#mdcPM')?.value || ''; const [tp, ...rr] = ui.mdcAberto.split('|'); vgJanela(mdcHtml(tp, rr.join('|'))); }
+}, true);
+
+/* ---------- 10.9 · Cripto: peneira de risco, sinais e teste honesto ---------- */
+let SN_MEM = null, snEstado = '', snTentou = false;
+const snCache = () => { if (SN_MEM) return SN_MEM; try { const j = JSON.parse(lsGet('robo-sinais') || 'null'); if (j) SN_MEM = j; return j; } catch (e) { return null; } };
+async function snAtualizar(forcar) {
+  const C = snCache(); if (!forcar && C && Date.now() - C.lido < 6 * 3600e3) return C; if (snEstado === 'baixando') return C; snEstado = 'baixando';
+  try { const j = await roboBaixar('sinais.json'); j.lido = Date.now(); SN_MEM = j; try { lsSet('robo-sinais', JSON.stringify(j)); } catch (e) { /* */ } snEstado = 'ok'; return j; } catch (e) { snEstado = 'erro'; throw e; }
+}
+function snGarantir() { const C = snCache(); if ((!C || Date.now() - C.lido > 6 * 3600e3) && !snTentou) { snTentou = true; snAtualizar(false).then(() => { if (ui.tab === 'invest') renderAll(); }).catch(() => {}); } return C; }
+const snPct = (v) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`);
+const snLink = (s) => ((roboCache()?.cripto?.moedas || []).some((m) => m.s === s) ? ` data-an="cripto|${esc(s)}"` : '');
+
+function snPeneira(S) {
+  const P = S.peneira; const F = P.fora || {}; const Q = P.quem || {};
+  const lin = [['estaveis', 'moedas estáveis e "embrulhadas" (não são investimento)'], ['liquidez', `fora da Binance ou com menos de US$ 20 mi por dia negociados`], ['desbloqueio', 'menos da metade das moedas em circulação (risco de desbloqueio derrubar o preço)'], ['pump', 'subida forte com giro anormal (cara de pump and dump)'], ['nova', 'menos de 1 ano de histórico']];
+  return `<div class="card sn"><h3 style="margin:0 0 6px">🧹 Peneira de lixo <small class="muted">(as ${P.comecam} maiores)</small></h3>
+    <div class="sn-fun"><div><span>Começam</span><b>${P.comecam}</b></div>${lin.map(([k, t]) => `<details><summary><span>✘ ${t}</span><b class="bad">−${F[k] || 0}</b></summary><p class="small muted">${(Q[k] || []).map(esc).join(', ') || '—'}${(F[k] || 0) > 40 ? '…' : ''}</p></details>`).join('')}<div class="sn-fim"><span><b>Sobram para olhar</b></span><b class="good">${P.sobram}</b></div></div>
+    <p class="small muted" style="margin:6px 0 0">Concentração em poucas carteiras e calendário de desbloqueio de tokens: <b>não verificados</b> (os dados são pagos). Toque numa linha para ver quais moedas saíram.</p></div>`;
+}
+function snTesteHtml(R) {
+  if (!R) return '<p class="small muted">O teste precisa de pelo menos 400 dias de histórico de algumas moedas. Aparece na próxima rodada do robô.</p>';
+  const lin = (n, x) => `<tr><td>${n}</td><td>${x.n}</td><td class="${(x.media ?? 0) >= 0 ? 'good' : 'bad'}">${snPct(x.media)}</td><td>${snPct(x.mediana)}</td><td>${x.acerto ?? '—'}%</td></tr>`;
+  return `<p class="small" style="margin:0 0 6px"><b>Regra testada:</b> ${esc(R.regra)}. Segura ${R.prazo} dias. Custos: ${esc(R.custos)}.</p>
+    <div class="tbl-wrap" style="max-height:none"><table class="sn-t"><tr><th></th><th>vezes</th><th>média</th><th>mediana</th><th>acertos</th></tr>
+    <tr class="sn-sep"><td colspan="5">Treino (antes de ${dmy(R.corte)}): só serviu para escolher o prazo</td></tr>${lin('Com o sinal', R.treino.sinal)}${lin('Entrando em qualquer dia', R.treino.qualquer_dia)}
+    <tr class="sn-sep"><td colspan="5"><b>Prova (depois de ${dmy(R.corte)}): o que vale</b></td></tr>${lin('Com o sinal', R.prova.sinal)}${lin('Entrando em qualquer dia', R.prova.qualquer_dia)}</table></div>
+    ${R.dca_prova_mediana != null ? `<p class="small" style="margin:6px 0 0">Comprando todo mês no mesmo período de prova, a moeda típica rendeu <b>${snPct(R.dca_prova_mediana)}</b> sobre o investido.</p>` : ''}
+    <div class="sn-ver ${R.passou ? 'ok' : ''}">${R.passou ? '✅ <b>Passou.</b> Na prova, depois dos custos, entrar com o sinal foi melhor que entrar em qualquer dia, com pelo menos 30 casos. Isso <b>não garante</b> o futuro: o mercado muda de fase.' : `⛔ <b>Não passou</b>${R.prova.sinal.n < 30 ? ` (só ${R.prova.sinal.n} casos na prova, precisa de 30)` : ''}. Por isso o Prumo <b>não trata</b> a condição de entrada como sinal: ela aparece só como informação. Comprar todo mês continua sendo o padrão.`}</div>`;
+}
+function snSinais(S) {
+  const M = S.moedas || []; const T = S.teste; const top = (f, n = 5) => M.filter(f).slice(0, n);
+  const fortes = M.filter((m) => m.s !== 'BTC' && m.forca30 > 0 && m.tend === 'alta').sort((a, b) => b.forca30 - a.forca30).slice(0, 5);
+  const vol = M.filter((m) => m.volx >= 3).sort((a, b) => b.volx - a.volx).slice(0, 6); const que = top((m) => m.quebra, 6); const ent = top((m) => m.entrada, 6);
+  const row = (m, txt) => `<div class="sn-r"${snLink(m.s)}><b>${esc(m.s)}</b><span class="small">${txt}</span></div>`;
+  const bloco = (ic, tit, L, f, vazio) => `<div class="sn-b"><h4>${ic} ${tit}</h4>${L.length ? L.map((m) => row(m, f(m))).join('') : `<p class="small muted" style="margin:0">${vazio}</p>`}</div>`;
+  return `<div class="card sn"><h3 style="margin:0">📡 Sinais de hoje <small class="muted">(entre as ${M.length} que passaram na peneira · ${roboDataTxt(S.em)})</small></h3>
+    <p class="small muted" style="margin:4px 0 8px">Mostram condições, não dizem "compre". Cada uma com o motivo.</p><div class="sn-g">
+    ${bloco('📈', 'Mais fortes que o Bitcoin (30 dias)', fortes, (m) => `${snPct(m.forca30)} acima do BTC · em tendência de alta`, 'Nenhuma em alta e mais forte que o BTC hoje.')}
+    ${bloco('🔊', 'Volume fora do normal', vol, (m) => `${m.volx.toLocaleString('pt-BR')}× o volume típico · preço no dia ${snPct(m.d1)}${Math.abs(m.d1 || 0) < 5 ? ' (volume alto sem preço mexer: alguém comprando ou vendendo muito)' : ''}`, 'Nada fora do normal.')}
+    ${bloco('📉', 'Quebras de tendência', que, (m) => `${esc(m.quebra)} nos últimos 2 dias`, 'Nenhuma quebra recente.')}
+    ${bloco('🎯', `Condição de "possível entrada"${T && T.passou ? '' : ' (só informação)'}`, ent, () => 'recuou até a média de 50 dias, em tendência de alta', 'Nenhuma moeda nessa condição hoje.')}</div></div>
+    <div class="card sn"><h3 style="margin:0 0 6px">🧪 Teste honesto da "possível entrada"</h3>${snTesteHtml(T)}</div>`;
+}
+{ const _cg = invCriptoG; invCriptoG = function () {
+  const h = _cg.apply(this, arguments); const S = snGarantir(); let extra = '';
+  try { extra = S ? snPeneira(S) + snSinais(S) : `<div class="card sn"><h3 style="margin:0">🧹 Peneira e 📡 sinais</h3><p class="small muted" style="margin:4px 0 0">${snEstado === 'erro' ? 'O robô ainda não criou o arquivo de sinais. Instale o robô da versão 10.9 e rode de novo.' : 'Buscando…'}</p></div>`; } catch (e) { console.warn('sinais', e); }
+  const i = h.indexOf('<div class="card">'); return i > 0 ? h.slice(0, i) + extra + h.slice(i) : h + extra; }; }
+{ const _rd = roboDetalhes; roboDetalhes = async function () { await _rd.apply(this, arguments); const box = CELULAR ? document.querySelector('#celFolha') : $('#dlg'); if (!box) return;
+  let S = null, M = null; try { S = await snAtualizar(true); } catch (e) { /* */ } try { M = await mtAtualizar(true); } catch (e) { /* */ }
+  const html = `<div class="cvm93"><b>${M ? '✅' : '⚠️'} 📚 Histórico da bolsa (fotos diárias)</b><br><span class="small">${M ? `${M.dias} pregões guardados desde ${M.desde ? dmy(M.desde) : '—'} · ${Object.keys(M.a || {}).length} ações e ${Object.keys(M.f || {}).length} FIIs com métricas` : 'ainda sem o arquivo de histórico'}</span></div>
+    <div class="cvm93"><b>${S ? '✅' : '⚠️'} 🧹 Cripto: peneira, sinais e teste</b><br><span class="small">${S ? `Atualizado em ${roboDataTxt(S.em)} · ${S.peneira.comecam} → ${S.peneira.sobram} moedas · teste ${S.teste ? (S.teste.passou ? 'passou' : 'não passou') : 'sem dados suficientes'}` : 'ainda sem o arquivo de sinais'}</span></div>`;
+  const last = [...box.querySelectorAll('.cvm93')].pop(); if (last) last.insertAdjacentHTML('afterend', html); }; }
+
+/* ---------- 11.0 · Alertas no Telegram ---------- */
+let AL_MEM = null, alEstado = '', alTentou = false;
+async function alAtualizar(forcar) { if (!forcar && AL_MEM && Date.now() - AL_MEM.lido < 3600e3) return AL_MEM; if (alEstado === 'baixando') return AL_MEM; alEstado = 'baixando';
+  try { const j = await roboBaixar('alertas-estado.json'); j.lido = Date.now(); AL_MEM = j; alEstado = 'ok'; return j; } catch (e) { alEstado = 'erro'; throw e; } }
+function alGarantir() { if (!AL_MEM && !alTentou) { alTentou = true; alAtualizar(false).then(() => { if (ui.tab === 'invest') renderAll(); }).catch(() => { if (ui.tab === 'invest') renderAll(); }); } return AL_MEM; }
+const AL_TIPOS = [['fii_barato', '🏢 FII entrou nos seus critérios'], ['acao_criterio', '📈 Ação entrou nos seus critérios'], ['tendencia', '🔽 Quebra de tendência no que você acompanha'], ['volume', '🔊 Volume fora do normal em cripto'], ['entrada', '🎯 Condição de entrada em cripto (só se passar no teste honesto)']];
+function alCfg() { const I = garantirInvest(); I.alertas = I.alertas || {}; const A = I.alertas; A.tipos = { fii_barato: true, acao_criterio: false, tendencia: true, volume: true, entrada: true, ...(A.tipos || {}) }; A.max = A.max || 5; return A; }
+function alAcompanhar() { const I = garantirInvest(); const S = new Set(); (I.ativos || []).filter((a) => a.ticker && !a.encerrado).forEach((a) => S.add(String(a.ticker).toUpperCase())); (I.observar || []).forEach((t) => S.add(String(t).toUpperCase())); return [...S].filter((t) => /^[A-Z0-9]{2,8}$/.test(t)).sort(); }
+function alSimAte() { try { const sim = rbI().roboSim || []; const ini = sim.length ? sim.map((s) => s.em).sort()[0] : null; if (!ini) return null; const d = new Date(ini); d.setMonth(d.getMonth() + 6); return d.toISOString().slice(0, 10); } catch (e) { return null; } }
+function alJson() { const A = alCfg(); const R = rdCfg(); return JSON.stringify({ em: hoje(), fii: R.fii, acao: R.acao, acompanhar: alAcompanhar(), tipos: A.tipos, max: A.max, cripto_sim_ate: alSimAte() }); }
+function alComando() { const j = alJson().replace(/'/g, ''); return `cd ~/prumo && git pull -q && printf '%s' '${j}' > alertas-config.json && git add alertas-config.json && git commit -qm "Alertas: minhas escolhas" && git push -q && echo "Pronto: escolhas enviadas"`; }
+const alMsgHtml = (t) => esc(t || '').replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\n/g, '<br>');
+function alCard() {
+  const E = alGarantir(); const A = alCfg(); const st = E?.status; const acomp = alAcompanhar();
+  const passo = (n, h) => `<li>${h}</li>`;
+  const guia = `<ol class="al-ol">${passo(1, 'No Telegram, procure <b>@BotFather</b>, mande <code>/newbot</code>, dê um nome (ex.: Prumo Alertas) e um usuário terminado em <code>bot</code>. Ele responde com um <b>token</b>. Copie.')}
+    ${passo(2, 'No Chrome, abra <code>github.com/matheus-prumo/prumo/settings/secrets/actions</code> › <b>New repository secret</b> › Name: <code>TELEGRAM_TOKEN</code> › cole o token › salve. <b>Não mande o token para ninguém</b>, nem para mim.')}
+    ${passo(3, 'Abra o seu bot no Telegram e mande qualquer mensagem (ex.: oi). É assim que o robô descobre para quem mandar.')}
+    ${passo(4, 'Rode o robô no GitHub (Executar fluxo de trabalho). Daí em diante ele avisa sozinho, às 9h20 e às 19h40, só quando tiver algo novo.')}</ol>`;
+  const status = !E ? (alEstado === 'erro' ? '⚪ O robô ainda não criou o arquivo de alertas. Instale o robô da 11.0 e rode uma vez.' : '⏳ Verificando…')
+    : st === 'sem_token' ? '⚪ Falta o token do bot (passos 1 e 2).' : st === 'sem_conversa' ? '🟡 Token ok. Falta mandar uma mensagem para o bot (passo 3).' : st === 'erro' ? `🔴 O Telegram recusou: ${esc(E.erro || '')}` : `🟢 Ligado · última rodada ${roboDataTxt(E.rodou)}${E.enviadas ? ` · ${E.enviadas} ${E.enviadas === 1 ? 'resumo enviado' : 'resumos enviados'}` : ''}`;
+  return `<div class="card al"><div class="row-between" style="gap:8px;flex-wrap:wrap"><h3 style="margin:0">📲 Alertas no Telegram</h3><button class="btn sm" data-al-recarregar>↻</button></div>
+    <p class="al-st">${status}</p>
+    ${E?.ultima ? `<div class="al-tg"><small>Última mensagem${E.ultima_em ? ' · ' + roboDataTxt(E.ultima_em) : ''}</small><div>${alMsgHtml(E.ultima)}</div></div>` : ''}
+    ${st !== 'ok' ? guia : `<details><summary class="small">Ver como foi configurado</summary>${guia}</details>`}
+    <h4 style="margin:12px 0 4px">O que avisar</h4>${AL_TIPOS.map(([k, n]) => `<label class="al-t"><input type="checkbox" data-al-tipo="${k}" ${A.tipos[k] ? 'checked' : ''}> ${n}</label>`).join('')}
+    <label class="al-t">No máximo <select data-al-max>${[3, 5, 8].map((n) => `<option ${A.max === n ? 'selected' : ''}>${n}</option>`).join('')}</select> itens por resumo</label>
+    <p class="small muted" style="margin:6px 0">Usa os critérios do <b>Radar › Meus filtros</b> e acompanha ${acomp.length ? `<b>${acomp.length}</b> códigos (carteira + ☆ lista): ${acomp.slice(0, 12).join(', ')}${acomp.length > 12 ? '…' : ''}` : 'o que estiver na sua carteira e na ☆ lista'}. Vão só códigos e critérios: <b>nada de valores nem quantidades</b>. ${alSimAte() ? `Cripto em simulação até ${dmy(alSimAte())}: os avisos de entrada dizem "só carteira de mentira".` : ''}</p>
+    <button class="btn primary" data-al-enviar>📤 Enviar minhas escolhas para o robô</button>
+    ${ui.alCmd ? `<div class="al-cmd"><p class="small" style="margin:0 0 6px">Copie e cole no <b>Termux</b>:</p><code>${esc(alComando())}</code><button class="btn sm" data-al-copiar>📋 Copiar</button><p class="small muted" style="margin:6px 0 0">Depois de mudar critérios ou a lista, repita este passo.</p></div>` : ''}</div>`;
+}
+{ const _ia = invAlertas; invAlertas = function () { const h = _ia.apply(this, arguments); let c = ''; try { c = alCard(); } catch (e) { console.warn('alertas', e); } return c + h; }; }
+document.addEventListener('click', (e) => {
+  let b;
+  if (e.target.closest('[data-al-enviar]')) { ui.alCmd = true; return renderAll(); }
+  if (e.target.closest('[data-al-copiar]')) { const t = alComando(); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Comando copiado. Cole no Termux.')).catch(() => toast('Não consegui copiar: segure o dedo no texto e copie.')); return; }
+  if (e.target.closest('[data-al-recarregar]')) { alAtualizar(true).then(() => renderAll()).catch(() => { toast('Ainda não há arquivo de alertas no GitHub.'); renderAll(); }); return; }
+}, true);
+document.addEventListener('change', (e) => {
+  const t = e.target.closest('[data-al-tipo]'); if (t) { alCfg().tipos[t.dataset.alTipo] = t.checked; ui.alCmd = true; return changed(); }
+  const m = e.target.closest('[data-al-max]'); if (m) { alCfg().max = +m.value; ui.alCmd = true; return changed(); }
+}, true);
+
+/* ---------- 11.1 · Operar por mim (Binance), com travas ---------- */
+function bnCfg() { const I = garantirInvest(); I.binance = I.binance || {}; return I.binance; }
+function bnSugestao() { try { const T = investTotal(); const cr = soma(T.lista.filter((x) => /cripto/i.test(x.a.classe || '') || /cripto/i.test(x.a.nome || '')), 'atual'); const folga = Math.max(0, T.atual * 0.01 - cr); return { pat: T.atual, cr, folgaUsd: folga / usdbrl() }; } catch (e) { return null; } }
+function bnCard() {
+  const B = bnCfg(); const sim = alSimAte(); const simOk = !!sim && sim <= hoje(); const tn = B.testeDesde ? Math.floor((new Date(hoje()) - new Date(B.testeDesde)) / 864e5) : 0; const S = bnSugestao();
+  const it = [[simOk, `6 meses de simulação ${sim ? (simOk ? 'cumpridos' : `(até ${dmy(sim)})`) : '(comece simulando uma cripto no Laboratório)'}`, null], [tn >= 30 && B.testeSemErro, `30 dias na rede de teste sem erro ${B.testeDesde ? `(${Math.min(tn, 30)} de 30)` : ''}`, 'teste'], [!!B.helen, 'A Helen sabe e concorda', 'helen'], [true, 'Chave sem saque, sem margem e sem futuros: o robô confere sozinho e se recusa se tiver', null]];
+  const liberado = it.every((x) => x[0]);
+  const cmd = (c, d) => `<div class="bn-c"><code>${c}</code><span>${d}</span></div>`;
+  return `<div class="card bn"><div class="row-between" style="gap:8px;flex-wrap:wrap"><h3 style="margin:0">🔒 Operar por mim (Binance)</h3><span class="bn-modo ${liberado ? 'ok' : ''}">${liberado ? 'pode passar para a conta real' : 'só rede de teste'}</span></div>
+    <p class="small muted" style="margin:4px 0 8px">Só compra à vista e <b>só com o seu SIM</b> no Telegram. Não vende, não saca e não usa alavancagem.</p>
+    <div class="bn-ck">${it.map(([ok, t, k]) => `<label class="${ok ? 'ok' : ''}">${k === 'helen' ? `<input type="checkbox" data-bn="helen" ${B.helen ? 'checked' : ''}>` : `<span>${ok ? '✅' : '⬜'}</span>`} ${t}</label>`).join('')}
+      <div class="bn-t">Rede de teste: ${B.testeDesde ? `começou em ${dmy(B.testeDesde)} · <label><input type="checkbox" data-bn="testeSemErro" ${B.testeSemErro ? 'checked' : ''}> sem nenhum erro até agora</label>` : '<button class="btn sm" data-bn-teste>Marcar que comecei hoje</button>'}</div></div>
+    ${S ? `<p class="small" style="margin:8px 0 0">💡 Pela regra de 1%, ainda cabem uns <b>${Math.floor(S.folgaUsd)} USDT</b> em cripto (patrimônio ${fmt0(S.pat)}, cripto hoje ${fmt0(S.cr)}). Use isso para os limites abaixo.</p>` : ''}
+    <details ${B.aberto ? 'open' : ''} data-bn-det><summary><b>Como ligar a rede de teste (dinheiro de mentira)</b></summary><ol class="al-ol">
+      <li>Antes: os alertas do Telegram precisam estar <b>🟢 Ligados</b> (card acima).</li>
+      <li>No Chrome, abra <code>testnet.binance.vision</code> › <b>Log In with GitHub</b> › <b>Generate HMAC_SHA256 Key</b>. Copie a <b>API Key</b> e a <b>Secret Key</b> (a Secret só aparece uma vez).</li>
+      <li>Em <code>github.com/matheus-prumo/prumo/settings/secrets/actions</code>, crie 4 segredos: <code>BINANCE_TESTNET_KEY</code> (API Key), <code>BINANCE_TESTNET_SECRET</code> (Secret Key), <code>BINANCE_LIMITE_ORDEM</code> (ex.: 20) e <code>BINANCE_LIMITE_MES</code> (ex.: 60). Os limites são em dólares (USDT).</li>
+      <li>Rode o robô. No Telegram, mande <code>/status</code> para o seu bot: ele responde na rodada seguinte (ou rode o robô na mão).</li></ol></details>
+    <h4 style="margin:10px 0 4px">Comandos no Telegram</h4>${cmd('/comprar BTC 20', 'propõe comprar 20 USDT de BTC; ele responde com um código')}${cmd('SIM 1234', 'confirma a proposta (vale 24 h); a compra acontece na rodada seguinte')}${cmd('/parar', 'trava tudo até /retomar')}${cmd('/status', 'modo, limites e gasto do mês')}${cmd('/cancelar', 'desiste da proposta')}
+    ${liberado ? `<details><summary><b>Passar para a conta real</b></summary><ol class="al-ol"><li>No app da Binance: <b>Perfil › Gerenciamento de API › Criar API</b>. Ligue <b>só</b> "Habilitar negociação à vista" (Spot). <b>Saque desligado.</b></li><li>Crie os segredos <code>BINANCE_KEY</code>, <code>BINANCE_SECRET</code> e <code>BINANCE_MODO</code> = <code>real</code>. Comece com limites pequenos.</li><li>Se a Binance exigir endereço fixo (IP) para a chave, o robô de compras passa para o PC da loja. Me avise.</li><li>Para desligar de vez: apague o segredo <code>BINANCE_MODO</code> (volta para teste) ou mande <code>/parar</code>.</li></ol></details>` : '<p class="small muted" style="margin:8px 0 0">Os passos da conta real aparecem quando todos os itens acima estiverem ✅.</p>'}
+    <p class="small muted" style="margin:8px 0 0">Depois de cada compra real, lance em Carteira. A Mesa de decisão e o Diário de 24 h continuam valendo: o SIM só deve vir depois deles.</p></div>`;
+}
+{ const _ia = invAlertas; invAlertas = function () { const h = _ia.apply(this, arguments); let c = ''; try { c = bnCard(); } catch (e) { console.warn('binance', e); } const k = h.indexOf('🧭 Minhas decisões'); const i = k >= 0 ? h.lastIndexOf('<div class="card"', k) : -1; return i >= 0 ? h.slice(0, i) + c + h.slice(i) : h + c; }; }
+document.addEventListener('click', (e) => { if (e.target.closest('[data-bn-teste]')) { bnCfg().testeDesde = hoje(); return changed(); } }, true);
+document.addEventListener('change', (e) => { const t = e.target.closest('[data-bn]'); if (t) { bnCfg()[t.dataset.bn] = t.checked; return changed(); } }, true);
+document.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-bn-det]')) bnCfg().aberto = e.target.open; }, true);
 
 /* ---------- início ---------- */
 (async function boot() {
