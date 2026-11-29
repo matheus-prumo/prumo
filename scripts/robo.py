@@ -268,6 +268,14 @@ def _td_data(v):
     return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else ""
 
 
+def _td_taxa(v):
+    """'IPCA + 7,35%' -> 7.35 · '13,80%' -> 13.8 · 'SELIC + 0,1131%' -> 0.1131 · número -> ele mesmo."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    m = re.findall(r"(-?\d+(?:[.,]\d+)?)\s*%", str(v or ""))
+    return float(m[-1].replace(",", ".")) if m else None
+
+
 def tesouro_direto():
     """Títulos à venda no site do Tesouro Direto (páginas de rentabilidade). O site do Tesouro
     Transparente às vezes barra o GitHub; este fica em outro servidor."""
@@ -290,6 +298,16 @@ def tesouro_direto():
                 if not venc and ano:
                     venc = ano.group(1) + "-01-01"
                 tipo = re.sub(r"\s+\d{4}$", "", nome).strip()
+                if lado == "investir" and ("investmentProfitabilityIndexerName" in d or "redemptionProfitabilityFeeIndexerName" in d):
+                    # formato do site novo (2026): as taxas vêm como texto, ex.: "IPCA + 7,35%"
+                    taxa = _td_taxa(d.get("investmentProfitabilityIndexerName")); pu = _num(d.get("unitaryInvestmentValue"))
+                    tr = _td_taxa(d.get("redemptionProfitabilityFeeIndexerName")); pr = _num(d.get("unitaryRedemptionValue"))
+                    if taxa is None or taxa == 0 and not pu:  # só dá para resgatar
+                        taxa, pu = tr, pr
+                    if tipo and venc and taxa is not None:
+                        t = porchave.setdefault((tipo, venc), {"tipo": tipo, "venc": venc, "taxa": None, "pu": None, "taxa_resgate": None, "pu_resgate": None})
+                        t.update({"taxa": taxa, "pu": pu, "taxa_resgate": tr, "pu_resgate": pr}); achou += 1
+                    continue
                 if lado == "investir":
                     taxa = _num(_td_achar(d, r"invest.*rate|invstmt.*rate|rate.*invest|taxa|annual.*rate|rate"))
                     pu = _num(_td_achar(d, r"unitary.*invest|untr.*invstmt|invest.*value|preco|price"))
