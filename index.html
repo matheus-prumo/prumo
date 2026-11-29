@@ -1493,6 +1493,25 @@ body.tema-loja .nav button.tab-btn.active, body.tema-loja .nav button.tab-btn.on
 .bn-ck{display:grid;gap:4px}.bn-ck label{display:flex;gap:8px;align-items:center;font-size:13.3px}.bn-ck label.ok{color:var(--ok)}.bn-ck input{width:18px;height:18px}.bn-t{font-size:12.8px;color:var(--muted);margin-top:2px}.bn-t label{display:inline-flex;gap:5px;align-items:center}
 .bn details{margin-top:10px}.bn summary{cursor:pointer;font-size:13.5px}.bn-c{display:flex;gap:8px;align-items:baseline;font-size:12.8px;padding:3px 0;flex-wrap:wrap}.bn-c code{background:var(--panel-2);border-radius:5px;padding:1px 6px;font-weight:700;white-space:nowrap}
 
+/* 11.3 aporte do mês, revisão */
+.ap .ap-val{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-weight:600}
+.ap .ap-val input{width:130px;font-size:1.05rem;font-weight:700}
+.ap-l{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ap-l>div{min-width:0;flex:1}.ap-l small{display:block;color:var(--muted);font-size:.8rem}
+.ap-l .sw{margin-right:6px}.ap-v{font-size:1.1rem;white-space:nowrap}.ap-v.muted{color:var(--muted);font-weight:500}
+.ap-l.res{background:color-mix(in srgb,var(--c1) 8%,transparent);border-radius:10px;padding:10px;border-top:0;margin-top:4px}
+.ap-op{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ap-chip{display:inline-flex;align-items:baseline;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel-2);color:inherit;font:inherit;font-size:.82rem;cursor:pointer;max-width:100%}
+.ap-chip small{color:var(--muted)}.ap-chip .ap-tem{color:var(--c1);font-weight:600}
+.ap-passo{padding:10px;border-radius:10px;background:color-mix(in srgb,var(--c4) 10%,transparent);margin:6px 0}
+.rv-l{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.rv-l:first-of-type{border-top:0}
+.rv-l>span{font-size:1.1rem;line-height:1.3}.rv-l small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.rv-q{margin:6px 0 10px;padding-left:20px;line-height:1.5}
+.card textarea[data-rv-nota]{width:100%;box-sizing:border-box;margin-bottom:8px}
+.rv-feito{padding:10px;border-radius:10px;background:color-mix(in srgb,var(--c1) 10%,transparent)}
+.ap-fi{padding:2px 8px;font-size:.75rem;margin-left:4px;vertical-align:1px}
+.card textarea[data-rv-nota]{font:inherit;padding:8px;border-radius:8px}
+
 </style>
 </head>
 <body>
@@ -4413,7 +4432,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.2';
+const APP_VERSAO = '11.3';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -6240,7 +6259,7 @@ function irExterior(ano) {
 /* ---------- TELA ---------- */
 function renderInvest() {
   garantirInvest(); const el = $('#tab-invest'); const sub = subAtual('invest', 'visao');
-  const corpo = { visao: invVisao, robo: () => invRobo(), carteira: invCarteira, proventos: invProventos, imposto: invImposto, explorar: invExplorar, radar: () => invRadar(), cripto: () => invCriptoG(), alertas: () => invAlertas(), estudar: invEstudar, graficos: () => invGraficos(), lab: () => invLab(), diario: () => invDiario(), simular: invSimular, guia: invGuia }[sub]();
+  const corpo = { visao: invVisao, robo: () => invRobo(), carteira: invCarteira, proventos: invProventos, imposto: invImposto, explorar: invExplorar, radar: () => invRadar(), cripto: () => invCriptoG(), alertas: () => invAlertas(), estudar: invEstudar, graficos: () => invGraficos(), lab: () => invLab(), diario: () => invDiario(), simular: invSimular, revisao: () => invRevisao(), guia: invGuia }[sub]();
   el.innerHTML = `<div class="row-between" style="align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">${invNav(sub)}
     <span class="row"><button class="btn" data-inv="importar">⬆ Importar (B3, Rico, Avenue)</button><button class="btn" data-inv="cotar" title="Busca preços, dólar, Selic, CDI e IPCA na internet">↻ Atualizar cotações</button><button class="btn" data-inv="pdf">📄 Relatório</button></span></div>
     ${db.invest.perfil?.protecao ? '<div class="lembrete info"><span>🛡 <b>Modo proteção ligado:</b> investir é diferente de apostar. Aqui o caminho é devagar e sempre: aportes todo mês, fundos de índice e nada de operar no mesmo dia, opções ou alavancagem.</span></div>' : ''}
@@ -13503,6 +13522,7 @@ CEL_NOVIDADES['10.9'] = ['🧹 Cripto › Peneira de lixo: das 250 maiores, tira
 CEL_NOVIDADES['11.0'] = ['📲 Alertas no Telegram: FII que entrou nos seus critérios, quebra de tendência, volume fora do normal e condição de entrada em cripto (só se passar no teste honesto)', '🔕 No máximo um resumo por rodada (9h20 e 19h40), só quando há algo novo, sem repetir o mesmo aviso por 7 dias', '🔐 O token do bot fica só no GitHub; para o robô vão só códigos e critérios, nunca valores'];
 CEL_NOVIDADES['11.1'] = ['🔒 Operar por mim (Binance): compra à vista só com o seu SIM no Telegram, com limite por ordem e por mês e /parar a qualquer hora', '🧪 Começa na rede de teste da Binance (dinheiro de mentira); a conta real só aparece quando a lista de travas estiver toda ✅', '🛡️ O robô se recusa a usar uma chave que permita saque, margem ou futuros'];
 CEL_NOVIDADES['11.2'] = ['📜 Tesouro Direto volta a atualizar pelo site novo do Tesouro (robô da 11.2)', '✏️ Pequenas correções de texto nas Fontes e nos Alertas'];
+CEL_NOVIDADES['11.3'] = ['🧭 Aporte do mês: quanto pôr em cada grupo para voltar à sua divisão, com sugestões do Radar e a regra de 1% da cripto', '🔎 Botão Ficha em cada ativo da Carteira', '📅 Revisão do mês: as suas regras num lugar só e a conversa mensal com a Helen'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -15682,6 +15702,119 @@ function bnCard() {
 document.addEventListener('click', (e) => { if (e.target.closest('[data-bn-teste]')) { bnCfg().testeDesde = hoje(); return changed(); } }, true);
 document.addEventListener('change', (e) => { const t = e.target.closest('[data-bn]'); if (t) { bnCfg()[t.dataset.bn] = t.checked; return changed(); } }, true);
 document.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-bn-det]')) bnCfg().aberto = e.target.open; }, true);
+
+/* ---------- 11.3 · Aporte do mês, Ficha na carteira e Revisão do mês ---------- */
+const AP_TIPO = { 'Ações': 'acoes', 'Fundos imobiliários (FII)': 'fiis', 'ETF': 'etfbr', 'ETF no exterior': 'etfus', 'Criptomoedas': 'cripto' };
+function apCriptoInfo(T, valor) {
+  const cr = soma(T.lista.filter((x) => x.a.classe === 'Criptomoedas' || /cripto/i.test(x.a.nome || '')), 'atual');
+  const sim = alSimAte(); const emSim = !sim || sim > hoje(); const cabe = Math.max(0, (T.atual + valor) * 0.01 - cr);
+  return { cr, sim, emSim, cabe };
+}
+function apPlano(valor) {
+  const T = investTotal(); const S = passoAtual(T); const alvo = db.invest.alvo || {}; const temAlvo = GRUPOS.some((g) => (alvo[g] || 0) > 0);
+  let verm = false; try { verm = /sem83 bad/.test(semaforo()); } catch (e) { /* */ }
+  const out = { T, S, valor, reserva: 0, grupos: [], temAlvo, divida: S.i === 0, verm };
+  if (out.divida || verm) return out;
+  let resto = valor;
+  let rm = null; try { rm = resMeta(); } catch (e) { /* */ }
+  const falta = rm && rm.alvo ? Math.max(0, rm.alvo - (rm.acumulado || 0)) : Math.max(0, S.alvoRes - S.reserva);
+  if (falta > 0.5) { out.reserva = r2(Math.min(falta, resto / 2)); out.faltaRes = falta; resto = r2(resto - out.reserva); }
+  if (resto > 0.5 && temAlvo) {
+    const porG = GRUPOS.map((g) => ({ g, v: soma(T.lista.filter((x) => grupoDe(x.a.classe) === g), 'atual') }));
+    const tot = soma(porG, 'v') + resto; const fg = porG.map((x) => ({ ...x, f: Math.max(0, tot * (alvo[x.g] || 0) / 100 - x.v) })); const ft = soma(fg, 'f');
+    out.grupos = fg.map((x) => ({ g: x.g, atual: T.atual ? x.v / T.atual : 0, alvo: (alvo[x.g] || 0) / 100, valor: ft > 0 ? r2(resto * x.f / ft) : r2(resto * (alvo[x.g] || 0) / 100) })).filter((x) => x.valor >= 1 || x.alvo > 0);
+  } else if (resto > 0.5) out.semAlvo = resto;
+  return out;
+}
+function apOpcoes(g) {
+  const R = roboCache(); const I = garantirInvest(); const meus = new Set((I.ativos || []).filter((a) => !a.encerrado && a.ticker).map((a) => String(a.ticker).toUpperCase()));
+  const chip = (tipo, t, extra) => `<button class="ap-chip" data-an="${tipo}|${esc(t)}"><b>${esc(t)}</b>${extra ? ` <small>${extra}</small>` : ''}${meus.has(t) ? ' <small class="ap-tem">já tem</small>' : ''}</button>`;
+  if (g === 'Renda fixa') {
+    const T = (R?.tesouro?.titulos || []).filter((x) => x.taxa != null);
+    const ipca = T.filter((x) => /^Tesouro IPCA\+$/.test(x.tipo)).sort((a, b) => b.taxa - a.taxa)[0]; const selic = T.find((x) => x.tipo === 'Tesouro Selic');
+    const L = [ipca && `<span class="ap-chip"><b>Tesouro IPCA+ ${ipca.venc.slice(0, 4)}</b> <small>IPCA + ${rdN(ipca.taxa, 2)}% · longo prazo</small></span>`, selic && `<span class="ap-chip"><b>Tesouro Selic ${selic.venc.slice(0, 4)}</b> <small>para o que pode precisar logo</small></span>`].filter(Boolean);
+    return L.length ? L.join('') : '<span class="small muted">Tesouro IPCA+ (longo prazo) ou Tesouro Selic/CDB com liquidez diária.</span>';
+  }
+  if (g === 'Renda variável') {
+    const f = rdLista('fiis'); const a = rdLista('acoes'); if (!f && !a) return '<span class="small muted">Esperando os dados do robô.</span>';
+    const pega = (L) => { const ok = (L || []).filter((x) => !x.falhas); return [...ok.filter((x) => meus.has(x.t)), ...ok.filter((x) => !meus.has(x.t))].slice(0, 3); };
+    return [...pega(f).map((x) => chip('fiis', x.t, `DY ${rdN(x.d.dy)}% · P/VP ${rdN(x.d.pvp, 2)}`)), ...pega(a).map((x) => chip('acoes', x.t, `ROE ${rdN(x.d.roe)}% · P/L ${rdN(x.d.pl)}`))].join('') || '<span class="small muted">Nenhum passa hoje nos seus critérios. Pode esperar ou usar um fundo de índice (BOVA11, XFIX11).</span>';
+  }
+  if (g === 'Exterior') return '<span class="ap-chip"><b>ETF amplo na Avenue</b> <small>VOO (EUA) ou VT (mundo)</small></span><span class="small muted">IVVB11 conta como Renda variável aqui no Prumo.</span>';
+  return '<span class="small muted">Previdência e outros. Cripto tem regra própria (abaixo).</span>';
+}
+function apCard() {
+  const P0 = db.invest.plano || {}; const valor = ui.apValor ?? (P0.valor || 500); const A = apPlano(valor); const mes = ymOf(hoje()); const feito = aportesDoMes(mes); const C = apCriptoInfo(A.T, valor);
+  const cab = `<div class="row-between" style="gap:8px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">🧭 Aporte de ${nomeMes(mes).split(' ')[0].toLowerCase()}</h2>${feito ? `<span class="badge pago">✔ ${fmt0(feito)} aportados este mês</span>` : P0.dia ? `<span class="small muted">plano: todo dia ${P0.dia}</span>` : ''}</div>
+    <label class="ap-val">Vou aportar <input type="text" inputmode="decimal" data-ap-valor value="${valorTxt(valor)}"></label>`;
+  let corpo = '';
+  if (A.verm) corpo = `<div class="ap-passo"><b>Este mês, primeiro acertar as contas atrasadas</b> (veja o 🚦 acima).<br><span class="small">Quando ficar tudo em dia, a divisão do aporte aparece aqui.</span></div>`;
+  else if (A.divida) corpo = `<div class="ap-passo"><b>Este mês, o aporte vai para as dívidas caras.</b><br><span class="small">Nenhum investimento rende mais do que os juros delas. Veja a ordem em <a href="#" data-go="recomeco">Recomeço</a>.</span></div>`;
+  else {
+    if (A.reserva > 0) corpo += `<div class="ap-l res"><div><b>🛟 Reserva de emergência</b><small>metade do aporte até completar · faltam ${fmt0(A.faltaRes)} · Tesouro Selic ou CDB com liquidez diária</small></div><b class="ap-v">${fmt0(A.reserva)}</b></div>`;
+    corpo += A.grupos.map((x) => `<div class="ap-l"><div><b><span class="sw" style="background:${COR_G[x.g]}"></span>${x.g}</b><small>hoje ${pct(x.atual)} · alvo ${pct(x.alvo)}</small><div class="ap-op">${x.valor >= 1 ? apOpcoes(x.g) : '<span class="small muted">já acima do alvo: este mês, nada aqui</span>'}</div></div><b class="ap-v ${x.valor < 1 ? 'muted' : ''}">${fmt0(x.valor)}</b></div>`).join('');
+    if (A.semAlvo) corpo += `<div class="ap-passo">Defina a <b>divisão alvo</b> (quanto quer em cada grupo) para o Prumo dividir os ${fmt0(A.semAlvo)}. <button class="btn sm" data-inv="alvo">Definir alvo</button></div>`;
+  }
+  const cr = `<div class="ap-l cr"><div><b>₿ Cripto</b><small>${C.emSim ? `fica só na simulação${C.sim ? ` até ${dmy(C.sim)}` : ' (comece no Laboratório)'}: R$ 0 de dinheiro real` : `pela regra de 1%, cabem até ${fmt0(C.cabe)} (opcional)`}</small></div><b class="ap-v muted">${C.emSim ? fmt0(0) : 'até ' + fmt0(C.cabe)}</b></div>`;
+  return `<div class="card ap">${cab}${corpo}${A.divida || A.verm ? '' : cr}
+    <p class="small muted" style="margin:8px 0 0">É a sua regra, não previsão: põe mais onde a carteira está abaixo do alvo, sem precisar vender nada. Toque num código para abrir a Ficha e, antes de comprar, use <b>🧭 Decidir</b>.</p></div>`;
+}
+{ const _iv = invVisao; invVisao = function () { const h = _iv.apply(this, arguments); let c = ''; try { if (investTotal().lista.length) c = apCard(); } catch (e) { console.warn('aporte', e); } if (!c) return h;
+  const k = h.indexOf('<div class="inv83-g">'); if (k < 0) return c + h; let d = 0, i = k; const re = /<\/?div\b/g; re.lastIndex = k; let mt; while ((mt = re.exec(h))) { d += mt[0] === '<div' ? 1 : -1; if (d === 0) { i = h.indexOf('>', mt.index) + 1; break; } } return h.slice(0, i) + c + h.slice(i); }; }
+
+/* Ficha direto da Carteira */
+{ const _ic = invCarteira; invCarteira = function () {
+  let h = _ic.apply(this, arguments);
+  (db.invest.ativos || []).forEach((a) => { const tipo = AP_TIPO[a.classe]; if (!tipo || !a.ticker) return; const t = String(a.ticker).toUpperCase().replace(/USDT$/, '');
+    const tk = esc(a.ticker || a.nome); h = h.replace(`<tr><td><b>${tk}</b>`, `<tr><td><b>${tk}</b> <button class="btn sm an-b ap-fi" data-an="${tipo}|${esc(t)}" title="Histórico, caro ou barato, riscos e Mesa de decisão">🔎 Ficha</button>`); });
+  return h; }; }
+
+/* Revisão do mês */
+function rvMesPadrao() { const H = hoje(); return +H.slice(8) <= 7 ? addM(ymOf(H), -1) : ymOf(H); }
+function rvDados(m) {
+  const I = garantirInvest(); const H = ymOf(hoje()); const P = db.patrimonio || []; const T = investTotal();
+  const fim = m === H ? T.atual : P.find((p) => p.mes === m)?.invest ?? null; const ini = P.find((p) => p.mes === addM(m, -1))?.invest ?? null;
+  const M = (I.movs || []).filter((x) => ymOf(x.data) === m && !/posição importada/.test(x.obs || ''));
+  const ap = aportesDoMes(m); const res = r2(soma(M.filter((x) => x.tipo === 'resgate' || x.tipo === 'venda'), 'valor')); const prov = r2(soma(M.filter((x) => x.tipo === 'provento'), 'valor'));
+  const rend = fim != null && ini != null ? r2(fim - ini - ap + res) : null;
+  const alvo = db.invest.alvo || {}; const desv = GRUPOS.map((g) => ({ g, d: (T.atual ? soma(T.lista.filter((x) => grupoDe(x.a.classe) === g), 'atual') / T.atual * 100 : 0) - (alvo[g] || 0) })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+  const D = (I.decisoes || []).filter((x) => ymOf(x.data) === m); const pend = (I.decisoes || []).filter((x) => x.rever <= hoje() && !x.rev).length;
+  return { fim, ini, ap, res, prov, rend, desv, D, pend, plano: (I.plano || {}).valor || 0, crPct: invCriptoPct(), sim: alSimAte(), rev: (I.revisoes || {})[m] };
+}
+function invRevisao() {
+  const m = ui.rvMes || rvMesPadrao(); const X = rvDados(m); const H = ymOf(hoje()); const nm = nomeMes(m);
+  const meses = Array.from({ length: 12 }, (_, i) => addM(H, -i));
+  const ok = (b) => (b ? '✅' : '⚠️');
+  const lin = (ic, t, d) => `<div class="rv-l"><span>${ic}</span><div><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div></div>`;
+  const diasSim = X.sim ? Math.ceil((new Date(X.sim) - new Date(hoje())) / 864e5) : null; const cnt = (k) => X.D.filter((x) => x.decisao === k).length;
+  const linhas = [
+    lin(ok(X.plano ? X.ap >= X.plano : X.ap > 0), X.ap ? `Aportou ${fmt0(X.ap)}${X.plano ? ` (plano: ${fmt0(X.plano)})` : ''}` : 'Nenhum aporte no mês', `${sequenciaAportes()} ${sequenciaAportes() === 1 ? 'mês seguido' : 'meses seguidos'} investindo${X.res ? ` · resgates/vendas ${fmt0(X.res)}` : ''}`),
+    X.desv ? lin(Math.abs(X.desv.d) <= 5 ? '✅' : '⚠️', Math.abs(X.desv.d) <= 5 ? 'Divisão perto do alvo' : `${X.desv.g} ${rdN(Math.abs(X.desv.d), 0)} pontos ${X.desv.d < 0 ? 'abaixo' : 'acima'} do alvo`, Math.abs(X.desv.d) <= 5 ? 'Nenhum grupo a mais de 5 pontos do alvo.' : 'O Aporte do mês já põe mais onde falta, sem vender nada.') : '',
+    X.crPct != null ? lin(ok(X.crPct <= 1), `Cripto em ${rdN(X.crPct, 2)}% do patrimônio (limite 1%)`, diasSim != null ? (diasSim > 0 ? `Simulação: faltam ${diasSim} dias (até ${dmy(X.sim)})` : 'Os 6 meses de simulação já foram cumpridos') : 'Simulação ainda não começou (Laboratório)') : '',
+    lin(X.pend ? '⏰' : '✅', X.D.length ? `${X.D.length} ${X.D.length === 1 ? 'decisão registrada' : 'decisões registradas'} na Mesa` : 'Nenhuma decisão registrada na Mesa', `${X.D.length ? `${cnt('comprar')} comprar · ${cnt('esperar')} esperar · ${cnt('nao')} não comprar · ` : ''}${X.pend ? `<b>${X.pend} para rever</b> (Alertas › Minhas decisões)` : 'nenhuma esperando revisão'}`),
+  ].join('');
+  const helen = X.rev ? `<div class="rv-feito">✅ Revisado juntos em ${dmy(X.rev.em)}${X.rev.nota ? `<br><span class="small">“${esc(X.rev.nota)}”</span>` : ''} <button class="btn sm" data-rv-desfazer="${m}">desfazer</button></div>`
+    : `<ol class="rv-q"><li>Algo mudou nos planos da família (gastos, metas, trabalho)?</li><li>Houve alguma compra fora das regras (sem a Mesa, cripto acima de 1%)?</li><li>O aporte do próximo mês cabe no orçamento?</li></ol>
+      <textarea data-rv-nota rows="2" placeholder="Anotação do mês (opcional)">${esc(ui.rvNota || '')}</textarea><button class="btn primary" data-rv-ok="${m}">✔ Revisamos juntos</button>`;
+  const hist = meses.filter((x) => (garantirInvest().revisoes || {})[x]).length;
+  return `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label class="muted">Mês <select data-rv-mes>${meses.map((x) => `<option value="${x}" ${x === m ? 'selected' : ''}>${nomeMes(x)}${(garantirInvest().revisoes || {})[x] ? ' ✔' : ''}</option>`).join('')}</select></label><span class="small muted">${hist} de 12 meses revisados</span></div>
+    <div class="kpis">${kpiBox(m === H ? 'Patrimônio hoje' : 'Patrimônio no fim do mês', X.fim != null ? fmt0(X.fim) : '—', X.ini != null && X.fim != null ? `${X.fim >= X.ini ? '+' : '−'}${fmt0(Math.abs(X.fim - X.ini))} no mês` : 'sem foto do mês anterior')}${kpiBox('Aportado', fmt0(X.ap), X.plano ? `plano ${fmt0(X.plano)}` : '')}${kpiBox('Rendeu (sem contar aportes)', X.rend != null ? `${X.rend >= 0 ? '+' : '−'}${fmt0(Math.abs(X.rend))}` : '—', X.rend != null ? 'variação − aportes + resgates' : 'precisa da foto do mês anterior', X.rend == null ? '' : X.rend >= 0 ? 'good' : 'bad')}${kpiBox('Proventos', fmt0(X.prov))}</div>
+    <div class="grid2"><div class="card"><h2>📅 ${nm}: as suas regras</h2>${linhas}</div>
+    <div class="card"><h2>👫 Conversa do mês com a Helen</h2><p class="sub">10 minutos, uma vez por mês. Três perguntas:</p>${helen}</div></div>
+    <p class="small muted" style="margin:10px 0 0">A foto do patrimônio de cada mês vem de Patrimônio (fechamento do mês). Rendimento de um mês só não diz nada: o que importa é seguir as regras todo mês.</p>`;
+}
+INV_G[0][2].push(['revisao', '📅 Revisão do mês']);
+{ const _ra = rbAvisos; rbAvisos = function () { const L = _ra.apply(this, arguments) || []; try { const H = hoje(); const m = addM(ymOf(H), -1); if (+H.slice(8) <= 10 && investTotal().lista.length && !(garantirInvest().revisoes || {})[m]) L.push({ id: 'rvmes', key: 'rv-' + m, nivel: 'b', titulo: `📅 Revisão de ${nomeMes(m).split(' ')[0].toLowerCase()} pronta`, texto: 'Investimentos › Visão geral › Revisão do mês. 10 minutos com a Helen.', porque: 'Olhar uma vez por mês, com regras claras, evita decidir no impulso do dia.' }); } catch (e) { /* */ } return L; }; }
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.matches?.('[data-ap-valor]')) { const v = parseValor(t.value); if (isFinite(v) && v >= 0) { ui.apValor = v; renderAll(); } return; }
+  if (t.matches?.('[data-rv-mes]')) { ui.rvMes = t.value; return renderAll(); }
+}, true);
+document.addEventListener('input', (e) => { if (e.target.matches?.('[data-rv-nota]')) ui.rvNota = e.target.value; }, true);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rv-ok]'); if (b) { const I = garantirInvest(); I.revisoes = I.revisoes || {}; I.revisoes[b.dataset.rvOk] = { em: hoje(), nota: (ui.rvNota || '').trim() }; ui.rvNota = ''; toast('Revisão do mês guardada ✔'); return changed(); }
+  const d = e.target.closest('[data-rv-desfazer]'); if (d) { delete garantirInvest().revisoes[d.dataset.rvDesfazer]; return changed(); }
+}, true);
 
 /* ---------- início ---------- */
 (async function boot() {
