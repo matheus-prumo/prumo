@@ -4441,7 +4441,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.5';
+const APP_VERSAO = '11.6';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13534,6 +13534,7 @@ CEL_NOVIDADES['11.2'] = ['📜 Tesouro Direto volta a atualizar pelo site novo d
 CEL_NOVIDADES['11.3'] = ['🧭 Aporte do mês: quanto pôr em cada grupo para voltar à sua divisão, com sugestões do Radar e a regra de 1% da cripto', '🔎 Botão Ficha em cada ativo da Carteira', '📅 Revisão do mês: as suas regras num lugar só e a conversa mensal com a Helen'];
 CEL_NOVIDADES['11.4'] = ['🧹 Saiu o "Operar por mim (Binance)": as compras de cripto voltam a ser feitas por você, depois da Mesa de decisão, e lançadas na Carteira'];
 CEL_NOVIDADES['11.5'] = ['📅 Agenda de proventos (Carteira › Proventos): data-com, pagamento e quanto você recebe, mais a previsão de 12 meses', '🎯 Preço de espera: ao decidir esperar na Mesa, diga o preço; o Telegram avisa quando chegar', '🧾 Imposto: declaração pronta para copiar (grupo, código, CNPJ dos FIIs e discriminação)', '🏛️ Fontes do robô buscam os dados da CVM sozinhas'];
+CEL_NOVIDADES['11.6'] = ['🏛️ Dados da CVM se renovam sozinhos (com o CNPJ dos FIIs para o IR)', '🧹 Cripto: a peneira volta a atualizar mesmo quando o CoinGecko recusa (robô da 11.6)'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -15911,13 +15912,14 @@ function irDeclaracao() {
   const L = A.map((a) => ({ a, p0: irPos(a, `${ant}-12-31`), p1: irPos(a, `${ano}-12-31`) })).filter((x) => x.p0.custo > 0.005 || x.p1.custo > 0.005);
   IR_TXT = L.map((x) => irTexto(x.a, x.p1.custo > 0.005 ? x.p1 : x.p0));
   const temFii = L.some((x) => x.a.classe === 'Fundos imobiliários (FII)'); const C = cvmCache();
+  if (temFii && (!C || !Object.values(C.F || {}).some((f) => f.cnpj)) && !ui.irCvmTentou) { ui.irCvmTentou = true; cvmAtualizar(true).then(() => { if (ui.tab === 'invest') renderAll(); }).catch(() => {}); }
   const prov = (db.invest.movs || []).filter((m) => m.tipo === 'provento' && m.data.startsWith(ano)); const pv = (re) => soma(prov.filter((m) => re.test(m.sub || '')), 'valor');
   const rend = [['Dividendos (ações do Brasil)', pv(/^Dividendos$/), 'Rendimentos Isentos e Não Tributáveis · código 09'], ['JCP', pv(/JCP/), 'Rendimentos Sujeitos à Tributação Exclusiva/Definitiva · código 10 (valor líquido do informe)'], ['Rendimentos de FII', pv(/FII/), 'Rendimentos Isentos e Não Tributáveis (o informe da corretora diz a linha)'], ['Dividendos dos EUA', pv(/EUA/), 'Ficha de aplicações e lucros no exterior (Lei 14.754, 15% ao ano)']].filter((r) => r[1] > 0);
   return `<div class="card ir"><h2>🧾 Declaração ${+ano + 1} (ano-base ${ano}): pronta para copiar</h2><p class="sub">Bens e Direitos: grupo e código, texto da discriminação e situação em 31/12. Declare pelo custo (o que pagou), não pelo valor de hoje.</p>
     ${L.length ? L.map((x, i) => { const [g, c, d] = irCodigo(x.a); const t = String(x.a.ticker || '').toUpperCase(); const F = x.a.classe === 'Fundos imobiliários (FII)' ? (C?.F || {})[t.slice(0, 4)] : null;
       return `<div class="ir-b"><div class="row-between" style="gap:8px;flex-wrap:wrap;align-items:baseline"><b>${esc(t || x.a.nome)}</b><span class="ir-gc">Grupo <b>${g}</b> · Código <b>${c}</b></span></div><small class="muted">${esc(d)}${t && /Ações|FII|ETF|BDR/.test(x.a.classe) ? ` · código de negociação ${esc(t)}` : ''}${irCnpj(F?.cnpj) ? ` · CNPJ ${irCnpj(F.cnpj)}` : x.a.classe === 'Fundos imobiliários (FII)' ? ' · CNPJ: no informe da corretora' : ''}</small>
         <div class="ir-txt">${esc(IR_TXT[i])}</div><div class="row-between" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small">31/12/${ant}: <b>${fmt(x.p0.custo)}</b> · 31/12/${ano}: <b>${fmt(x.p1.custo)}</b></span><button class="btn sm" data-ir-copiar="${i}">📋 Copiar texto</button></div></div>`; }).join('') : '<p class="small muted">Nada aplicado nesses dois anos.</p>'}
-    ${temFii && !C ? '<p class="small warn">Os CNPJs dos FIIs vêm dos dados da CVM: abra 🤖 Fontes do robô uma vez para carregar.</p>' : ''}
+    ${temFii && !(C && Object.values(C.F || {}).some((f) => f.cnpj)) ? '<p class="small warn">Os CNPJs dos FIIs vêm dos dados da CVM. Eles aparecem depois que o robô da 11.5 ou mais novo rodar; se não aparecerem, abra 🤖 Fontes do robô.</p>' : ''}
     ${rend.length ? `<h4 style="margin:12px 0 4px">Rendimentos de ${ano}</h4>${rend.map(([n, v, o]) => `<div class="inv83-l"><span>${n}<small>${o}</small></span><b>${fmt(v)}</b></div>`).join('')}` : ''}
     <p class="small muted" style="margin:8px 0 0">Códigos conforme os guias de IR de 2026 dos bancos; a Receita pode mudar a tabela. Confira sempre com o informe de rendimentos da corretora e com o contador, principalmente cripto e exterior. Para "Situação em 31/12", copie os valores acima.</p></div>`;
 }
@@ -15925,7 +15927,7 @@ function irDeclaracao() {
 
 /* Fontes do robô: CVM e agenda carregam sozinhas */
 { const _rd = roboDetalhes; roboDetalhes = async function () {
-  try { const C = cvmCache(); if (!C || Date.now() - C.em > 7 * 864e5) { vgJanela('<h3 style="margin:0">🤖 Robô do Prumo</h3><p class="small muted">Buscando os dados da CVM…</p>'); await cvmAtualizar(false); } } catch (e) { /* mostra ⚠️ como antes */ }
+  try { const C = cvmCache(); if (!C || Date.now() - C.em > 864e5 || !Object.values(C.F || {}).some((f) => f.cnpj)) { vgJanela('<h3 style="margin:0">🤖 Robô do Prumo</h3><p class="small muted">Buscando os dados da CVM…</p>'); await cvmAtualizar(true); } } catch (e) { /* mostra ⚠️ como antes */ }
   await _rd.apply(this, arguments); const box = CELULAR ? document.querySelector('#celFolha') : $('#dlg'); if (!box) return;
   let P = null; try { P = await prAtualizar(true); } catch (e) { /* */ }
   const html = `<div class="cvm93"><b>${P && P.ok !== false ? '✅' : '⚠️'} 📅 Agenda de proventos (Fundamentus)</b><br><span class="small">${P ? `Atualizado em ${roboDataTxt(P.em)} · ${Object.keys(P.t || {}).length} de ${P.n || 0} códigos${P.aviso ? ' · ' + esc(P.aviso) : ''}${P.erro ? ' · falhas: ' + esc(P.erro.slice(0, 120)) : ''}` : 'ainda sem o arquivo (instale o robô da 11.5)'}</span></div>`;
