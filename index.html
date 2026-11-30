@@ -1512,6 +1512,15 @@ body.tema-loja .nav button.tab-btn.active, body.tema-loja .nav button.tab-btn.on
 .ap-fi{padding:2px 8px;font-size:.75rem;margin-left:4px;vertical-align:1px}
 .card textarea[data-rv-nota]{font:inherit;padding:8px;border-radius:8px}
 
+/* 11.5 agenda de proventos, IR */
+.pr-l{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.pr-l small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}.pr-l small b{color:var(--fg)}
+.pr-tot{display:flex;justify-content:space-between;padding:10px 0 0;border-top:2px solid var(--line);font-weight:600}
+.pr-prev{margin-top:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--c1) 8%,transparent)}.pr-prev small{display:block;margin-top:4px;font-size:.8rem}
+.ir-b{padding:10px 0;border-top:1px solid var(--line)}.ir-b>small{display:block;margin:2px 0 6px}
+.ir-gc{font-size:.85rem;background:var(--panel-2);border-radius:999px;padding:2px 10px}
+.ir-txt{font-size:.85rem;background:var(--panel-2);border:1px dashed var(--line);border-radius:8px;padding:8px;margin-bottom:6px;user-select:all}
+
 </style>
 </head>
 <body>
@@ -4432,7 +4441,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.4';
+const APP_VERSAO = '11.5';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13524,6 +13533,7 @@ CEL_NOVIDADES['11.1'] = ['🔒 Operar por mim (Binance): compra à vista só com
 CEL_NOVIDADES['11.2'] = ['📜 Tesouro Direto volta a atualizar pelo site novo do Tesouro (robô da 11.2)', '✏️ Pequenas correções de texto nas Fontes e nos Alertas'];
 CEL_NOVIDADES['11.3'] = ['🧭 Aporte do mês: quanto pôr em cada grupo para voltar à sua divisão, com sugestões do Radar e a regra de 1% da cripto', '🔎 Botão Ficha em cada ativo da Carteira', '📅 Revisão do mês: as suas regras num lugar só e a conversa mensal com a Helen'];
 CEL_NOVIDADES['11.4'] = ['🧹 Saiu o "Operar por mim (Binance)": as compras de cripto voltam a ser feitas por você, depois da Mesa de decisão, e lançadas na Carteira'];
+CEL_NOVIDADES['11.5'] = ['📅 Agenda de proventos (Carteira › Proventos): data-com, pagamento e quanto você recebe, mais a previsão de 12 meses', '🎯 Preço de espera: ao decidir esperar na Mesa, diga o preço; o Telegram avisa quando chegar', '🧾 Imposto: declaração pronta para copiar (grupo, código, CNPJ dos FIIs e discriminação)', '🏛️ Fontes do robô buscam os dados da CVM sozinhas'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -15532,7 +15542,8 @@ function mdcHtml(tipo, t) {
     <div class="mdc-s"><h4>7 · Antes de decidir</h4>
       <label class="small">Por que comprar? <textarea id="mdcMot" rows="2" placeholder="Ex.: FII de logística barato, para renda mensal">${esc(ui.mdcMot || '')}</textarea></label>
       <label class="small">O que teria que dar errado para você se arrepender? <textarea id="mdcPM" rows="2" placeholder="Ex.: vacância subir e o rendimento cair">${esc(ui.mdcPM || '')}</textarea></label>
-      <label class="small">Rever esta decisão em <select id="mdcRev"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label></div>
+      <label class="small">Rever esta decisão em <select id="mdcRev"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label>
+      <label class="small">Se for esperar: a partir de qual preço você volta a olhar? <small class="muted">(opcional; o Telegram avisa)</small><input id="mdcAlvo" type="text" inputmode="decimal" placeholder="${p0 ? (tipo === 'cripto' || tipo === 'etfus' ? 'US$ ' : 'R$ ') + rdN(p0 * 0.95, 2) : ''}"></label></div>
     <div class="mdc-bts"><button class="btn primary" data-mdc-dec="comprar|${tipo}|${esc(t)}">Vou comprar → Diário de 24 h</button><button class="btn" data-mdc-dec="esperar|${tipo}|${esc(t)}">Vou esperar</button><button class="btn" data-mdc-dec="nao|${tipo}|${esc(t)}">Não vou comprar</button></div>
     <p class="small muted" style="margin:8px 0 0">Qualquer escolha fica registrada com o preço de hoje (${p0 ? (tipo === 'cripto' || tipo === 'etfus' ? 'US$ ' + rdN(p0, 2) : fmt(p0)) : '—'}). Depois o Prumo mostra como cada decisão envelheceu, inclusive as de esperar.</p></div>`;
 }
@@ -15555,7 +15566,7 @@ function mdcRevisao() {
   const lin = (x) => { const p = mdcPreco(x.tipo, x.t); const v = x.preco && p ? (p / x.preco - 1) * 100 : null; const dec = { comprar: '🛒 Comprar', esperar: '⏳ Esperar', nao: '✋ Não comprar' }[x.decisao];
     const due = x.rever <= H && !x.rev;
     return `<div class="mdc-d ${due ? 'due' : ''}"><div class="row-between" style="gap:6px"><span><b>${esc(x.t)}</b> <small class="muted">${dec} · ${dmy(x.data)}${x.valor ? ' · ' + fmt0(x.valor) : ''}</small></span><b class="${v == null ? '' : v >= 0 ? 'good' : 'bad'}">${v == null ? '—' : (v >= 0 ? '+' : '−') + rdN(Math.abs(v)) + '%'}</b></div>
-      ${x.motivo ? `<div class="small">“${esc(x.motivo)}”</div>` : ''}${x.premortem ? `<div class="small muted">Se desse errado: ${esc(x.premortem)}</div>` : ''}
+      ${mdcAlvoTxt(x, p)}${x.motivo ? `<div class="small">“${esc(x.motivo)}”</div>` : ''}${x.premortem ? `<div class="small muted">Se desse errado: ${esc(x.premortem)}</div>` : ''}
       ${due ? `<div class="small" style="margin-top:4px">⏰ <b>Hora de rever.</b> O que aconteceu? <span class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" data-mdc-rev="${x.id}|certo">Saiu como pensei</button><button class="btn sm" data-mdc-rev="${x.id}|errado">O risco aconteceu</button><button class="btn sm" data-mdc-rev="${x.id}|cedo">Ainda é cedo</button></span></div>` : x.rev ? `<div class="small muted">Revisto: ${{ certo: 'saiu como pensei', errado: 'o risco aconteceu', cedo: 'ainda cedo' }[x.rev.res]}</div>` : `<div class="small muted">Rever em ${dmy(x.rever)}</div>`}</div>`; };
   const rv = D.filter((x) => x.rev && x.rev.res !== 'cedo'); const certo = rv.filter((x) => x.rev.res === 'certo').length;
   const esp = D.filter((x) => x.decisao !== 'comprar' && x.preco && mdcPreco(x.tipo, x.t)); const espSub = esp.filter((x) => mdcPreco(x.tipo, x.t) > x.preco).length;
@@ -15800,7 +15811,7 @@ function invRevisao() {
   const hist = meses.filter((x) => (garantirInvest().revisoes || {})[x]).length;
   return `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label class="muted">Mês <select data-rv-mes>${meses.map((x) => `<option value="${x}" ${x === m ? 'selected' : ''}>${nomeMes(x)}${(garantirInvest().revisoes || {})[x] ? ' ✔' : ''}</option>`).join('')}</select></label><span class="small muted">${hist} de 12 meses revisados</span></div>
     <div class="kpis">${kpiBox(m === H ? 'Patrimônio hoje' : 'Patrimônio no fim do mês', X.fim != null ? fmt0(X.fim) : '—', X.ini != null && X.fim != null ? `${X.fim >= X.ini ? '+' : '−'}${fmt0(Math.abs(X.fim - X.ini))} no mês` : 'sem foto do mês anterior')}${kpiBox('Aportado', fmt0(X.ap), X.plano ? `plano ${fmt0(X.plano)}` : '')}${kpiBox('Rendeu (sem contar aportes)', X.rend != null ? `${X.rend >= 0 ? '+' : '−'}${fmt0(Math.abs(X.rend))}` : '—', X.rend != null ? 'variação − aportes + resgates' : 'precisa da foto do mês anterior', X.rend == null ? '' : X.rend >= 0 ? 'good' : 'bad')}${kpiBox('Proventos', fmt0(X.prov))}</div>
-    <div class="grid2"><div class="card"><h2>📅 ${nm}: as suas regras</h2>${linhas}</div>
+    <div class="grid2"><div class="card"><h2>📅 ${nm}: as suas regras</h2>${linhas}${m === H ? rvProventos() : ''}</div>
     <div class="card"><h2>👫 Conversa do mês com a Helen</h2><p class="sub">10 minutos, uma vez por mês. Três perguntas:</p>${helen}</div></div>
     <p class="small muted" style="margin:10px 0 0">A foto do patrimônio de cada mês vem de Patrimônio (fechamento do mês). Rendimento de um mês só não diz nada: o que importa é seguir as regras todo mês.</p>`;
 }
@@ -15815,6 +15826,114 @@ document.addEventListener('input', (e) => { if (e.target.matches?.('[data-rv-not
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rv-ok]'); if (b) { const I = garantirInvest(); I.revisoes = I.revisoes || {}; I.revisoes[b.dataset.rvOk] = { em: hoje(), nota: (ui.rvNota || '').trim() }; ui.rvNota = ''; toast('Revisão do mês guardada ✔'); return changed(); }
   const d = e.target.closest('[data-rv-desfazer]'); if (d) { delete garantirInvest().revisoes[d.dataset.rvDesfazer]; return changed(); }
+}, true);
+
+/* ---------- 11.5 · Agenda de proventos, preço de espera, IR pronto para copiar e CVM nas Fontes ---------- */
+let PR_MEM = null, prEstado = '', prTentou = false;
+const prCache = () => { if (PR_MEM) return PR_MEM; try { const j = JSON.parse(lsGet('robo-proventos') || 'null'); if (j) PR_MEM = j; return j; } catch (e) { return null; } };
+async function prAtualizar(forcar) {
+  const C = prCache(); if (!forcar && C && Date.now() - C.lido < 6 * 3600e3) return C; if (prEstado === 'baixando') return C; prEstado = 'baixando';
+  try { const j = await roboBaixar('proventos.json'); j.lido = Date.now(); PR_MEM = j; try { lsSet('robo-proventos', JSON.stringify(j)); } catch (e) { /* */ } prEstado = 'ok'; return j; } catch (e) { prEstado = 'erro'; throw e; }
+}
+function prGarantir() { const C = prCache(); if ((!C || Date.now() - C.lido > 6 * 3600e3) && !prTentou) { prTentou = true; prAtualizar(false).then(() => { if (ui.tab === 'invest') renderAll(); }).catch(() => {}); } return C; }
+function prQtd(t) { try { const x = investTotal().lista.find((y) => String(y.a.ticker || '').toUpperCase() === t && y.modo === 'qtd'); return x ? x.qtd : 0; } catch (e) { return 0; } }
+const prV = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+function prAgenda() {
+  const P = prCache(); if (!P?.t) return []; const H = hoje(); const L = [];
+  Object.entries(P.t).forEach(([t, x]) => (x.L || []).forEach((p) => { if ((p.pag && p.pag >= H) || p.com >= H) { const q = prQtd(t); L.push({ t, fii: x.fii, ...p, q, total: q ? r2(q * p.v) : 0 }); } }));
+  return L.sort((a, b) => ((a.pag || a.com) < (b.pag || b.com) ? -1 : 1));
+}
+function prPrevisao() {
+  const P = prCache(); if (!P?.t) return null; const ini = addDias(hoje(), -365); const L = [];
+  Object.entries(P.t).forEach(([t, x]) => { const q = prQtd(t); if (!q) return; const v = soma((x.L || []).filter((p) => p.com >= ini && p.com <= hoje()), 'v'); if (v > 0) L.push({ t, q, v12: r2(v * q) }); });
+  return { L: L.sort((a, b) => b.v12 - a.v12), total: r2(soma(L, 'v12')) };
+}
+function prCard() {
+  const P = prGarantir(); const A = prAgenda(); const PV = prPrevisao(); const H = hoje();
+  if (!P) return `<div class="card pr"><h2>📅 Agenda de proventos</h2><p class="small muted" style="margin:0">${prEstado === 'erro' ? 'O robô ainda não criou a agenda. Instale o robô da versão 11.5, envie as suas escolhas (Alertas › 📲 Telegram › 📤 Enviar) e rode o robô.' : 'Buscando…'}</p></div>`;
+  const linha = (p) => { const quando = p.com >= H ? `data-com <b>${dmy(p.com)}</b>` : `data-com ${dmy(p.com)} ✔`;
+    return `<div class="pr-l" data-an="${p.fii ? 'fiis' : 'acoes'}|${esc(p.t)}"><div><b>${esc(p.t)}</b> <small class="muted">${esc(p.tipo)}</small><small>${quando} · ${p.pag ? `paga em <b>${dmy(p.pag)}</b>` : 'pagamento a definir'} · ${prV(p.v)} por ${p.fii ? 'cota' : 'ação'}</small></div><b class="${p.total ? 'good' : 'muted'}">${p.total ? '≈ ' + fmt(p.total) : p.q ? '' : '☆'}</b></div>`; };
+  const tot = soma(A.filter((p) => p.total), 'total');
+  return `<div class="card pr"><div class="row-between" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">📅 Agenda de proventos</h2><small class="muted">Fundamentus · ${roboDataTxt(P.em)}</small></div>
+    <p class="small muted" style="margin:4px 0 8px">Já anunciados, da sua carteira e da ☆ lista. Para receber, é preciso ter a ação ou cota no fim do pregão da <b>data-com</b>. O valor que você recebe é calculado aqui no aparelho, com a sua quantidade de hoje.</p>
+    ${A.length ? A.slice(0, ui.prTodos ? 60 : 8).map(linha).join('') + (A.length > 8 ? `<button class="btn sm" data-pr-todos>${ui.prTodos ? 'Ver menos' : `Ver todos (${A.length})`}</button>` : '') : '<p class="small muted">Nenhum provento anunciado para os seus códigos agora. As empresas e os fundos costumam anunciar poucos dias antes da data-com.</p>'}
+    ${tot ? `<div class="pr-tot"><span>A receber (anunciados)</span><b>≈ ${fmt(tot)}</b></div>` : ''}
+    ${PV && PV.total ? `<div class="pr-prev"><b>💰 Próximos 12 meses, se repetir os últimos 12: ≈ ${fmt0(PV.total)}</b> <small class="muted">(≈ ${fmt0(PV.total / 12)} por mês)</small><small>${PV.L.slice(0, 5).map((x) => `${esc(x.t)} ${fmt0(x.v12)}`).join(' · ')}</small><small class="muted">É uma hipótese, não promessa: empresas e fundos mudam o quanto pagam. Valores brutos; JCP tem 15% retidos na fonte.</small></div>` : ''}
+    ${P.aviso ? `<p class="small warn" style="margin:8px 0 0">⚠️ ${esc(P.aviso)}</p>` : ''}</div>`;
+}
+{ const _ip = invProventos; invProventos = function () { let c = ''; try { c = prCard(); } catch (e) { console.warn('agenda', e); } return c + _ip.apply(this, arguments); }; }
+function rvProventos() { try { const A = prAgenda().filter((p) => p.total && p.pag && p.pag <= addDias(hoje(), 30)); if (!A.length) return ''; return `<div class="rv-l"><span>📅</span><div><b>${fmt(soma(A, 'total'))} em proventos nos próximos 30 dias</b><small>${A.map((p) => `${esc(p.t)} em ${dmy(p.pag).slice(0, 5)}`).join(' · ')}</small></div></div>`; } catch (e) { return ''; } }
+
+/* preço de espera (decisão "esperar" da Mesa) */
+function mdcEsperas() { const H = hoje(); return (garantirInvest().decisoes || []).filter((x) => x.decisao === 'esperar' && x.alvo > 0 && !x.rev && !x.alcancou && (x.rever || '9') >= H); }
+{ const _md = mdcDecidir; mdcDecidir = function (dec, tipo, t) {
+  const alvo = parseValor($('#mdcAlvo')?.value || ''); const n = (garantirInvest().decisoes || []).length; const r = _md.apply(this, arguments); const D = garantirInvest().decisoes || [];
+  if (dec === 'esperar' && isFinite(alvo) && alvo > 0 && D.length > n) { D[D.length - 1].alvo = alvo; ui.alCmd = true; changed(); toast(`Preço de espera guardado. Para o Telegram avisar, envie as escolhas: Alertas › 📲 Telegram › 📤 Enviar.`, 6000); }
+  return r; }; }
+{ const _aj = alJson; alJson = function () { const j = JSON.parse(_aj.apply(this, arguments)); j.esperas = mdcEsperas().map((x) => ({ t: x.t, tipo: x.tipo, alvo: x.alvo })); return JSON.stringify(j); }; }
+{ const _ac = alCfg; alCfg = function () { const A = _ac.apply(this, arguments); ['espera', 'datacom'].forEach((k) => { if (A.tipos[k] == null) A.tipos[k] = true; }); return A; }; }
+AL_TIPOS.push(['espera', '🎯 Chegou no seu preço de espera (decisões "esperar" da Mesa)'], ['datacom', '📅 Amanhã é a data-com de algo da carteira ou da ☆ lista']);
+const mdcUS = (tipo) => tipo === 'cripto' || tipo === 'etfus';
+function mdcAlvoTxt(x, p) { if (!x.alvo) return ''; const f = (v) => (mdcUS(x.tipo) ? 'US$ ' + rdN(v, 2) : fmt(v)); const ok = p && p <= x.alvo;
+  return `<div class="small ${ok ? 'good' : 'muted'}">🎯 Volto a olhar a partir de ${f(x.alvo)}${p ? ` · hoje ${f(p)}` : ''}${ok ? ' · <b>chegou</b>: passe pela Mesa de novo' : ''}</div>`; }
+{ const _ra = rbAvisos; rbAvisos = function () { const L = _ra.apply(this, arguments) || [];
+  try { mdcEsperas().forEach((x) => { const p = mdcPreco(x.tipo, x.t); if (p && p <= x.alvo) L.unshift({ id: 'espera', key: `espera-${x.id}`, nivel: 'g', titulo: `🎯 ${x.t} chegou no seu preço de espera`, texto: 'Abra a Ficha e passe pela Mesa de decisão de novo antes de comprar.', porque: `Quando você decidiu esperar, disse que voltaria a olhar a partir de ${mdcUS(x.tipo) ? 'US$ ' + rdN(x.alvo, 2) : fmt(x.alvo)}. O preço chegou; os motivos para comprar continuam os mesmos?` }); }); } catch (e) { /* */ }
+  try { const H = hoje(); const am = addDias(H, diaSem(H) === 5 ? 3 : 1); prAgenda().filter((p) => p.q && (p.com === H || p.com === am)).forEach((p) => L.push({ id: 'datacom', key: `com-${p.t}-${p.com}`, nivel: 'b', titulo: `📅 ${p.com === H ? 'Hoje' : 'Próximo pregão'} é a data-com de ${p.t}`, texto: `${p.tipo} de ${prV(p.v)} por ${p.fii ? 'cota' : 'ação'}${p.pag ? `, pago em ${dmy(p.pag)}` : ''}. Com as suas ${fmtQ(p.q)}, ≈ ${fmt(p.total)}.`, porque: 'Quem tem a ação ou cota no fim do pregão da data-com recebe o provento. Comprar só por causa disso não costuma valer a pena: no dia seguinte o preço cai mais ou menos o valor pago.' })); } catch (e) { /* */ }
+  return L; }; }
+
+/* 🧾 IR pronto para copiar */
+const IR_ETF_RF = /^(IMAB|IRFM|B5P2|FIXA|DEBB|IB5M|LFTS|NTNS|IMBB|B5MB|IDKA)11$/;
+function irCodigo(a) {
+  const c = a.classe; const t = String(a.ticker || '').toUpperCase();
+  const M = { 'Poupança': ['04', '01', 'Depósito em conta poupança'], 'Tesouro Selic': ['04', '02', 'Títulos públicos e privados sujeitos à tributação'], 'Tesouro IPCA+': ['04', '02', 'Títulos públicos e privados sujeitos à tributação'], 'Tesouro Prefixado': ['04', '02', 'Títulos públicos e privados sujeitos à tributação'], CDB: ['04', '02', 'Títulos públicos e privados sujeitos à tributação'], 'Debênture': ['04', '02', 'Títulos sujeitos à tributação (se for incentivada/infraestrutura: 04.03)'], LCI: ['04', '03', 'Títulos isentos de tributação'], LCA: ['04', '03', 'Títulos isentos de tributação'], 'CRI / CRA': ['04', '03', 'Títulos isentos de tributação'], 'Fundo de renda fixa': ['07', '01', 'Fundos sujeitos à tributação periódica (come-cotas)'], 'Ações': ['03', '01', 'Ações, inclusive as listadas em bolsa'], 'Fundos imobiliários (FII)': ['07', '03', 'Fundo de Investimento Imobiliário'], BDR: ['04', '04', 'Ativos negociados em bolsa no Brasil (BDR)'], 'Fundo multimercado / ações': ['07', '01 ou 04', 'Come-cotas (01) ou fundo de ações (04): veja no informe do fundo'], 'Ações no exterior': ['03', '01', 'Ações (país: Estados Unidos)'], 'Previdência (PGBL/VGBL)': ['99', '06', 'VGBL. PGBL não vai em Bens e Direitos'] };
+  if (c === 'ETF') return IR_ETF_RF.test(t) ? ['07', '08', 'Fundo de índice (ETF) de renda fixa'] : ['07', '06', 'Fundo de índice (ETF) de renda variável'];
+  if (c === 'Criptomoedas') return t === 'BTC' ? ['08', '01', 'Criptoativo Bitcoin'] : /^(USDT|USDC|DAI|FDUSD|BRZ|TUSD)$/.test(t) ? ['08', '03', 'Stablecoin'] : ['08', '02', 'Outras criptomoedas (altcoins)'];
+  return M[c] || ['?', '?', 'Confira com o contador'];
+}
+function irPos(a, fim) { const M = (db.invest.movs || []).filter((m) => m.ativo === a.id && m.data <= fim); let custo = 0, qtd = 0;
+  M.filter((m) => ['compra', 'venda', 'aporte', 'resgate'].includes(m.tipo)).sort((x, y) => (x.data < y.data ? -1 : 1)).forEach((m) => { if (m.tipo === 'compra' || m.tipo === 'aporte') { custo += m.valor; qtd += m.qtd || 0; } else if (m.tipo === 'venda') { const pm = qtd ? custo / qtd : 0; custo -= pm * m.qtd; qtd -= m.qtd; } else custo -= m.valor; });
+  return { custo: r2(Math.max(0, custo)), qtd: r2(qtd * 1e6) / 1e6 }; }
+const irCnpj = (s) => { const d = String(s || '').replace(/\D/g, ''); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : ''; };
+let IR_TXT = [];
+function irTexto(a, P) {
+  const t = String(a.ticker || '').toUpperCase(); const inst = a.instituicao || 'corretora'; const pm = P.qtd ? ` Preço médio ${fmt(P.custo / P.qtd)}.` : '';
+  const F = a.classe === 'Fundos imobiliários (FII)' ? (cvmCache()?.F || {})[t.slice(0, 4)] : null; const cnpj = irCnpj(F?.cnpj);
+  if (a.classe === 'Ações') return `${fmtQ(P.qtd)} ações ${t}${a.nome && a.nome !== t ? ` (${a.nome})` : ''}, custodiadas na ${inst}.${pm}`;
+  if (a.classe === 'Fundos imobiliários (FII)') return `${fmtQ(P.qtd)} cotas do fundo imobiliário ${t}${F?.nome ? ` (${F.nome})` : ''}${cnpj ? `, CNPJ ${cnpj}` : ''}, custodiadas na ${inst}.${pm}`;
+  if (a.classe === 'ETF') return `${fmtQ(P.qtd)} cotas do ETF ${t}, custodiadas na ${inst}.${pm}`;
+  if (a.classe === 'BDR') return `${fmtQ(P.qtd)} BDRs ${t}, custodiados na ${inst}.${pm}`;
+  if (a.classe === 'Criptomoedas') return `${fmtQ(P.qtd)} ${t}${a.nome && a.nome !== t ? ` (${a.nome})` : ''}, na ${inst}. Custo de aquisição em reais.`;
+  if (grupoDe(a.classe) === 'Exterior') return `${P.qtd ? fmtQ(P.qtd) + ' ' : ''}${t || a.nome}, na ${inst} (Estados Unidos). Custo de aquisição em reais, pelo dólar de cada compra.`;
+  return `${a.nome}${a.classe && !String(a.nome).includes(a.classe) ? ` (${a.classe})` : ''}, na ${inst}${a.vencimento ? `, vencimento ${dmy(a.vencimento)}` : ''}. Valor aplicado.`;
+}
+function irDeclaracao() {
+  const ano = ui.invAno || hoje().slice(0, 4); const ant = String(+ano - 1); const A = (db.invest?.ativos || []);
+  const L = A.map((a) => ({ a, p0: irPos(a, `${ant}-12-31`), p1: irPos(a, `${ano}-12-31`) })).filter((x) => x.p0.custo > 0.005 || x.p1.custo > 0.005);
+  IR_TXT = L.map((x) => irTexto(x.a, x.p1.custo > 0.005 ? x.p1 : x.p0));
+  const temFii = L.some((x) => x.a.classe === 'Fundos imobiliários (FII)'); const C = cvmCache();
+  const prov = (db.invest.movs || []).filter((m) => m.tipo === 'provento' && m.data.startsWith(ano)); const pv = (re) => soma(prov.filter((m) => re.test(m.sub || '')), 'valor');
+  const rend = [['Dividendos (ações do Brasil)', pv(/^Dividendos$/), 'Rendimentos Isentos e Não Tributáveis · código 09'], ['JCP', pv(/JCP/), 'Rendimentos Sujeitos à Tributação Exclusiva/Definitiva · código 10 (valor líquido do informe)'], ['Rendimentos de FII', pv(/FII/), 'Rendimentos Isentos e Não Tributáveis (o informe da corretora diz a linha)'], ['Dividendos dos EUA', pv(/EUA/), 'Ficha de aplicações e lucros no exterior (Lei 14.754, 15% ao ano)']].filter((r) => r[1] > 0);
+  return `<div class="card ir"><h2>🧾 Declaração ${+ano + 1} (ano-base ${ano}): pronta para copiar</h2><p class="sub">Bens e Direitos: grupo e código, texto da discriminação e situação em 31/12. Declare pelo custo (o que pagou), não pelo valor de hoje.</p>
+    ${L.length ? L.map((x, i) => { const [g, c, d] = irCodigo(x.a); const t = String(x.a.ticker || '').toUpperCase(); const F = x.a.classe === 'Fundos imobiliários (FII)' ? (C?.F || {})[t.slice(0, 4)] : null;
+      return `<div class="ir-b"><div class="row-between" style="gap:8px;flex-wrap:wrap;align-items:baseline"><b>${esc(t || x.a.nome)}</b><span class="ir-gc">Grupo <b>${g}</b> · Código <b>${c}</b></span></div><small class="muted">${esc(d)}${t && /Ações|FII|ETF|BDR/.test(x.a.classe) ? ` · código de negociação ${esc(t)}` : ''}${irCnpj(F?.cnpj) ? ` · CNPJ ${irCnpj(F.cnpj)}` : x.a.classe === 'Fundos imobiliários (FII)' ? ' · CNPJ: no informe da corretora' : ''}</small>
+        <div class="ir-txt">${esc(IR_TXT[i])}</div><div class="row-between" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small">31/12/${ant}: <b>${fmt(x.p0.custo)}</b> · 31/12/${ano}: <b>${fmt(x.p1.custo)}</b></span><button class="btn sm" data-ir-copiar="${i}">📋 Copiar texto</button></div></div>`; }).join('') : '<p class="small muted">Nada aplicado nesses dois anos.</p>'}
+    ${temFii && !C ? '<p class="small warn">Os CNPJs dos FIIs vêm dos dados da CVM: abra 🤖 Fontes do robô uma vez para carregar.</p>' : ''}
+    ${rend.length ? `<h4 style="margin:12px 0 4px">Rendimentos de ${ano}</h4>${rend.map(([n, v, o]) => `<div class="inv83-l"><span>${n}<small>${o}</small></span><b>${fmt(v)}</b></div>`).join('')}` : ''}
+    <p class="small muted" style="margin:8px 0 0">Códigos conforme os guias de IR de 2026 dos bancos; a Receita pode mudar a tabela. Confira sempre com o informe de rendimentos da corretora e com o contador, principalmente cripto e exterior. Para "Situação em 31/12", copie os valores acima.</p></div>`;
+}
+{ const _ii = invImposto; invImposto = function () { const h = _ii.apply(this, arguments); let c = ''; try { c = irDeclaracao(); } catch (e) { console.warn('ir', e); } return h + c; }; }
+
+/* Fontes do robô: CVM e agenda carregam sozinhas */
+{ const _rd = roboDetalhes; roboDetalhes = async function () {
+  try { const C = cvmCache(); if (!C || Date.now() - C.em > 7 * 864e5) { vgJanela('<h3 style="margin:0">🤖 Robô do Prumo</h3><p class="small muted">Buscando os dados da CVM…</p>'); await cvmAtualizar(false); } } catch (e) { /* mostra ⚠️ como antes */ }
+  await _rd.apply(this, arguments); const box = CELULAR ? document.querySelector('#celFolha') : $('#dlg'); if (!box) return;
+  let P = null; try { P = await prAtualizar(true); } catch (e) { /* */ }
+  const html = `<div class="cvm93"><b>${P && P.ok !== false ? '✅' : '⚠️'} 📅 Agenda de proventos (Fundamentus)</b><br><span class="small">${P ? `Atualizado em ${roboDataTxt(P.em)} · ${Object.keys(P.t || {}).length} de ${P.n || 0} códigos${P.aviso ? ' · ' + esc(P.aviso) : ''}${P.erro ? ' · falhas: ' + esc(P.erro.slice(0, 120)) : ''}` : 'ainda sem o arquivo (instale o robô da 11.5)'}</span></div>`;
+  const last = [...box.querySelectorAll('.cvm93')].pop(); if (last) last.insertAdjacentHTML('afterend', html); }; }
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-pr-todos]')) { ui.prTodos = !ui.prTodos; return renderAll(); }
+  const b = e.target.closest('[data-ir-copiar]'); if (b) { const t = IR_TXT[+b.dataset.irCopiar] || ''; (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Texto copiado. Cole na Discriminação.')).catch(() => toast('Não consegui copiar: segure o dedo no texto e copie.')); }
 }, true);
 
 /* ---------- início ---------- */
