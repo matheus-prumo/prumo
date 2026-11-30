@@ -131,9 +131,32 @@ def teste(series):
     return R
 
 
+def top250(pasta):
+    """CoinGecko às vezes recusa (limite por minuto) logo depois do robô principal. Espera e tenta de novo;
+    se não der, usa as 150 maiores que o robô principal já baixou (dados.json)."""
+    url = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=24h,7d,30d"
+    for espera in (0, 40, 90):
+        time.sleep(espera)
+        try:
+            top = json.loads(baixar(url, timeout=60, tentativas=2))
+            if isinstance(top, list) and top:
+                return top
+        except Exception as e:
+            print(f"  coingecko: {e}", file=sys.stderr)
+    try:
+        M = (json.load(open(os.path.join(pasta, "dados.json"), encoding="utf-8")).get("cripto") or {}).get("moedas") or []
+    except Exception:
+        M = []
+    if not M:
+        raise RuntimeError("CoinGecko recusou e não há dados.json com criptos")
+    print(f"  coingecko recusou: usando as {len(M)} moedas do dados.json", file=sys.stderr)
+    return [{"id": m.get("id"), "symbol": m.get("s"), "name": m.get("nome"), "market_cap_rank": m.get("rank"), "market_cap": m.get("mc"), "total_volume": m.get("vol"),
+             "circulating_supply": m.get("circ"), "total_supply": m.get("total"), "max_supply": m.get("max"), "price_change_percentage_7d_in_currency": None, "price_change_percentage_24h_in_currency": None} for m in M]
+
+
 def main():
     pasta = sys.argv[1] if len(sys.argv) > 1 else "."
-    top = json.loads(baixar("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=24h,7d,30d"))
+    top = top250(pasta)
     tick = {t["symbol"]: t for t in bjson("/api/v3/ticker/24hr", 90) if t.get("symbol", "").endswith("USDT")}
     fora = {"estaveis": [], "liquidez": [], "desbloqueio": [], "pump": [], "nova": []}; sobram = []
     for c in top:
