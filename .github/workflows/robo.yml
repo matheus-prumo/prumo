@@ -32,6 +32,9 @@ jobs:
       - name: Cripto (peneira, sinais e teste honesto)
         continue-on-error: true
         run: python scripts/cripto_sinais.py .
+      - name: Agenda de proventos (Fundamentus)
+        continue-on-error: true
+        run: python scripts/proventos.py .
       - name: Alertas no Telegram
         continue-on-error: true
         env:
@@ -41,5 +44,5 @@ jobs:
         run: |
           git config user.name "prumo-bot"
           git config user.email "prumo-bot@users.noreply.github.com"
-          git add cvm-fii.json dados.json fundos.json metricas.json sinais.json alertas-estado.json hist 2>/dev/null || true
+          for f in cvm-fii.json dados.json fundos.json metricas.json sinais.json proventos.json alertas-estado.json hist; do if [ -e "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet || (git commit -m "Robô: dados atualizados" && git pull --rebase -q && git push)

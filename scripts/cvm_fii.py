@@ -66,7 +66,7 @@ def ler_ano(ano):
         d = l[g["data"]] if g["data"] >= 0 else ""
         k = l[g["cnpj"]]
         if k not in info or d >= info[k]["d"]:
-            info[k] = {"d": d, "raiz": isin[2:6], "nome": l[g["nome"]] if g["nome"] >= 0 else "", "seg": l[g["seg"]] if g["seg"] >= 0 else ""}
+            info[k] = {"d": d, "cnpj": k, "raiz": isin[2:6], "nome": l[g["nome"]] if g["nome"] >= 0 else "", "seg": l[g["seg"]] if g["seg"] >= 0 else ""}
     meses = []
     for l in cl:
         if len(l) <= max(c.values()):
@@ -99,7 +99,7 @@ def main():
                 f = m["dy"] if abs(m["dy"]) < 0.5 else m["dy"] / 100
                 if f >= 0:
                     rend.append(f * m["vpa"])
-        F[raiz] = {"ref": ult["d"], "nome": ult["nome"], "seg": ult["seg"], "vpa": ult["vpa"], "pl": ult["pl"], "cot": ult["cot"], "tx": ult["tx"],
+        F[raiz] = {"ref": ult["d"], "cnpj": ult.get("cnpj"), "nome": ult["nome"], "seg": ult["seg"], "vpa": ult["vpa"], "pl": ult["pl"], "cot": ult["cot"], "tx": ult["tx"],
                    "rend12": round(sum(rend) * 12 / len(rend), 2) if len(rend) >= 6 else None, "meses": len(rend)}
     out = {"em": int(time.time() * 1000), "fonte": "CVM - Informe Mensal FII (dados abertos)", "F": F}
     with open(sys.argv[1] if len(sys.argv) > 1 else "cvm-fii.json", "w", encoding="utf-8") as f:

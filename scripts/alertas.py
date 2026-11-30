@@ -8,10 +8,10 @@ conversa é descoberto sozinho: basta mandar qualquer mensagem para o bot uma ve
 Os critérios vêm de alertas-config.json (só códigos de ativos e números de critério,
 nunca valores ou quantidades da carteira). Sem config, usa os critérios padrão do Prumo.
 """
-import datetime, html, json, os, sys, time, urllib.parse, urllib.request
+import datetime, html, json, os, re, sys, time, urllib.parse, urllib.request
 
 PADRAO = {"fii": {"dy": 8, "pvp": 1, "vac": 10, "liq": 1, "seg": ""}, "acao": {"roe": 12, "pl": 15, "dy": 0, "div": 1.5, "liq": 2, "tend": "qualquer"},
-          "acompanhar": [], "tipos": {"fii_barato": True, "acao_criterio": False, "tendencia": True, "volume": True, "entrada": True}, "max": 5, "cripto_sim_ate": None}
+          "acompanhar": [], "tipos": {"fii_barato": True, "acao_criterio": False, "tendencia": True, "volume": True, "entrada": True, "espera": True, "datacom": True}, "max": 5, "cripto_sim_ate": None, "esperas": []}
 
 
 def ler(p, padrao):
@@ -26,6 +26,13 @@ def tg(token, metodo, dados=None):
     corpo = urllib.parse.urlencode(dados).encode() if dados else None
     with urllib.request.urlopen(urllib.request.Request(url, data=corpo), timeout=30) as r:
         return json.loads(r.read())
+
+
+def valor_br(v):
+    """0,02 · 1,10 · 0,0257 (pelo menos 2 casas, no máximo 4)."""
+    t = f"{v:.4f}".rstrip("0")
+    i, d = t.split(".")
+    return f"{i},{d.ljust(2, '0')}"
 
 
 def passa_fii(d, C):
@@ -82,6 +89,36 @@ def montar(pasta, cfg, est):
         sim = cfg.get("cripto_sim_ate") and cfg["cripto_sim_ate"] > hoje
         for c in [c for c in S.get("moedas") or [] if c.get("entrada")][:2]:
             itens.append((f"entrada-{c['s']}", 2, f"🎯 <b>{c['s']}</b> na condição de entrada (passou no teste honesto){' · <i>em simulação até ' + cfg['cripto_sim_ate'][8:10] + '/' + cfg['cripto_sim_ate'][5:7] + ': só carteira de mentira</i>' if sim else ''}"))
+    # 5) preço de espera (decisão "esperar" da Mesa): avisa quando o preço chega no que você aceitaria
+    if T.get("espera"):
+        for e in cfg.get("esperas") or []:
+            t, tp, alvo = e.get("t"), e.get("tipo"), e.get("alvo")
+            if not t or not alvo:
+                continue
+            if tp in ("acoes", "etfbr"):
+                p = ((D.get("acoes") or {}).get(t) or {}).get("cot")
+            elif tp == "fiis":
+                p = ((D.get("fiis") or {}).get(t) or {}).get("cot")
+            elif tp == "etfus":
+                p = ((D.get("etfus") or {}).get(t) or {}).get("p")
+            elif tp == "cripto":
+                p = next((m.get("preco") for m in ((D.get("cripto") or {}).get("moedas") or []) if m.get("s") == t), None)
+            else:
+                p = None
+            if p and p <= alvo:
+                us = tp in ("etfus", "cripto")
+                f = (lambda v: f"US$ {v:,.2f}") if us else (lambda v: f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
+                itens.append((f"espera-{t}-{alvo}", 1, f"🎯 <b>{t}</b> chegou no seu preço de espera ({f(alvo)}; agora {f(p)}). Passe pela Mesa de decisão de novo antes de comprar."))
+    # 6) data-com: amanhã (ou hoje) é o último dia para ter direito ao provento
+    if T.get("datacom"):
+        P = ler(os.path.join(pasta, "proventos.json"), {})
+        prox = datetime.date.today() + datetime.timedelta(days=3 if datetime.date.today().weekday() == 4 else 1)
+        for t, x in sorted((P.get("t") or {}).items()):
+            for pv in x.get("L") or []:
+                if pv.get("com") in (hoje, prox.isoformat()):
+                    quando = "Hoje" if pv["com"] == hoje else "Amanhã" if (prox - datetime.date.today()).days == 1 else "Segunda"
+                    pag = f", paga em {pv['pag'][8:10]}/{pv['pag'][5:7]}" if pv.get("pag") else ""
+                    itens.append((f"com-{t}-{pv['com']}", 2, f"📅 {quando} é a data-com de <b>{t}</b>: {pv['tipo'].lower()} de R$ " + valor_br(pv['v']) + f" por {'cota' if x.get('fii') else 'ação'}{pag}"))
     # não repetir em 7 dias
     lim = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     env = {k: d for k, d in (est.get("enviados") or {}).items() if d >= lim}
