@@ -37,30 +37,6 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         run: python scripts/alertas.py .
-      - name: Estado da Binance (cache privado, fora do repositório)
-        uses: actions/cache/restore@v4
-        with:
-          path: binance-estado.json
-          key: binance-estado-${{ github.run_id }}
-          restore-keys: binance-estado-
-      - name: Operar por mim (Binance, só com SIM no Telegram)
-        continue-on-error: true
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          BINANCE_MODO: ${{ secrets.BINANCE_MODO }}
-          BINANCE_TESTNET_KEY: ${{ secrets.BINANCE_TESTNET_KEY }}
-          BINANCE_TESTNET_SECRET: ${{ secrets.BINANCE_TESTNET_SECRET }}
-          BINANCE_KEY: ${{ secrets.BINANCE_KEY }}
-          BINANCE_SECRET: ${{ secrets.BINANCE_SECRET }}
-          BINANCE_LIMITE_ORDEM: ${{ secrets.BINANCE_LIMITE_ORDEM }}
-          BINANCE_LIMITE_MES: ${{ secrets.BINANCE_LIMITE_MES }}
-        run: python scripts/binance_robo.py .
-      - name: Guardar o estado da Binance
-        if: always() && hashFiles('binance-estado.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: binance-estado.json
-          key: binance-estado-${{ github.run_id }}
       - name: Salvar
         run: |
           git config user.name "prumo-bot"
