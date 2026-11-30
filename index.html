@@ -4432,7 +4432,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.3';
+const APP_VERSAO = '11.4';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13523,6 +13523,7 @@ CEL_NOVIDADES['11.0'] = ['📲 Alertas no Telegram: FII que entrou nos seus crit
 CEL_NOVIDADES['11.1'] = ['🔒 Operar por mim (Binance): compra à vista só com o seu SIM no Telegram, com limite por ordem e por mês e /parar a qualquer hora', '🧪 Começa na rede de teste da Binance (dinheiro de mentira); a conta real só aparece quando a lista de travas estiver toda ✅', '🛡️ O robô se recusa a usar uma chave que permita saque, margem ou futuros'];
 CEL_NOVIDADES['11.2'] = ['📜 Tesouro Direto volta a atualizar pelo site novo do Tesouro (robô da 11.2)', '✏️ Pequenas correções de texto nas Fontes e nos Alertas'];
 CEL_NOVIDADES['11.3'] = ['🧭 Aporte do mês: quanto pôr em cada grupo para voltar à sua divisão, com sugestões do Radar e a regra de 1% da cripto', '🔎 Botão Ficha em cada ativo da Carteira', '📅 Revisão do mês: as suas regras num lugar só e a conversa mensal com a Helen'];
+CEL_NOVIDADES['11.4'] = ['🧹 Saiu o "Operar por mim (Binance)": as compras de cripto voltam a ser feitas por você, depois da Mesa de decisão, e lançadas na Carteira'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -15698,7 +15699,7 @@ function bnCard() {
     ${liberado ? `<details><summary><b>Passar para a conta real</b></summary><ol class="al-ol"><li>No app da Binance: <b>Perfil › Gerenciamento de API › Criar API</b>. Ligue <b>só</b> "Habilitar negociação à vista" (Spot). <b>Saque desligado.</b></li><li>Crie os segredos <code>BINANCE_KEY</code>, <code>BINANCE_SECRET</code> e <code>BINANCE_MODO</code> = <code>real</code>. Comece com limites pequenos.</li><li>Se a Binance exigir endereço fixo (IP) para a chave, o robô de compras passa para o PC da loja. Me avise.</li><li>Para desligar de vez: apague o segredo <code>BINANCE_MODO</code> (volta para teste) ou mande <code>/parar</code>.</li></ol></details>` : '<p class="small muted" style="margin:8px 0 0">Os passos da conta real aparecem quando todos os itens acima estiverem ✅.</p>'}
     <p class="small muted" style="margin:8px 0 0">Depois de cada compra real, lance em Carteira. A Mesa de decisão e o Diário de 24 h continuam valendo: o SIM só deve vir depois deles.</p></div>`;
 }
-{ const _ia = invAlertas; invAlertas = function () { const h = _ia.apply(this, arguments); let c = ''; try { c = bnCard(); } catch (e) { console.warn('binance', e); } const k = h.indexOf('🧭 Minhas decisões'); const i = k >= 0 ? h.lastIndexOf('<div class="card"', k) : -1; return i >= 0 ? h.slice(0, i) + c + h.slice(i) : h + c; }; }
+/* 11.4: card da Binance desligado (compras feitas por você, lançadas na Carteira) */
 document.addEventListener('click', (e) => { if (e.target.closest('[data-bn-teste]')) { bnCfg().testeDesde = hoje(); return changed(); } }, true);
 document.addEventListener('change', (e) => { const t = e.target.closest('[data-bn]'); if (t) { bnCfg()[t.dataset.bn] = t.checked; return changed(); } }, true);
 document.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-bn-det]')) bnCfg().aberto = e.target.open; }, true);
