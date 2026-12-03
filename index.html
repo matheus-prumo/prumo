@@ -1564,6 +1564,19 @@ tr.lt-g td{border-bottom:0;padding-top:14px}
 .sb-l b{white-space:nowrap}
 .rs-leg{max-width:340px}
 
+/* 11.9 lições do Buffett */
+.bf-s textarea{width:100%;box-sizing:border-box}.bf-man{background:color-mix(in srgb,var(--warn) 12%,var(--panel));border-radius:10px;padding:10px}
+.bf-ck{display:flex;gap:6px;align-items:center}
+.inv-tempo{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.vd-mot{background:var(--panel-2);border-radius:10px;padding:8px 10px;font-size:13px}.vd-mot small{display:block;color:var(--muted);margin:2px 0}
+.vd-o{display:flex;gap:6px;align-items:center;padding:3px 0}
+.carta.dest{border-top:3px solid var(--accent)}.carta-txt{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.5;padding:10px;border-radius:10px}
+.bf-bar{height:7px;background:var(--panel-2);border-radius:9px;overflow:hidden;margin-top:6px}.bf-bar i{display:block;height:100%;background:var(--accent)}
+.bf h3{margin:0 0 6px;font-size:16px}.bf p{margin:0 0 8px;line-height:1.5}.bf-p{background:var(--panel-2);border-radius:10px;padding:8px 10px;font-size:13.5px}.bf.lida{opacity:.85}.bf.lida h3::after{content:' ✔';color:var(--ok)}
+.bf-ck input,.vd-o input{width:auto!important;margin:0;flex:none}
+.bf-ck{flex-direction:row!important}
+.mdc label.small.bf-ck,label.small.bf-ck{display:flex!important;gap:8px}
+
 </style>
 </head>
 <body>
@@ -4484,7 +4497,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.8';
+const APP_VERSAO = '11.9';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -6311,7 +6324,7 @@ function irExterior(ano) {
 /* ---------- TELA ---------- */
 function renderInvest() {
   garantirInvest(); const el = $('#tab-invest'); const sub = subAtual('invest', 'visao');
-  const corpo = { visao: invVisao, robo: () => invRobo(), carteira: invCarteira, proventos: invProventos, imposto: invImposto, explorar: invExplorar, radar: () => invRadar(), cripto: () => invCriptoG(), alertas: () => invAlertas(), estudar: invEstudar, graficos: () => invGraficos(), lab: () => invLab(), diario: () => invDiario(), simular: invSimular, revisao: () => invRevisao(), guia: invGuia }[sub]();
+  const corpo = { visao: invVisao, robo: () => invRobo(), carteira: invCarteira, proventos: invProventos, imposto: invImposto, explorar: invExplorar, radar: () => invRadar(), cripto: () => invCriptoG(), alertas: () => invAlertas(), estudar: invEstudar, graficos: () => invGraficos(), lab: () => invLab(), diario: () => invDiario(), simular: invSimular, revisao: () => invRevisao(), buffett: () => invBuffett(), guia: invGuia }[sub]();
   el.innerHTML = `<div class="row-between" style="align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">${invNav(sub)}
     <span class="row"><button class="btn" data-inv="importar">⬆ Importar (B3, Rico, Avenue)</button><button class="btn" data-inv="cotar" title="Busca preços, dólar, Selic, CDI e IPCA na internet">↻ Atualizar cotações</button><button class="btn" data-inv="pdf">📄 Relatório</button></span></div>
     ${db.invest.perfil?.protecao ? '<div class="lembrete info"><span>🛡 <b>Modo proteção ligado:</b> investir é diferente de apostar. Aqui o caminho é devagar e sempre: aportes todo mês, fundos de índice e nada de operar no mesmo dia, opções ou alavancagem.</span></div>' : ''}
@@ -13580,6 +13593,7 @@ CEL_NOVIDADES['11.5'] = ['📅 Agenda de proventos (Carteira › Proventos): dat
 CEL_NOVIDADES['11.6'] = ['🏛️ Dados da CVM se renovam sozinhos (com o CNPJ dos FIIs para o IR)', '🧹 Cripto: a peneira volta a atualizar mesmo quando o CoinGecko recusa (robô da 11.6)'];
 CEL_NOVIDADES['11.7'] = ['🧭 Embaixo do título: a área e o caminho de onde você está (toque na área para ver tudo)', '🔍 Busca e ❓ ajuda no topo de todas as telas; a ajuda de Investimentos explica cada parte', '☰ Mais organizado por áreas, com uma linha dizendo o que tem em cada lugar', '🎨 Cores neutras (sem roxo e sem rosa) e cartões de números no mesmo padrão; a Loja segue amarela e preta'];
 CEL_NOVIDADES['11.8'] = ['💰 Contas a pagar: quanto sobra depois das contas até o fim do mês', '📆 As contas a pagar em blocos: atrasadas, hoje, 7 dias, 30 dias e mais tarde', '🍩 Rosca por categoria: toque na fatia para filtrar (Contas e Onde mais gastou)', '💳 Parcelamentos: quanto falta, quando termina e quando o orçamento folga', '📈 Card de Investimentos no Início'];
+CEL_NOVIDADES['11.9'] = ['🎩 Lições do Buffett (Investimentos › Aprender)', '🎯 Mesa: antes de comprar, escreva como o negócio ganha dinheiro', '🐑 Alerta de manada quando algo subiu demais em pouco tempo', '⏳ Antes de vender: o motivo e 24 h de espera; na Carteira, há quanto tempo você tem cada ativo', '✉️ Carta anual da família (Revisão do mês)'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -15585,7 +15599,7 @@ function mdcHtml(tipo, t) {
       <p class="small muted" style="margin:4px 0 0">Base = ${esc(o.muTxt || '')}. Faixa = ±1 vez o quanto oscila (${rbP(sigma * 100, 0)} ao ano).</p></div>` : ''}
     <div class="mdc-s"><h4>5 · Riscos que talvez você não esteja vendo <small class="muted">(${riscos.length})</small></h4>${riscos.length ? `<ul class="mdc-r">${riscos.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p class="small muted" style="margin:0">Nenhum risco extra apareceu nos números. Isso não quer dizer risco zero.</p>'}</div>
     ${alt && alt[0] !== t ? `<div class="mdc-s"><h4>6 · Uma alternativa mais simples</h4><p class="small" style="margin:0"><b>${alt[0]}</b>: ${esc(alt[1])}</p></div>` : ''}
-    <div class="mdc-s"><h4>7 · Antes de decidir</h4>
+    ${mdcBuffettHtml(tipo, t)}<div class="mdc-s"><h4>7 · Antes de decidir</h4>
       <label class="small">Por que comprar? <textarea id="mdcMot" rows="2" placeholder="Ex.: FII de logística barato, para renda mensal">${esc(ui.mdcMot || '')}</textarea></label>
       <label class="small">O que teria que dar errado para você se arrepender? <textarea id="mdcPM" rows="2" placeholder="Ex.: vacância subir e o rendimento cair">${esc(ui.mdcPM || '')}</textarea></label>
       <label class="small">Rever esta decisão em <select id="mdcRev"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label>
@@ -15612,7 +15626,7 @@ function mdcRevisao() {
   const lin = (x) => { const p = mdcPreco(x.tipo, x.t); const v = x.preco && p ? (p / x.preco - 1) * 100 : null; const dec = { comprar: '🛒 Comprar', esperar: '⏳ Esperar', nao: '✋ Não comprar' }[x.decisao];
     const due = x.rever <= H && !x.rev;
     return `<div class="mdc-d ${due ? 'due' : ''}"><div class="row-between" style="gap:6px"><span><b>${esc(x.t)}</b> <small class="muted">${dec} · ${dmy(x.data)}${x.valor ? ' · ' + fmt0(x.valor) : ''}</small></span><b class="${v == null ? '' : v >= 0 ? 'good' : 'bad'}">${v == null ? '—' : (v >= 0 ? '+' : '−') + rdN(Math.abs(v)) + '%'}</b></div>
-      ${mdcAlvoTxt(x, p)}${x.motivo ? `<div class="small">“${esc(x.motivo)}”</div>` : ''}${x.premortem ? `<div class="small muted">Se desse errado: ${esc(x.premortem)}</div>` : ''}
+      ${x.como ? `<div class="small muted">🎯 Como ganha dinheiro: ${esc(x.como)}</div>` : ''}${x.manada ? `<div class="small warn">🐑 Na hora: ${esc(x.manada)}</div>` : ''}${mdcAlvoTxt(x, p)}${x.motivo ? `<div class="small">“${esc(x.motivo)}”</div>` : ''}${x.premortem ? `<div class="small muted">Se desse errado: ${esc(x.premortem)}</div>` : ''}
       ${due ? `<div class="small" style="margin-top:4px">⏰ <b>Hora de rever.</b> O que aconteceu? <span class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" data-mdc-rev="${x.id}|certo">Saiu como pensei</button><button class="btn sm" data-mdc-rev="${x.id}|errado">O risco aconteceu</button><button class="btn sm" data-mdc-rev="${x.id}|cedo">Ainda é cedo</button></span></div>` : x.rev ? `<div class="small muted">Revisto: ${{ certo: 'saiu como pensei', errado: 'o risco aconteceu', cedo: 'ainda cedo' }[x.rev.res]}</div>` : `<div class="small muted">Rever em ${dmy(x.rever)}</div>`}</div>`; };
   const rv = D.filter((x) => x.rev && x.rev.res !== 'cedo'); const certo = rv.filter((x) => x.rev.res === 'certo').length;
   const esp = D.filter((x) => x.decisao !== 'comprar' && x.preco && mdcPreco(x.tipo, x.t)); const espSub = esp.filter((x) => mdcPreco(x.tipo, x.t) > x.preco).length;
@@ -16140,6 +16154,143 @@ document.addEventListener('click', (e) => {
 }, true);
 BUSCA_INV.push(['Parcelamentos', 'Contas a pagar', '__parc'], ['Quanto sobra depois das contas', 'Contas a pagar', '__sobra']);
 { const _fb2 = fonteBusca; fonteBusca = function (q) { const out = _fb2.apply(this, arguments); out.forEach((x) => { if (/^(Parcelamentos|Quanto sobra)/.test(x.t) && x.d === 'Contas a pagar') x.go = () => { setTab('contas'); setTimeout(() => (x.t.startsWith('Parc') ? $('#cardParc') : $('#tab-contas .sb'))?.scrollIntoView({ block: 'start' }), 150); }; }); return out; }; }
+
+/* ---------- 11.9 · Lições do Buffett no Prumo ---------- */
+/* 1) círculo de competência e 2) alerta de manada, na Mesa de decisão */
+function mdcManada(tipo, t) {
+  const M = mtDe(tipo, t); const out = [];
+  if (M) { if ((M.r3m ?? 0) >= 30) out.push(`subiu ${rdN(M.r3m, 0)}% em 3 meses`); else if ((M.r1m ?? 0) >= 20) out.push(`subiu ${rdN(M.r1m, 0)}% em 1 mês`); }
+  if (tipo === 'cripto') { try { const S = snCache(); const c = (S?.moedas || []).find((m) => m.s === String(t).toUpperCase()); if (c?.volx >= 3) out.push(`volume ${rdN(c.volx, 1)}× o normal`); if ((c?.ch30 ?? c?.r30 ?? 0) >= 50) out.push(`subiu ${rdN(c.ch30 ?? c.r30, 0)}% em 30 dias`); } catch (e) { /* */ } }
+  return out;
+}
+function mdcBuffettHtml(tipo, t) {
+  const man = mdcManada(tipo, t);
+  return `<div class="mdc-s bf-s"><h4>🎯 Consigo explicar? <small class="muted">(círculo de competência)</small></h4>
+    <label class="small">Em 2 ou 3 frases: como esse negócio ganha dinheiro? <textarea id="mdcComo" rows="2" placeholder="Ex.: aluga galpões para empresas de logística com contratos longos e recebe o aluguel todo mês">${esc(ui.mdcComo || '')}</textarea></label>
+    <p class="small muted" style="margin:2px 0 0">"Nunca invista num negócio que você não consegue entender." Se não conseguir escrever, ainda está fora do seu círculo: estude antes.</p></div>
+    ${man.length ? `<div class="mdc-s bf-man"><h4>🐑 Alerta de manada</h4><p class="small" style="margin:0 0 6px"><b>${esc(t)}</b> ${man.join(' e ')}. Quando todo mundo está entrando, o preço já costuma ter subido.</p>
+      <p class="small" style="margin:0 0 6px"><b>Você está comprando porque estudou ou por medo de ficar de fora?</b></p>
+      <label class="small bf-ck"><input type="checkbox" id="mdcManadaOk"> Estudei e escrevi o motivo: não é impulso</label></div>` : ''}`;
+}
+{ const _md = mdcDecidir; mdcDecidir = function (dec, tipo, t) {
+  const como = ($('#mdcComo')?.value || '').trim(); ui.mdcComo = como; const temManada = !!$('#mdcManadaOk');
+  if (dec === 'comprar' && como.length < 25) { toast('Antes de comprar, escreva como esse negócio ganha dinheiro (2 ou 3 frases). Se não souber, ainda está fora do seu círculo.', 6000); $('#mdcComo')?.focus(); return; }
+  if (dec === 'comprar' && temManada && !$('#mdcManadaOk').checked) { toast('Alerta de manada: confirme que estudou e que não é impulso, ou escolha esperar.', 6000); return; }
+  const n = (garantirInvest().decisoes || []).length; const r = _md.apply(this, arguments); const D = garantirInvest().decisoes || [];
+  if (D.length > n) { const x = D[D.length - 1]; if (como) x.como = como; if (temManada) x.manada = mdcManada(tipo, t).join(' e '); ui.mdcComo = ''; changed(); }
+  return r; }; }
+
+/* 3) paciência na venda: há quanto tempo tem, e 24 h antes de vender */
+function invDesde(a) { const M = (db.invest.movs || []).filter((m) => m.ativo === a.id && (m.tipo === 'compra' || m.tipo === 'aporte')).map((m) => m.data).sort(); return M[0] || null; }
+function tempoTxt(d) { if (!d) return ''; const dias = Math.max(0, Math.round((new Date(hoje()) - new Date(d)) / 864e5)); if (dias < 31) return `${dias} ${dias === 1 ? 'dia' : 'dias'}`; const m = Math.floor(dias / 30.44); if (m < 12) return `${m} ${m === 1 ? 'mês' : 'meses'}`; const a = Math.floor(m / 12), r = m % 12; return `${a} ${a === 1 ? 'ano' : 'anos'}${r ? ` e ${r} ${r === 1 ? 'mês' : 'meses'}` : ''}`; }
+{ const _ic = invCarteira; invCarteira = function () { let h = _ic.apply(this, arguments);
+  (db.invest.ativos || []).filter((a) => !a.encerrado).forEach((a) => { const d = invDesde(a); if (!d) return; const i = h.indexOf(`:${a.id}"`); if (i < 0) return; const ini = h.lastIndexOf('<tr', i); const b = h.indexOf('</b>', ini); if (ini < 0 || b < 0 || b > i) return;
+    h = h.slice(0, b + 4) + `<small class="inv-tempo" title="Primeira compra em ${dmy(d)}">há ${tempoTxt(d)}</small>` + h.slice(b + 4); });
+  return h; }; }
+const VD_MOT = [['dinheiro', 'Preciso do dinheiro para algo da família'], ['mudou', 'O motivo da compra mudou (o negócio piorou)'], ['melhor', 'Achei algo claramente melhor'], ['subiu', 'Subiu e quero garantir o lucro'], ['caiu', 'Caiu e fiquei com medo']];
+function vendaPlanos() { const I = garantirInvest(); I.vendas = I.vendas || []; return I.vendas; }
+let VD_LIBERA = null;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-inv-mov^="venda:"]'); if (!b) return; const id = b.dataset.invMov.slice(6);
+  if (VD_LIBERA === id) { VD_LIBERA = null; return; }
+  const P = vendaPlanos().find((v) => v.ativo === id && !v.feito); if (P && Date.now() - P.em >= 24 * 3600e3) { P.feito = hoje(); changed(); return; }
+  e.preventDefault(); e.stopImmediatePropagation(); vendaAbrir(id, b);
+}, true);
+function vendaAbrir(id, btn) {
+  const a = (db.invest.ativos || []).find((x) => x.id === id); if (!a) return; const t = String(a.ticker || a.nome); const d = invDesde(a);
+  const dec = (garantirInvest().decisoes || []).filter((x) => String(x.t).toUpperCase() === String(a.ticker || '').toUpperCase() && x.decisao === 'comprar').pop();
+  const P = vendaPlanos().find((v) => v.ativo === id && !v.feito); const falta = P ? Math.ceil((24 * 3600e3 - (Date.now() - P.em)) / 3600e3) : 0;
+  vgJanela(`<h3 style="margin:0 0 6px">⏳ Antes de vender ${esc(t)}</h3>
+    <p class="small muted" style="margin:0 0 8px">Aos 11 anos, Buffett vendeu cedo a primeira ação e perdeu o ganho maior. A pressa para vender custa tão caro quanto a pressa para comprar.</p>
+    ${d ? `<p class="small" style="margin:0 0 6px">Você tem ${esc(t)} há <b>${tempoTxt(d)}</b> (desde ${dmy(d)}).</p>` : ''}
+    ${dec ? `<div class="vd-mot"><small>Por que você comprou (${dmy(dec.data)}):</small><div>“${esc(dec.motivo || '')}”</div>${dec.como ? `<small>Como ganha dinheiro: ${esc(dec.como)}</small>` : ''}</div>` : ''}
+    ${P ? `<p class="small" style="margin:8px 0">Você planejou esta venda em ${dmy(new Date(P.em).toISOString().slice(0, 10))} (${esc((VD_MOT.find((m) => m[0] === P.mot) || [, ''])[1])}). Faltam umas <b>${falta} h</b> para fechar as 24 h.</p>`
+      : `<p class="small" style="margin:8px 0 4px"><b>Por que vender agora?</b></p>${VD_MOT.map(([k, n]) => `<label class="small vd-o"><input type="radio" name="vdMot" value="${k}"> ${n}</label>`).join('')}
+      <p class="small warn" id="vdAviso" style="margin:6px 0 0;display:none"></p>`}
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">${P ? '' : '<button class="btn primary" data-vd-plano>Esperar 24 h e decidir amanhã</button>'}<button class="btn" data-vd-agora>Vender agora mesmo assim</button><button class="btn" data-vd-fechar>Desistir</button></div>`);
+  ui.vdId = id; ui.vdBtn = btn;
+}
+document.addEventListener('change', (e) => { if (e.target.name === 'vdMot') { const v = e.target.value; const el = $('#vdAviso'); if (!el) return; el.style.display = v === 'caiu' || v === 'subiu' ? '' : 'none'; el.textContent = v === 'caiu' ? 'Cair não muda o negócio. Se o motivo da compra continua valendo, o preço mais baixo costuma ser hora de ter calma, não de sair.' : v === 'subiu' ? 'Subiu não é motivo para vender se o negócio continua bom: quem vende cedo deixa os juros compostos para os outros.' : ''; } }, true);
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-vd-plano]')) { const m = document.querySelector('input[name="vdMot"]:checked')?.value; if (!m) return toast('Escolha o motivo da venda.'); vendaPlanos().push({ id: uid(), ativo: ui.vdId, mot: m, em: Date.now() }); vgFecharJanela(); toast('Combinado: amanhã o sininho lembra. Se ainda fizer sentido, é só tocar em Vender.', 6000); return changed(); }
+  if (e.target.closest('[data-vd-agora]')) { const id = ui.vdId; const P = vendaPlanos().find((v) => v.ativo === id && !v.feito); if (P) P.feito = hoje(); vgFecharJanela(); VD_LIBERA = id; const b = document.querySelector(`[data-inv-mov="venda:${id}"]`); if (b) b.click(); return; }
+  if (e.target.closest('[data-vd-fechar]')) { vgFecharJanela(); }
+}, true);
+{ const _ra = rbAvisos; rbAvisos = function () { const L = _ra.apply(this, arguments) || [];
+  try { vendaPlanos().filter((v) => !v.feito && Date.now() - v.em >= 24 * 3600e3).forEach((v) => { const a = (db.invest.ativos || []).find((x) => x.id === v.ativo); if (!a) return; L.push({ id: 'venda', key: `venda-${v.id}`, nivel: 'b', titulo: `⏳ Passaram 24 h: ainda quer vender ${a.ticker || a.nome}?`, texto: 'Se sim, toque em Vender na Carteira. Se mudou de ideia, desista lá também.', porque: 'Decidir com um dia de distância tira o impulso do momento.' }); }); } catch (e) { /* */ }
+  return L; }; }
+
+/* 4) carta anual da família */
+function cartaRascunho(ano) {
+  const I = garantirInvest(); const P = db.patrimonio || []; const T = investTotal(); const ini = P.find((p) => p.mes === `${+ano - 1}-12`)?.invest; const fim = ano === hoje().slice(0, 4) ? T.atual : P.find((p) => p.mes === `${ano}-12`)?.invest;
+  let ap = 0; for (let m = 1; m <= 12; m++) ap += aportesDoMes(`${ano}-${String(m).padStart(2, '0')}`);
+  const prov = soma((I.movs || []).filter((m) => m.tipo === 'provento' && m.data.startsWith(ano)), 'valor');
+  const D = (I.decisoes || []).filter((x) => x.data.startsWith(ano)); const cnt = (k) => D.filter((x) => x.decisao === k).length;
+  const env = D.filter((x) => x.preco).map((x) => { const p = mdcPreco(x.tipo, x.t); return p ? `- ${x.t} (${x.decisao === 'comprar' ? 'comprei' : x.decisao === 'esperar' ? 'esperei' : 'não comprei'} em ${dmy(x.data)}): ${p >= x.preco ? '+' : ''}${rdN((p / x.preco - 1) * 100, 0)}% desde então` : ''; }).filter(Boolean);
+  return `Carta da família · ${ano}
+
+Os números
+- Investimentos: ${ini != null ? `de ${fmt0(ini)} para ` : ''}${fim != null ? fmt0(fim) : '—'}
+- Aportamos ${fmt0(ap)} no ano${prov ? ` e recebemos ${fmt0(prov)} em proventos` : ''}
+- Decisões na Mesa: ${D.length} (${cnt('comprar')} comprar, ${cnt('esperar')} esperar, ${cnt('nao')} não comprar)
+${env.length ? '\nComo as decisões envelheceram\n' + env.slice(0, 12).join('\n') + '\n' : ''}
+O que deu certo
+-
+
+O que deu errado (e o que aprendemos)
+-
+
+Regras que cumprimos
+-
+
+Para ${+ano + 1}: o que vamos manter e o que vamos mudar
+-
+
+Por que estamos fazendo tudo isso
+- `;
+}
+function cartaCard() {
+  const I = garantirInvest(); I.cartas = I.cartas || {}; const H = hoje(); const ano = +H.slice(5, 7) === 1 ? String(+H.slice(0, 4) - 1) : H.slice(0, 4); const C = I.cartas[ano]; const destaque = +H.slice(5, 7) === 12 || +H.slice(5, 7) === 1;
+  const antigas = Object.keys(I.cartas).filter((a) => a !== ano).sort().reverse();
+  return `<div class="card carta ${destaque ? 'dest' : ''}"><h2>✉️ Carta da família de ${ano}</h2>
+    <p class="sub">Como as cartas anuais do Buffett aos acionistas: uma vez por ano, você e a Helen escrevem o que aconteceu, o que aprenderam e o que muda. ${destaque ? '<b>É a época: dezembro e janeiro.</b>' : ''}</p>
+    ${C ? `<p class="small">✔ Guardada em ${dmy(C.em)}.</p>` : ''}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ${C ? '' : 'primary'}" data-carta="${ano}">${C ? 'Abrir a carta' : 'Escrever com o rascunho pronto'}</button>${antigas.map((a) => `<button class="btn sm" data-carta="${a}">${a}</button>`).join('')}</div></div>`;
+}
+function cartaAbrir(ano) {
+  const I = garantirInvest(); I.cartas = I.cartas || {}; const C = I.cartas[ano];
+  vgJanela(`<h3 style="margin:0 0 6px">✉️ Carta da família · ${ano}</h3><p class="small muted" style="margin:0 0 8px">Os números já vêm preenchidos. Complete com as palavras de vocês e guarde.</p>
+    <textarea id="cartaTxt" rows="18" class="carta-txt">${esc(C?.texto || cartaRascunho(ano))}</textarea>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" data-carta-salvar="${ano}">Guardar</button><button class="btn" data-carta-copiar>📋 Copiar</button>${navigator.share ? '<button class="btn" data-carta-enviar>Enviar para a Helen</button>' : ''}${C ? '' : ''}</div>`);
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-carta]'); if (a) return cartaAbrir(a.dataset.carta);
+  const s = e.target.closest('[data-carta-salvar]'); if (s) { const I = garantirInvest(); I.cartas = I.cartas || {}; I.cartas[s.dataset.cartaSalvar] = { texto: $('#cartaTxt').value, em: hoje() }; toast('Carta guardada ✔'); vgFecharJanela(); return changed(); }
+  if (e.target.closest('[data-carta-copiar]')) { (navigator.clipboard?.writeText($('#cartaTxt').value) || Promise.reject()).then(() => toast('Carta copiada.')).catch(() => toast('Não consegui copiar.')); return; }
+  if (e.target.closest('[data-carta-enviar]')) { navigator.share({ title: 'Carta da família', text: $('#cartaTxt').value }).catch(() => {}); }
+}, true);
+{ const _rv = invRevisao; invRevisao = function () { let c = ''; try { c = cartaCard(); } catch (e) { console.warn('carta', e); } return c + _rv.apply(this, arguments); }; }
+
+/* 5) lições do Buffett (Aprender) */
+const BUFFETT = [
+  ['juros', '❄️ Juros compostos: a bola de neve', 'Começou como entregador de jornal, juntou US$ 9.800 e investiu. Em seis décadas na Berkshire, teve quase 20% ao ano, quase o dobro do índice americano. A maior parte da fortuna veio depois dos 60 anos: o tempo fez o trabalho pesado.', 'Aprender › Simuladores mostra a bola de neve com o seu aporte.', ['simular', 'Abrir os simuladores']],
+  ['circulo', '🎯 Círculo de competência', '"Nunca invista num negócio que você não consegue entender." Ele dizia não a muita coisa boa só por não entender.', 'Na Mesa de decisão, antes de comprar, você escreve em 2 ou 3 frases como o negócio ganha dinheiro.', ['radar', 'Ir para o Radar']],
+  ['margem', '🛡️ Margem de segurança', 'Aprendeu com Benjamin Graham, seu professor em Columbia: pagar bem menos do que o negócio vale, para ter folga se você errar a conta.', 'Na Ficha do ativo: margem de segurança e caro ou barato contra o próprio histórico.', ['radar', 'Abrir uma Ficha pelo Radar']],
+  ['manada', '🐑 Não seguir a manada', 'Na bolha da internet, recusou as empresas pontocom e foi chamado de ultrapassado. Quando a bolha estourou, os lucros dele dobraram.', 'O Alerta de manada aparece na Mesa quando algo subiu demais em pouco tempo.', ['cripto', 'Ver a peneira de cripto']],
+  ['paciencia', '⏳ Paciência para segurar', 'Aos 11 anos comprou a primeira ação, vendeu cedo com um lucro pequeno e viu ela subir muito depois. Nunca mais esqueceu.', 'Antes de vender, o Prumo pergunta o motivo e propõe esperar 24 h. Na Carteira, cada ativo mostra há quanto tempo você tem.', ['carteira', 'Abrir a Carteira']],
+  ['simples', '🏠 Vida simples', 'Morou a vida toda na casa de Omaha que comprou em 1958. Hambúrguer, Coca-Cola e bridge. E prometeu doar 99% da fortuna.', 'Gastar menos do que ganha é o que alimenta o Aporte do mês. A carta anual da família guarda o porquê de tudo.', ['revisao', 'Abrir a Revisão do mês']],
+];
+function invBuffett() {
+  const I = garantirInvest(); I.bfLidas = I.bfLidas || {}; const n = BUFFETT.filter(([k]) => I.bfLidas[k]).length;
+  return `<div class="card bf-top"><h2>🎩 Lições do Buffett</h2><p class="sub">Warren Buffett (1930 a 2026) foi o maior investidor do seu tempo. Seis ideias dele, e onde cada uma está no Prumo.</p><div class="bf-bar"><i style="width:${(n / 6) * 100}%"></i></div><p class="small muted" style="margin:4px 0 0">${n} de 6 lidas</p></div>
+    ${BUFFETT.map(([k, t, hist, prumo, [sub, btn]], i) => `<div class="card bf ${I.bfLidas[k] ? 'lida' : ''}"><h3>${i + 1} · ${t}</h3><p>${esc(hist)}</p><p class="bf-p"><b>No Prumo:</b> ${esc(prumo)}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-bf-ir="${sub}">${btn} →</button><label class="small bf-ck"><input type="checkbox" data-bf-lida="${k}" ${I.bfLidas[k] ? 'checked' : ''}> Li e entendi</label></div></div>`).join('')}
+    <p class="small muted">Os fatos vêm dos obituários publicados em dezembro de 2026 (Fortune, CNBC, ABC). Lições para pensar, não regras para copiar.</p>`;
+}
+INV_G.find((g) => g[0] === 'aprender')[2].push(['buffett', '🎩 Lições do Buffett']);
+BUSCA_INV.push(['Lições do Buffett', 'Investimentos › Aprender', 'buffett'], ['Carta da família', 'Investimentos › Revisão do mês', 'revisao']);
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-bf-ir]'); if (b) { ui.sub.invest = b.dataset.bfIr; renderAll(); window.scrollTo(0, 0); } }, true);
+document.addEventListener('change', (e) => { const c = e.target.closest('[data-bf-lida]'); if (c) { const I = garantirInvest(); I.bfLidas = I.bfLidas || {}; I.bfLidas[c.dataset.bfLida] = c.checked; changed(); } }, true);
 
 /* ---------- início ---------- */
 (async function boot() {
