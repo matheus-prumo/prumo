@@ -4497,7 +4497,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.9';
+const APP_VERSAO = '11.10';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13594,6 +13594,7 @@ CEL_NOVIDADES['11.6'] = ['🏛️ Dados da CVM se renovam sozinhos (com o CNPJ d
 CEL_NOVIDADES['11.7'] = ['🧭 Embaixo do título: a área e o caminho de onde você está (toque na área para ver tudo)', '🔍 Busca e ❓ ajuda no topo de todas as telas; a ajuda de Investimentos explica cada parte', '☰ Mais organizado por áreas, com uma linha dizendo o que tem em cada lugar', '🎨 Cores neutras (sem roxo e sem rosa) e cartões de números no mesmo padrão; a Loja segue amarela e preta'];
 CEL_NOVIDADES['11.8'] = ['💰 Contas a pagar: quanto sobra depois das contas até o fim do mês', '📆 As contas a pagar em blocos: atrasadas, hoje, 7 dias, 30 dias e mais tarde', '🍩 Rosca por categoria: toque na fatia para filtrar (Contas e Onde mais gastou)', '💳 Parcelamentos: quanto falta, quando termina e quando o orçamento folga', '📈 Card de Investimentos no Início'];
 CEL_NOVIDADES['11.9'] = ['🎩 Lições do Buffett (Investimentos › Aprender)', '🎯 Mesa: antes de comprar, escreva como o negócio ganha dinheiro', '🐑 Alerta de manada quando algo subiu demais em pouco tempo', '⏳ Antes de vender: o motivo e 24 h de espera; na Carteira, há quanto tempo você tem cada ativo', '✉️ Carta anual da família (Revisão do mês)'];
+CEL_NOVIDADES['11.10'] = ['🔎 Explorar a lista: adicionar ação ou FII pelo código volta a funcionar (usa os dados do robô)'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -14167,7 +14168,11 @@ async function xaAdd(tipo) {
   const outro = tipo === 'acoes' ? EXP_FIIS : EXP_ACOES; if (outro.some((x) => x[0] === t)) return toast(`${t} está na lista de ${tipo === 'acoes' ? 'fundos imobiliários' : 'ações'}.`);
   const C = db.invest.cot || {}; toast(`Conferindo ${t}…`);
   let nome = '', p = 0;
-  try { const j = await pegarJSON(`https://brapi.dev/api/quote/${encodeURIComponent(t)}`, C.brapi ? { headers: { Authorization: 'Bearer ' + C.brapi } } : {}); const r = j.results?.[0] || {}; p = r.regularMarketPrice; nome = r.longName || r.shortName || ''; } catch (e) {}
+  try { const RB = roboCache() || await roboAtualizar(false); const A = (RB?.acoes || {})[t], F = (RB?.fiis || {})[t];
+    if (tipo === 'acoes' && !A && F) return toast(`${t} é um fundo imobiliário: escolha FIIs no topo e adicione lá.`, 6000);
+    if (tipo === 'fiis' && !F && A) return toast(`${t} é uma ação: escolha Ações no topo e adicione lá.`, 6000);
+    const d = tipo === 'acoes' ? A : F; if (d?.cot > 0) p = d.cot; } catch (e) { /* tenta a brapi */ }
+  if (!(p > 0)) try { const j = await pegarJSON(`https://brapi.dev/api/quote/${encodeURIComponent(t)}`, C.brapi ? { headers: { Authorization: 'Bearer ' + C.brapi } } : {}); const r = j.results?.[0] || {}; p = r.regularMarketPrice; nome = r.longName || r.shortName || ''; } catch (e) {}
   if (!(p > 0)) return toast(`Não encontrei ${t} na bolsa. Confira o código${C.brapi ? '' : ' (ou coloque o token grátis da brapi em ↻ Atualizar cotações → Chaves)'}.`, 6000);
   xaLista(tipo).push({ t, nome: String(nome).replace(/\s+/g, ' ').trim().slice(0, 60), setor: '', em: null, add: hoje() });
   db.invest.precos[t] = { p, em: new Date().toISOString() }; ui.expFiltro = XA_SEG; changed();
@@ -16291,6 +16296,20 @@ INV_G.find((g) => g[0] === 'aprender')[2].push(['buffett', '🎩 Lições do Buf
 BUSCA_INV.push(['Lições do Buffett', 'Investimentos › Aprender', 'buffett'], ['Carta da família', 'Investimentos › Revisão do mês', 'revisao']);
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-bf-ir]'); if (b) { ui.sub.invest = b.dataset.bfIr; renderAll(); window.scrollTo(0, 0); } }, true);
 document.addEventListener('change', (e) => { const c = e.target.closest('[data-bf-lida]'); if (c) { const I = garantirInvest(); I.bfLidas = I.bfLidas || {}; I.bfLidas[c.dataset.bfLida] = c.checked; changed(); } }, true);
+
+/* ---------- 11.10 · Adicionar ação/FII pelo código usando os dados do robô (sem depender da brapi) ---------- */
+function xaRobo(tipo, t) { const R = roboCache(); if (!R) return null; const a = (R.acoes || {})[t], f = (R.fiis || {})[t]; return { d: tipo === 'acoes' ? a : f, outro: tipo === 'acoes' ? f : a }; }
+{ const _xb = xaBuscarNumeros; xaBuscarNumeros = async function (tipo, t) {
+  let r = null; try { r = await _xb.apply(this, arguments); } catch (e) { /* segue com o robô */ }
+  const e = xaLista(tipo).find((x) => x.t === t); const X = xaRobo(tipo, t); if (!e || !X?.d) return r;
+  const campos = tipo === 'acoes' ? ['dy', 'pl', 'pvp', 'roe'] : ['dy', 'pvp']; let n = 0;
+  campos.forEach((k) => { if (e[k] == null && X.d[k] != null && isFinite(X.d[k])) { e[k] = r2(X.d[k]); n++; } });
+  if (tipo === 'fiis') { if (e.vac == null && X.d.vac != null) e.vac = X.d.vac; if (!e.setor && X.d.seg) e.setor = X.d.seg; }
+  if (X.d.cot > 0 && !(db.invest.precos[t]?.p > 0)) db.invest.precos[t] = { p: X.d.cot, em: new Date().toISOString() };
+  if (n) { e.em = hoje(); e.auto = true; }
+  const faltam = campos.filter((k) => e[k] == null).length;
+  const tem = campos.filter((k) => e[k] != null).length; if (tem && !e.em) { e.em = hoje(); e.auto = true; }
+  return { n: Math.max((r?.n || 0) + n, tem), faltam: r ? Math.min(r.faltam, faltam) : faltam }; }; }
 
 /* ---------- início ---------- */
 (async function boot() {
