@@ -65,6 +65,9 @@ E = html.escape
 
 
 # ---------- histórico e métricas ----------
+FALHAS = []  # motivo de cada fonte que falhou (sai no registro do GitHub)
+
+
 def yahoo_chart(sym, rng="5y", intervalo="1wk"):
     for host in ("query1", "query2"):
         try:
@@ -77,7 +80,8 @@ def yahoo_chart(sym, rng="5y", intervalo="1wk"):
             divs = sorted(((d.get("date"), d.get("amount")) for d in ((r.get("events") or {}).get("dividends") or {}).values()), key=lambda x: x[0] or 0)
             m = r.get("meta") or {}
             return {"serie": serie, "divs": divs, "preco": m.get("regularMarketPrice") or (serie[-1][1] if serie else None), "moeda": m.get("currency"), "nome": m.get("longName") or m.get("shortName"), "tipo": m.get("instrumentType")}
-        except Exception:
+        except Exception as e:
+            FALHAS.append(f"yahoo {host} {sym}: {str(e)[:90]}")
             continue
     return None
 
@@ -85,7 +89,17 @@ def yahoo_chart(sym, rng="5y", intervalo="1wk"):
 def fundamentus_hist(t):
     """Cotações diárias do Fundamentus (reserva quando o Yahoo recusa os servidores do GitHub)."""
     try:
-        j = json.loads(baixar(f"https://www.fundamentus.com.br/amline/cot_hist.php?papel={urllib.parse.quote(t)}", timeout=25, tentativas=2))
+        url = f"https://www.fundamentus.com.br/amline/cot_hist.php?papel={urllib.parse.quote(t)}"
+        if os.environ.get("ROBO_LOCAL"):
+            bruto = baixar(url, timeout=25, tentativas=1)
+        else:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Referer": f"https://www.fundamentus.com.br/detalhes.php?papel={urllib.parse.quote(t)}", "Accept": "application/json, text/javascript, */*", "X-Requested-With": "XMLHttpRequest"})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                bruto = r.read()
+        texto = bruto.decode("latin-1").strip()
+        if not texto.startswith("["):
+            raise ValueError("resposta não é lista: " + texto[:60].replace("\n", " "))
+        j = json.loads(texto)
         serie = []
         for x in j if isinstance(j, list) else []:
             try:
@@ -97,8 +111,12 @@ def fundamentus_hist(t):
                 continue
         serie.sort(); lim = time.time() - 5 * 365 * DIA - 30 * DIA
         serie = [x for x in serie if x[0] >= lim]
-        return serie if len(serie) > 20 else None
-    except Exception:
+        if len(serie) <= 20:
+            FALHAS.append(f"fundamentus {t}: só {len(serie)} cotações")
+            return None
+        return serie
+    except Exception as e:
+        FALHAS.append(f"fundamentus {t}: {str(e)[:90]}")
         return None
 
 
@@ -111,6 +129,22 @@ def chart_b3(t):
     if s:
         return {"serie": s, "divs": (Y or {}).get("divs") or [], "preco": s[-1][1], "moeda": "BRL", "nome": (Y or {}).get("nome"), "tipo": (Y or {}).get("tipo"), "fonte": "Fundamentus"}
     return Y
+
+
+def metricas_robo(M_robo, grupo, t):
+    """Reserva final: o histórico que o próprio robô guarda (começa no dia em que ele foi ligado)."""
+    m = ((M_robo or {}).get(grupo) or {}).get(t) or {}
+    if not m or (m.get("n") or 0) < 15:
+        return {}
+    out = {k: m.get(k) for k in ("r1m", "r3m", "r12m") if m.get(k) is not None}
+    if m.get("dd") is not None:
+        out["dd12"] = m["dd"]
+    if m.get("vol"):
+        out["vol"] = m["vol"] / 100
+    if m.get("tend"):
+        out["tend"] = m["tend"]
+    out["robo_dias"] = m.get("n")
+    return out
 
 
 def binance_hist(sym):
@@ -169,21 +203,29 @@ def metricas(serie, preco=None):
     return out
 
 
+def nota_hist(Y, M):
+    if M.get("robo_dias"):
+        return f"<i>Fontes de preço fora do ar: usei o histórico do próprio robô ({M['robo_dias']} pregões).</i>\n"
+    if (Y or {}).get("fonte"):
+        return "<i>Preços do Fundamentus: não descontam proventos pagos.</i>\n"
+    return ""
+
+
 def bloco_comportamento(M, moeda="R$"):
     if not M:
-        return "<b>Como se comportou</b>\nSem histórico suficiente ainda.\n"
+        return "<b>Como se comportou</b>\nNão consegui o histórico de preços agora (as fontes recusaram). Tente mais tarde.\n"
     l1 = " · ".join(f"{n} {pc(M.get(k))}" for n, k in (("1 mês", "r1m"), ("3 meses", "r3m"), ("12 meses", "r12m")) if M.get(k) is not None)
     l2 = " · ".join(f"{n} {pc(M.get(k), 0)}" for n, k in (("3 anos", "r3a"), ("5 anos", "r5a")) if M.get(k) is not None)
     t = "<b>Como se comportou</b>\n" + (l1 or "—") + ("\n" + l2 if l2 else "")
     x = []
     if M.get("dd12") is not None:
-        x.append(f"pior queda em 12 m: {pc(M['dd12'], 0)}")
+        x.append(f"pior queda {'no período' if M.get('robo_dias') else 'em 12 m'}: {pc(M['dd12'], 0)}")
     if M.get("vol"):
         x.append(f"oscila uns {br(M['vol'] * 100, 0)}% ao ano")
     if x:
         t += "\n" + " · ".join(x).capitalize()
     if M.get("tend"):
-        t += f"\nTendência: <b>{M['tend']}</b>" + (" (acima da média de 200 dias)" if M["tend"] == "alta" else " (abaixo da média de 200 dias)" if M["tend"] == "baixa" else "")
+        t += f"\nTendência: <b>{M['tend']}</b>" + ("" if M.get("robo_dias") else " (acima da média de 200 dias)" if M["tend"] == "alta" else " (abaixo da média de 200 dias)" if M["tend"] == "baixa" else "")
     if M.get("faixa"):
         lo, hi, pos = M["faixa"]; f = (lambda v: rs(v)) if moeda == "R$" else (lambda v: us(v))
         onde = "perto do <b>fundo</b>" if pos < 25 else "perto do <b>topo</b>" if pos > 75 else "no <b>meio</b>"
@@ -317,7 +359,7 @@ def dq(x):  # bloco recolhido do Telegram
 # ---------- relatórios ----------
 def rel_acao(t, d, D, M_robo, cfg):
     Y = chart_b3(t); p = d.get("cot") or (Y or {}).get("preco")
-    M = metricas((Y or {}).get("serie"), p) if Y else {}
+    M = (metricas((Y or {}).get("serie"), p) if Y else {}) or metricas_robo(M_robo, "a", t)
     F = fundamentus_detalhes(t); H = prov_hist(t, False) or {}
     nome = dv(F, "Empresa", texto=True) or (Y or {}).get("nome") or ""; setor = dv(F, "Setor", texto=True); sub = dv(F, "Subsetor", texto=True)
     vm = dv(F, "Valor de mercado"); lpa = dv(F, "LPA"); vpa = dv(F, "VPA")
@@ -380,7 +422,7 @@ def rel_acao(t, d, D, M_robo, cfg):
         if bazin:
             r += f"Bazin (6% de DY): {rs(bazin)} → {'margem de ' + pp((bazin / p - 1) * 100, 0) if bazin > p else 'acima do teto em ' + pp((p / bazin - 1) * 100, 0)}\n"
         r += "<i>Contas simples, não verdade: servem para comparar." + (" Em bancos, Graham costuma exagerar." if banco else "") + "</i>\n\n"
-    r += bloco_comportamento(M) + ("<i>Preços do Fundamentus: não descontam proventos pagos.</i>\n" if (Y or {}).get("fonte") else "")
+    r += bloco_comportamento(M) + nota_hist(Y, M)
     if anos_ret:
         r += "Por ano: " + anos_txt(anos_ret) + "\n"
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="ação")
@@ -440,7 +482,7 @@ def rel_acao(t, d, D, M_robo, cfg):
 
 def rel_fii(t, d, D, M_robo, cfg, cvm):
     Y = chart_b3(t); p = d.get("cot") or (Y or {}).get("preco")
-    M = metricas((Y or {}).get("serie"), p) if Y else {}
+    M = (metricas((Y or {}).get("serie"), p) if Y else {}) or metricas_robo(M_robo, "f", t)
     F = fundamentus_detalhes(t); H = prov_hist(t, True, anos=2) or {}
     seg = d.get("seg") or dv(F, "Segmento", texto=True) or ""; Pp = [x for x in (D.get("fiis") or {}).values() if (x.get("seg") or "") == seg and (x.get("liq") or 0) >= 0.5]
     mpvp = mediana([x.get("pvp") for x in Pp if x.get("pvp")]); mdy = mediana([x.get("dy") for x in Pp if x.get("dy")])
@@ -484,7 +526,7 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
         r += f"Rendeu {rs(s12)} por cota em 12 meses (≈ {rs(s12 / 12)} por mês)\n"
     if teto:
         r += f"\n<b>💰 Preço teto</b> (para render {pp(dy_alvo, 0)} ao ano, o seu critério): {rs(teto)} → " + (f"margem de {pp((teto / p - 1) * 100, 0)}" if teto > p else f"acima do teto em {pp((p / teto - 1) * 100, 0)}") + "\n"
-    r += "\n" + bloco_comportamento(M) + ("<i>Preços do Fundamentus: não descontam proventos pagos.</i>\n" if (Y or {}).get("fonte") else "")
+    r += "\n" + bloco_comportamento(M) + nota_hist(Y, M)
     ar = ret_ano_yahoo((Y or {}).get("serie"))
     if ar:
         r += "Por ano (só preço): " + anos_txt(ar) + "\n"
@@ -776,6 +818,8 @@ def main():
         if len(pedidos) > 6:
             tg("sendMessage", {"chat_id": chat, "text": f"Recebi {len(pedidos)} pedidos de uma vez: respondi os 6 primeiros. Mande os outros de novo."})
     json.dump(est, open(ESTADO, "w"), ensure_ascii=False)
+    for f in FALHAS:
+        print(f"fonte falhou: {f}")
     print(f"consulta: {len(pedidos)} pedidos")
 
 
