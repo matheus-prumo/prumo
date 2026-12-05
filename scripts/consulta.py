@@ -480,13 +480,56 @@ def rel_acao(t, d, D, M_robo, cfg):
     return [r, f"📚 <b>Estudo completo de {E(t)}</b> (toque para abrir)\n" + dq(x)]
 
 
+GENERICO = re.compile(r"multicat|hibrid|outros|indefinid|^\s*$")
+
+
+def pares_fii(t, fiis, cvmF, seg_cvm, seg_fund):
+    """Pares para comparar: primeiro pelo segmento da CVM (mais confiável), depois pelo do Fundamentus.
+    Grupos genéricos (Multicategoria, Híbrido, Outros) não servem: misturam fundos de tipos diferentes.
+    Tira da conta fundos em crise (P/VP < 0,4 ou DY > 25%), que puxam a mediana para cima."""
+    def bom(tk, x):
+        return tk != t and (x.get("liq") or 0) >= 0.5 and not ((x.get("pvp") or 1) < 0.4 or (x.get("dy") or 0) > 25)
+    if seg_cvm and not GENERICO.search(sem_acento(seg_cvm).lower()):
+        Pp = [x for tk, x in fiis.items() if bom(tk, x) and ((cvmF.get(tk[:4]) or {}).get("seg") or "").strip() == seg_cvm]
+        if len(Pp) >= 4:
+            return Pp, f"{seg_cvm} (CVM)", ""
+    if seg_fund and not GENERICO.search(sem_acento(seg_fund).lower()):
+        Pp = [x for tk, x in fiis.items() if bom(tk, x) and (x.get("seg") or "") == seg_fund]
+        if len(Pp) >= 4:
+            return Pp, seg_fund, ""
+    rot = seg_cvm or seg_fund or "sem segmento"
+    return [], rot, f"Sem comparação com pares: o segmento ({rot}) mistura fundos de tipos diferentes ou tem poucos fundos."
+
+
+def retorno_total(serie, L, p):
+    """Preço + rendimentos pagos na janela (sem reinvestir), para 12 meses, 3 e 5 anos."""
+    if not serie or not p or not L:
+        return []
+    t1 = serie[-1][0]; out = []
+    for nome, dias in (("12 meses", 365), ("3 anos", 3 * 365), ("5 anos", 5 * 365 - 10)):
+        alvo = t1 - dias * DIA
+        if serie[0][0] > alvo + 10 * DIA:
+            continue
+        c = [x for x in serie if x[0] <= alvo]
+        if not c or not c[-1][1]:
+            continue
+        ini = datetime.date.fromtimestamp(alvo).isoformat(); fim = HOJE.isoformat()
+        if min(x["com"] for x in L) > (datetime.date.fromtimestamp(alvo) + datetime.timedelta(days=45)).isoformat():
+            continue  # a lista de rendimentos não cobre a janela toda: o número sairia baixo demais
+        rend = sum(x["v"] for x in L if ini < x["com"] <= fim)
+        out.append((nome, ((p + rend) / c[-1][1] - 1) * 100))
+    return out
+
+
 def rel_fii(t, d, D, M_robo, cfg, cvm):
     Y = chart_b3(t); p = d.get("cot") or (Y or {}).get("preco")
     M = (metricas((Y or {}).get("serie"), p) if Y else {}) or metricas_robo(M_robo, "f", t)
-    F = fundamentus_detalhes(t); H = prov_hist(t, True, anos=2) or {}
-    seg = d.get("seg") or dv(F, "Segmento", texto=True) or ""; Pp = [x for x in (D.get("fiis") or {}).values() if (x.get("seg") or "") == seg and (x.get("liq") or 0) >= 0.5]
+    F = fundamentus_detalhes(t); H = prov_hist(t, True, anos=5) or {}
+    seg = d.get("seg") or dv(F, "Segmento", texto=True) or ""
+    cvmF = cvm.get("F") or {}; C = cvmF.get(t[:4]) or {}
+    seg_cvm = (C.get("seg") or "").strip()
+    Pp, nome_par, aviso_par = pares_fii(t, D.get("fiis") or {}, cvmF, seg_cvm, seg)
     mpvp = mediana([x.get("pvp") for x in Pp if x.get("pvp")]); mdy = mediana([x.get("dy") for x in Pp if x.get("dy")])
-    C = (cvm.get("F") or {}).get(t[:4]) or {}
     nome = C.get("nome") or dv(F, "Nome", texto=True) or (Y or {}).get("nome") or ""
     s12 = H.get("s12"); meses = H.get("meses") or []
     vals = [v for _, v in meses]; ult6 = sum(vals[-6:]) / 6 if len(vals) >= 6 else None; ant6 = sum(vals[-12:-6]) / 6 if len(vals) >= 12 else None
@@ -498,12 +541,12 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
     if d.get("pvp") and mpvp:
         c = compara(d["pvp"], mpvp, "Mais barato", "Mais caro")
         if c != "em linha com":
-            (P if c == "Mais barato" else N).append(f"{c} que os pares: P/VP {br(d['pvp'])} vs {br(mpvp)} de {E(seg)}")
+            (P if c == "Mais barato" else N).append(f"{c} que os pares: P/VP {br(d['pvp'])} vs {br(mpvp)} de {E(nome_par)}")
     if d.get("dy") and mdy:
         if d["dy"] >= mdy * 1.05:
-            P.append(f"Paga mais que os pares: DY {pp(d['dy'])} vs {pp(mdy)}")
+            P.append(f"Paga mais que os pares: DY {pp(d['dy'])} vs {pp(mdy)} de {E(nome_par)}")
         elif d["dy"] <= mdy * 0.9:
-            N.append(f"Paga menos que os pares: DY {pp(d['dy'])} vs {pp(mdy)}")
+            N.append(f"Paga menos que os pares: DY {pp(d['dy'])} vs {pp(mdy)} de {E(nome_par)}")
     if tendr == "subindo":
         P.append("Rendimento mensal subindo nos últimos 6 meses")
     elif tendr == "caindo":
@@ -517,7 +560,7 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
     if M.get("tend") == "baixa":
         N.append("Tendência de baixa no preço")
     resumo_l = (["✅ " + x for x in P[:3]] + ["⚠️ " + x for x in N[:3]])[:6]
-    r = f"🔎 <b>{E(t)}</b> · {rs(p)}\n<i>{E(nome.title() if nome.isupper() else nome)}\nfundo imobiliário · {E(seg) or 'segmento não informado'} · dados de {HOJE:%d/%m}</i>\n\n"
+    r = f"🔎 <b>{E(t)}</b> · {rs(p)}\n<i>{E(nome.title() if nome.isupper() else nome)}\nfundo imobiliário · {E(seg_cvm or seg) or 'segmento não informado'} · dados de {HOJE:%d/%m}</i>\n\n"
     if resumo_l:
         r += "<b>📌 Em resumo</b>\n" + "\n".join(resumo_l) + "\n\n"
     r += f"<b>🎯 Nos seus filtros do Radar:</b> {'✔' if ok == tot else '◐'} {ok} de {tot}" + (f" (faltou {', '.join(falt)})" if falt else "") + "\n\n"
@@ -527,6 +570,9 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
     if teto:
         r += f"\n<b>💰 Preço teto</b> (para render {pp(dy_alvo, 0)} ao ano, o seu critério): {rs(teto)} → " + (f"margem de {pp((teto / p - 1) * 100, 0)}" if teto > p else f"acima do teto em {pp((p / teto - 1) * 100, 0)}") + "\n"
     r += "\n" + bloco_comportamento(M) + nota_hist(Y, M)
+    rt = retorno_total((Y or {}).get("serie"), H.get("L") or [], p)
+    if rt:
+        r += "<b>Com os rendimentos</b> (sem reinvestir): " + " · ".join(f"{n} {pc(v, 0 if n != '12 meses' else 1)}" for n, v in rt) + "\n"
     ar = ret_ano_yahoo((Y or {}).get("serie"))
     if ar:
         r += "Por ano (só preço): " + anos_txt(ar) + "\n"
@@ -546,9 +592,11 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
             x += f"{k}: {E(v)}\n"
     x += "\n<b>🧮 Comparação</b>\n"
     if mpvp:
-        x += f"P/VP {br(d.get('pvp'))} vs {br(mpvp)} dos {len(Pp)} fundos de {E(seg)}\n"
+        x += f"P/VP {br(d.get('pvp'))} vs {br(mpvp)} dos {len(Pp)} fundos de {E(nome_par)}\n"
     if mdy:
         x += f"DY {pp(d.get('dy'))} vs {pp(mdy)} dos pares\n"
+    if aviso_par:
+        x += f"<i>{E(aviso_par)}</i>\n"
     x += ("Abaixo de 1: compra imóveis por menos do que valem no papel\n" if (d.get("pvp") or 2) < 1 else "Acima de 1: paga mais do que o valor patrimonial\n") + "\n"
     x += "<b>📉 Risco de preço</b>\n" + " · ".join(v for v in [f"pior queda em 12 m {pc(M['dd12'], 0)}" if M.get("dd12") is not None else "", f"oscila ~{br(M['vol'] * 100, 0)}% ao ano" if M.get("vol") else "", f"liquidez ~{rs(d.get('liq'), 1)} mi/dia" if d.get("liq") else ""] if v) + "\n"
     if re.search(r"papel|receb|titul|cri", sem_acento(seg).lower()):
