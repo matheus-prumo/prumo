@@ -133,7 +133,7 @@ def metricas(serie, preco=None):
     tri = [c for t, c in serie if t >= t1 - 3 * 365 * DIA]
     if len(tri) > 20:
         lo, hi = min(tri), max(tri)
-        out["faixa"] = (lo, hi, (p - lo) / (hi - lo) * 100 if hi > lo else 50)
+        out["faixa"] = (min(lo, p), max(hi, p), max(0, min(100, (p - lo) / (hi - lo) * 100)) if hi > lo else 50)
     return out
 
 
@@ -178,127 +178,347 @@ def mediana(L):
     return statistics.median(L) if L else None
 
 
-# ---------- relatórios ----------
-def prov_br(t, fii):
+# ---------- dados extras ----------
+def fundamentus_detalhes(t):
+    """Página de detalhes do Fundamentus: pares rótulo → valor, na ordem. Rótulos repetidos (12 meses e 3 meses) viram lista."""
+    try:
+        txt = baixar(f"https://www.fundamentus.com.br/detalhes.php?papel={t}", timeout=30, tentativas=2).decode("latin-1")
+    except Exception:
+        return {}
+    out, setor = {}, None
+    m = re.search(r"resultado\.php\?setor=(\d+)", txt)
+    if m:
+        setor = m.group(1)
+    cel = re.findall(r'<td[^>]*class="(label|data)[^"]*"[^>]*>(.*?)</td>', txt, re.S)
+    lab = None
+    for tipo, inner in cel:
+        v = html.unescape(re.sub(r"<[^>]+>", " ", inner)); v = re.sub(r"\s+", " ", v).strip().lstrip("?").strip()
+        if tipo == "label":
+            lab = v
+        elif lab is not None:
+            out.setdefault(lab, []).append(v); lab = None
+    out["_setor_id"] = [setor] if setor else []
+    return out
+
+
+def dv(F, *rotulos, i=0, texto=False):
+    """Valor de um rótulo dos detalhes (i=0: primeira ocorrência; i=1: segunda, ex. 3 meses)."""
+    for r in rotulos:
+        for k, L in F.items():
+            if sem_acento(k.lower()).replace(" ", "") == sem_acento(r.lower()).replace(" ", "") and len(L) > i:
+                if texto:
+                    return L[i]
+                x = L[i].replace("%", "").replace(".", "").replace(",", ".").strip()
+                try:
+                    return float(x)
+                except ValueError:
+                    return None
+    return None
+
+
+def pares_setor(setor_id):
+    if not setor_id:
+        return []
+    try:
+        txt = baixar(f"https://www.fundamentus.com.br/resultado.php?setor={setor_id}", timeout=30, tentativas=1).decode("latin-1")
+        return sorted(set(re.findall(r"papel=([A-Z]{4}\d{1,2})", txt)))
+    except Exception:
+        return []
+
+
+def prov_hist(t, fii, anos=5):
     try:
         import proventos as PV
-        L = PV.proventos(t, fii)
+        L = PV.proventos(t, fii, dias=anos * 366 + 30, n=400)
     except Exception:
-        return None, []
-    lim = (HOJE - datetime.timedelta(days=365)).isoformat(); hj = HOJE.isoformat()
-    s12 = sum(x["v"] for x in L if lim <= x["com"] <= hj)
-    fut = [x for x in L if x["com"] >= hj or (x.get("pag") or "") >= hj]
-    return s12, fut
+        return None
+    hj = HOJE.isoformat(); lim = (HOJE - datetime.timedelta(days=365)).isoformat()
+    por_ano = {}
+    for x in L:
+        if x["com"] <= hj:
+            por_ano[x["com"][:4]] = por_ano.get(x["com"][:4], 0) + x["v"]
+    anos_l = [str(HOJE.year - k) for k in range(anos - 1, -1, -1)]
+    meses = {}
+    for x in L:
+        if x["com"] <= hj:
+            meses[x["com"][:7]] = meses.get(x["com"][:7], 0) + x["v"]
+    return {"L": L, "s12": sum(x["v"] for x in L if lim <= x["com"] <= hj), "fut": [x for x in L if x["com"] >= hj or (x.get("pag") or "") >= hj],
+            "ano": [(a, por_ano.get(a, 0)) for a in anos_l], "meses": sorted(meses.items())[-24:]}
 
 
-def rel_acao(t, d, D, M_robo):
+def filtros_radar(cfg, tipo, d, M):
+    """Quantos critérios do Radar o ativo cumpre: (passou, total, faltou[])."""
+    if tipo == "fii":
+        C = {"dy": 8, "pvp": 1, "vac": 10, "liq": 1, **((cfg or {}).get("fii") or {})}
+        ck = [("DY", d.get("dy") is not None and d["dy"] >= C["dy"]), ("P/VP", d.get("pvp") is not None and 0 < d["pvp"] <= C["pvp"]), ("vacância", d.get("vac") is None or d["vac"] <= C["vac"]), ("liquidez", (d.get("liq") or 0) >= C["liq"])]
+        if C.get("seg"):
+            ck.append(("segmento", (d.get("seg") or "").lower() == C["seg"].lower()))
+    else:
+        C = {"roe": 12, "pl": 15, "dy": 0, "div": 1.5, "liq": 2, "tend": "qualquer", **((cfg or {}).get("acao") or {})}
+        ck = [("ROE", d.get("roe") is not None and d["roe"] >= C["roe"]), ("P/L", d.get("pl") is not None and 0 < d["pl"] <= C["pl"]), ("dívida", d.get("div") is None or d["div"] <= C["div"]), ("liquidez", (d.get("liq") or 0) >= C["liq"])]
+        if C.get("dy"):
+            ck.append(("DY", (d.get("dy") or 0) >= C["dy"]))
+        if C.get("tend") == "alta":
+            ck.append(("tendência", (M or {}).get("tend") == "alta"))
+    ok = [n for n, v in ck if v]
+    return len(ok), len(ck), [n for n, v in ck if not v]
+
+
+def anos_txt(pares, f=lambda v: pc(v, 0)):
+    return " · ".join(f"{a} {f(v)}" for a, v in pares if v is not None)
+
+
+def ret_ano_yahoo(serie):
+    if not serie:
+        return []
+    fim = {}
+    for t, c in serie:
+        fim[datetime.datetime.utcfromtimestamp(t).year] = c
+    anos = sorted(fim)
+    return [(str(a), (fim[a] / fim[a - 1] - 1) * 100) for a in anos[-5:] if a - 1 in fim]
+
+
+def dq(x):  # bloco recolhido do Telegram
+    return f"<blockquote expandable>{x.strip()}</blockquote>"
+
+
+# ---------- relatórios ----------
+def rel_acao(t, d, D, M_robo, cfg):
     Y = yahoo_chart(t + ".SA"); p = d.get("cot") or (Y or {}).get("preco")
     M = metricas((Y or {}).get("serie"), p) if Y else {}
-    nome = (Y or {}).get("nome") or ""
-    A = [x for x in (D.get("acoes") or {}).values() if (x.get("liq") or 0) >= 1]
-    mpl = mediana([x.get("pl") for x in A if x.get("pl") and 0 < x["pl"] < 60]); mpvp = mediana([x.get("pvp") for x in A if x.get("pvp") and x["pvp"] > 0])
-    s12, fut = prov_br(t, False)
-    t_ = f"🔎 <b>{E(t)}</b>{(' · ' + E(nome)) if nome else ''} · {rs(p)}\n<i>ação brasileira · dados de {HOJE:%d/%m}</i>\n\n"
-    t_ += f"<b>Números</b>\nDY 12m {pp(d.get('dy'))} · P/L {br(d.get('pl'), 1)} · P/VP {br(d.get('pvp'))} · ROE {pp(d.get('roe'), 0)}\n"
-    t_ += f"Dívida bruta/patrimônio {br(d.get('div'))} · margem líquida {pp(d.get('mliq'), 0)} · negocia ~{rs(d.get('liq'), 0)} mi/dia\n\n"
-    t_ += bloco_comportamento(M) + "\n"
-    cb = []
-    if d.get("pl") and mpl:
-        c = compara(d['pl'], mpl); cb.append(f"P/L {br(d['pl'], 1)} <b>{c}</b> {'a' if c.startswith('em linha') else 'da'} mediana da bolsa ({br(mpl, 1)})")
-    if d.get("pvp") and mpvp:
-        c = compara(d['pvp'], mpvp); cb.append(f"P/VP {br(d['pvp'])} {c} {'a' if c.startswith('em linha') else 'da'} mediana ({br(mpvp)})")
-    m = (M_robo.get("a") or {}).get(t) or {}
-    if m.get("pl_pct") is not None:
-        cb.append(f"P/L mais {'baixo' if m['pl_pct'] < 50 else 'alto'} que em {br(m['pl_pct'] if m['pl_pct'] >= 50 else 100 - m['pl_pct'], 0)}% dos dias guardados")
-    if cb:
-        t_ += "<b>Caro ou barato?</b>\n" + "\n".join(cb) + "\n<i>Barato pode ser oportunidade ou problema: confira o porquê.</i>\n\n"
-    if s12 or fut:
-        t_ += "<b>Proventos</b>\n" + (f"Últimos 12 meses: {rs(s12, 2)} por ação\n" if s12 else "") + "".join(f"Anunciado: {E(x['tipo'])} de {rs(x['v'], 4)} · data-com {x['com'][8:]}/{x['com'][5:7]}" + (f" · paga {x['pag'][8:]}/{x['pag'][5:7]}" if x.get("pag") else "") + "\n" for x in fut[:3]) + "\n"
-    R = []
+    F = fundamentus_detalhes(t); H = prov_hist(t, False) or {}
+    nome = dv(F, "Empresa", texto=True) or (Y or {}).get("nome") or ""; setor = dv(F, "Setor", texto=True); sub = dv(F, "Subsetor", texto=True)
+    vm = dv(F, "Valor de mercado"); lpa = dv(F, "LPA"); vpa = dv(F, "VPA")
+    banco = bool(re.search(r"banc|segur", sem_acento(sub or "").lower())) or dv(F, "Result Int Financ") is not None
+    A = D.get("acoes") or {}
+    pares = [x for x in pares_setor((F.get("_setor_id") or [None])[0]) if x != t and x in A and (A[x].get("liq") or 0) >= 0.5]
+    base_pares = [A[x] for x in pares] if len(pares) >= 3 else [x for x in A.values() if (x.get("liq") or 0) >= 1]
+    nome_pares = f"setor ({sub or setor})" if len(pares) >= 3 else "bolsa"
+    mpl = mediana([x.get("pl") for x in base_pares if x.get("pl") and 0 < x["pl"] < 60]); mpvp = mediana([x.get("pvp") for x in base_pares if x.get("pvp") and x["pvp"] > 0])
+    mdy = mediana([x.get("dy") for x in base_pares if x.get("dy") is not None]); mroe = mediana([x.get("roe") for x in base_pares if x.get("roe") is not None])
+    s12 = H.get("s12"); pagou = sum(1 for a, v in H.get("ano", []) if v > 0)
+    anos_ret = [(k, dv(F, k)) for k in [str(HOJE.year - j) for j in range(4, -1, -1)] if dv(F, k) is not None] or ret_ano_yahoo((Y or {}).get("serie"))
+    rec12, luc12 = dv(F, "Receita Líquida"), dv(F, "Lucro Líquido"); luc3 = dv(F, "Lucro Líquido", i=1); rec3 = dv(F, "Receita Líquida", i=1)
+    dl = dv(F, "Dív. Líquida", "Div. Líquida"); ev = dv(F, "Valor da firma"); evebitda = dv(F, "EV / EBITDA")
+    ebitda = ev / evebitda if ev and evebitda and evebitda > 0 else None; dle = dl / ebitda if dl is not None and ebitda else None
+    liqc = dv(F, "Liquidez Corr"); cresc = d.get("cresc") if d.get("cresc") is not None else dv(F, "Cres. Rec (5a)")
+    graham = math.sqrt(22.5 * lpa * vpa) if lpa and vpa and lpa > 0 and vpa > 0 else None
+    bazin = s12 / 0.06 if s12 else None
+    ok, tot, falt = filtros_radar(cfg, "acao", d, M)
+    # resumo
+    P, N = [], []
     if d.get("pl") is not None and d["pl"] <= 0:
-        R.append("teve prejuízo nos últimos 12 meses (P/L negativo)")
-    if (d.get("div") or 0) > 3:
-        R.append(f"dívida alta: {br(d['div'])}× o patrimônio")
+        N.append("Teve prejuízo nos últimos 12 meses")
+    if (d.get("roe") or 0) >= 15:
+        P.append(f"Lucra bem: ROE {pp(d['roe'], 0)}" + (f" (mediana {'do setor' if nome_pares != 'bolsa' else 'da bolsa'}: {pp(mroe, 0)})" if mroe else ""))
+    elif d.get("roe") is not None and d["roe"] < 8:
+        N.append(f"Lucra pouco: ROE {pp(d['roe'], 0)}")
+    if H.get("ano"):
+        (P if pagou >= 5 else N if pagou <= 2 else P).append(f"{'Boa pagadora: ' if pagou >= 4 else 'Pagou proventos '}em {pagou} dos últimos 5 anos")
+    if d.get("pl") and mpl and d["pl"] > 0:
+        c = compara(d["pl"], mpl, "Barata", "Cara")
+        if c != "em linha com":
+            (P if c == "Barata" else N).append(f"{c}: P/L {br(d['pl'], 1)} vs {br(mpl, 1)} {'do setor' if nome_pares != 'bolsa' else 'da bolsa'}")
+    if dle is not None and not banco:
+        if dle > 3:
+            N.append(f"Dívida pesada: {br(dle, 1)}× o EBITDA")
+        elif dle < 1:
+            P.append("Dívida baixa" if dle >= 0 else "Tem mais caixa do que dívida")
+    if cresc is not None:
+        if cresc >= 8:
+            P.append(f"Receita cresceu {pp(cresc, 0)} ao ano em 5 anos")
+        elif cresc < 0:
+            N.append(f"Receita encolheu {pp(abs(cresc), 0)} ao ano em 5 anos")
+    if M.get("tend") == "baixa":
+        N.append("Tendência de baixa (abaixo da média de 200 dias)")
+    if (M.get("r12m") or 0) < -25:
+        N.append(f"Caiu {pc(M['r12m'], 0)} em 12 meses: entenda o motivo")
     if (d.get("dy") or 0) > 15:
-        R.append("DY acima de 15%: pode ser pagamento que não se repete")
-    if (d.get("liq") or 99) < 1:
-        R.append("pouco negociada: pode ser difícil vender")
-    if (M.get("r12m") or 0) < -30:
-        R.append(f"caiu {pc(M['r12m'], 0)} em 12 meses: entenda o motivo antes")
-    if (M.get("vol") or 0) > 0.45:
-        R.append("oscila muito: prepare-se para sustos")
-    if R:
-        t_ += "<b>Riscos nos números</b>\n" + "\n".join("⚠️ " + x for x in R) + "\n\n"
-    t_ += bloco_cenarios(p, M, renda12=s12, unidade="ação")
-    return t_
+        N.append("DY acima de 15%: pode não se repetir")
+    resumo_l = (["✅ " + x for x in P[:3]] + ["⚠️ " + x for x in N[:3]])[:6]
+    r = f"🔎 <b>{E(t)}</b>{(' · ' + E(nome)) if nome else ''} · {rs(p)}\n<i>{E(sub or setor or 'ação brasileira')}{(' · valor de mercado ' + rs(vm / 1e9, 1) + ' bi') if vm else ''} · dados de {HOJE:%d/%m}</i>\n\n"
+    if resumo_l:
+        r += "<b>📌 Em resumo</b>\n" + "\n".join(resumo_l) + "\n\n"
+    r += f"<b>🎯 Nos seus filtros do Radar:</b> {'✔' if ok == tot else '◐'} {ok} de {tot}" + (f" (faltou {', '.join(falt)})" if falt else "") + "\n\n"
+    r += f"<b>Números</b>\nDY 12m {pp(d.get('dy'))} · P/L {br(d.get('pl'), 1)} · P/VP {br(d.get('pvp'))} · ROE {pp(d.get('roe'), 0)}\n\n"
+    if graham or bazin:
+        r += "<b>💰 Preço justo (fórmulas clássicas)</b>\n"
+        if graham:
+            r += f"Graham: {rs(graham)} → {'margem de ' + pp((graham / p - 1) * 100, 0) if graham > p else 'acima do preço justo em ' + pp((p / graham - 1) * 100, 0)}\n"
+        if bazin:
+            r += f"Bazin (6% de DY): {rs(bazin)} → {'margem de ' + pp((bazin / p - 1) * 100, 0) if bazin > p else 'acima do teto em ' + pp((p / bazin - 1) * 100, 0)}\n"
+        r += "<i>Contas simples, não verdade: servem para comparar." + (" Em bancos, Graham costuma exagerar." if banco else "") + "</i>\n\n"
+    r += bloco_comportamento(M)
+    if anos_ret:
+        r += "Por ano: " + anos_txt(anos_ret) + "\n"
+    r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="ação")
+    # estudo completo
+    x = ""
+    if rec12 or luc12:
+        x += "<b>📊 Resultados (12 meses)</b>\n"
+        if rec12:
+            x += f"Receita {rs(rec12 / 1e9, 1)} bi · "
+        if luc12 is not None:
+            x += f"lucro {rs(luc12 / 1e9, 2)} bi\n"
+        if luc3 is not None:
+            x += f"Último trimestre: lucro {rs(luc3 / 1e9, 2)} bi" + (f" ({pc(luc3 * 4 / luc12 * 100 - 100, 0)} vs a média dos 4 trimestres)" if luc12 and luc12 > 0 and luc3 else "") + "\n"
+        mb, me, ml = dv(F, "Marg. Bruta"), dv(F, "Marg. EBIT"), dv(F, "Marg. Líquida")
+        if any(v is not None for v in (mb, me, ml)):
+            x += "Margens: " + " · ".join(f"{n} {pp(v, 0)}" for n, v in (("bruta", mb), ("EBIT", me), ("líquida", ml)) if v is not None) + "\n"
+        if cresc is not None:
+            x += f"Receita: {pc(cresc, 0)} ao ano em 5 anos\n"
+        x += "\n"
+    x += "<b>🧮 Preço vs lucro</b>\n" + " · ".join(f"{n} {v}" for n, v in (("P/L", br(d.get("pl"), 1)), ("P/VP", br(d.get("pvp"))), ("LPA", rs(lpa) if lpa is not None else None), ("VPA", rs(vpa) if vpa is not None else None), ("EV/EBITDA", br(evebitda, 1) if evebitda is not None else None)) if v and v != "—") + "\n"
+    if mpl or mpvp:
+        x += f"Mediana do {E(nome_pares)}{f', {len(pares)} empresas' if len(pares) >= 3 else ''}: P/L {br(mpl, 1)} · P/VP {br(mpvp)} · DY {pp(mdy)}\n"
+    if M.get("faixa"):
+        lo, hi, pos = M["faixa"]; x += f"Preço na faixa de 3 anos: {br(pos, 0)}% (0% = mínima {rs(lo)}, 100% = máxima {rs(hi)})\n"
+    x += "\n"
+    if H.get("ano"):
+        x += "<b>💵 Proventos por ação</b>\n" + anos_txt(H["ano"], lambda v: rs(v)) + "\n"
+        if s12 and lpa and lpa > 0:
+            x += f"Payout: {pp(s12 / lpa * 100, 0)} do lucro vira provento\n"
+        for f_ in H.get("fut", [])[:2]:
+            x += f"Anunciado: {E(f_['tipo'])} {rs(f_['v'], 4)} · data-com {f_['com'][8:]}/{f_['com'][5:7]}" + (f" · paga {f_['pag'][8:]}/{f_['pag'][5:7]}" if f_.get("pag") else "") + "\n"
+        x += "\n"
+    if not banco and (dle is not None or liqc is not None or d.get("div") is not None):
+        x += "<b>🏦 Saúde financeira</b>\n" + " · ".join(v for v in [f"dívida líquida/EBITDA {br(dle, 1)}" if dle is not None else "", f"dívida bruta/patrimônio {br(d.get('div'))}" if d.get("div") is not None else "", f"liquidez corrente {br(liqc)}" if liqc is not None else ""] if v) + "\n<i>Dívida/EBITDA abaixo de 2 é confortável; acima de 3 pede atenção.</i>\n\n"
+    elif banco:
+        pl_ = dv(F, "Patrim. Líq")
+        x += "<b>🏦 Banco</b>\n" + (f"Patrimônio {rs(pl_ / 1e9, 1)} bi · " if pl_ else "") + f"ROE {pp(d.get('roe'), 0)}\n<i>Bancos não usam dívida/EBITDA; o Fundamentus não traz o índice de Basileia.</i>\n\n"
+    x += "<b>📉 Risco de preço</b>\n" + " · ".join(v for v in [f"pior queda em 12 m {pc(M['dd12'], 0)}" if M.get("dd12") is not None else "", f"oscila ~{br(M['vol'] * 100, 0)}% ao ano" if M.get("vol") else "", f"liquidez ~{rs(d.get('liq'), 0)} mi/dia" if d.get("liq") else ""] if v) + "\n\n"
+    bf = []
+    if d.get("roe") is not None:
+        bf.append(("✅" if d["roe"] >= 15 else "⚠️" if d["roe"] < 10 else "◐") + f" Rentabilidade (ROE {pp(d['roe'], 0)})")
+    if H.get("ano"):
+        bf.append(("✅" if pagou >= 5 else "⚠️" if pagou <= 3 else "◐") + f" Paga proventos todo ano ({pagou} de 5)")
+    if dle is not None and not banco:
+        bf.append(("✅" if dle < 2 else "⚠️") + " Dívida sob controle")
+    if dv(F, "Marg. Líquida") is not None:
+        bf.append(("✅" if dv(F, "Marg. Líquida") >= 10 else "◐") + f" Margem líquida {pp(dv(F, 'Marg. Líquida'), 0)} (acima de 10% sugere vantagem sobre os concorrentes)")
+    if graham:
+        bf.append(("✅" if graham > p * 1.2 else "◐" if graham > p else "⚠️") + " Margem de segurança no preço")
+    bf.append("❓ Você consegue explicar em 2 frases como ela ganha dinheiro?")
+    x += "<b>🎩 Checagem estilo Buffett</b>\n" + "\n".join(bf) + "\n"
+    if N:
+        x += "\n<b>⚠️ Riscos nos números</b>\n" + "\n".join("• " + n for n in N) + "\n"
+    x += "\n<i>Fonte: Fundamentus, Yahoo Finance. Riscos de notícia (governo, processos, setor) não entram: pesquise antes.</i>"
+    return [r, f"📚 <b>Estudo completo de {E(t)}</b> (toque para abrir)\n" + dq(x)]
 
 
-def rel_fii(t, d, D, M_robo):
+def rel_fii(t, d, D, M_robo, cfg, cvm):
     Y = yahoo_chart(t + ".SA"); p = d.get("cot") or (Y or {}).get("preco")
     M = metricas((Y or {}).get("serie"), p) if Y else {}
-    seg = d.get("seg") or ""; P = [x for x in (D.get("fiis") or {}).values() if (x.get("seg") or "") == seg and (x.get("liq") or 0) >= 0.5]
-    mpvp = mediana([x.get("pvp") for x in P if x.get("pvp")]); mdy = mediana([x.get("dy") for x in P if x.get("dy")])
-    s12, fut = prov_br(t, True)
-    t_ = f"🔎 <b>{E(t)}</b> · {rs(p)}\n<i>fundo imobiliário · {E(seg) or 'segmento não informado'} · dados de {HOJE:%d/%m}</i>\n\n"
-    t_ += f"<b>Números</b>\nDY 12m {pp(d.get('dy'))} · P/VP {br(d.get('pvp'))}" + (f" · vacância {pp(d.get('vac'))}" if d.get("vac") is not None else "") + "\n"
-    x = [f"{br(d['imov'], 0)} imóveis" if d.get("imov") else "", f"cap rate {pp(d['cap'])}" if d.get("cap") else "", f"negocia ~{rs(d.get('liq'), 1)} mi/dia" if d.get("liq") else ""]
-    if any(x):
-        t_ += " · ".join(y for y in x if y) + "\n"
-    if s12:
-        t_ += f"Rendimentos em 12 meses: {rs(s12)} por cota (≈ {rs(s12 / 12)} por mês)\n"
-    t_ += "\n" + bloco_comportamento(M) + "\n"
-    cb = []
+    F = fundamentus_detalhes(t); H = prov_hist(t, True, anos=2) or {}
+    seg = d.get("seg") or dv(F, "Segmento", texto=True) or ""; Pp = [x for x in (D.get("fiis") or {}).values() if (x.get("seg") or "") == seg and (x.get("liq") or 0) >= 0.5]
+    mpvp = mediana([x.get("pvp") for x in Pp if x.get("pvp")]); mdy = mediana([x.get("dy") for x in Pp if x.get("dy")])
+    C = (cvm.get("F") or {}).get(t[:4]) or {}
+    nome = C.get("nome") or dv(F, "Nome", texto=True) or (Y or {}).get("nome") or ""
+    s12 = H.get("s12"); meses = H.get("meses") or []
+    vals = [v for _, v in meses]; ult6 = sum(vals[-6:]) / 6 if len(vals) >= 6 else None; ant6 = sum(vals[-12:-6]) / 6 if len(vals) >= 12 else None
+    tendr = None if not (ult6 and ant6) else "subindo" if ult6 > ant6 * 1.03 else "caindo" if ult6 < ant6 * 0.97 else "estável"
+    ok, tot, falt = filtros_radar(cfg, "fii", d, M)
+    dy_alvo = ((cfg or {}).get("fii") or {}).get("dy") or 8
+    teto = s12 / (dy_alvo / 100) if s12 else None
+    P, N = [], []
     if d.get("pvp") and mpvp:
-        cb.append(f"P/VP {br(d['pvp'])} vs {br(mpvp)} dos fundos de {E(seg)}: <b>{compara(d['pvp'], mpvp, 'mais barato que', 'mais caro que')}</b> os pares")
+        c = compara(d["pvp"], mpvp, "Mais barato", "Mais caro")
+        if c != "em linha com":
+            (P if c == "Mais barato" else N).append(f"{c} que os pares: P/VP {br(d['pvp'])} vs {br(mpvp)} de {E(seg)}")
     if d.get("dy") and mdy:
-        cb.append(f"DY {pp(d['dy'])} vs {pp(mdy)} dos pares: {compara(d['dy'], mdy, 'paga menos', 'paga mais')}".replace("em linha com", "em linha"))
-    if d.get("pvp"):
-        cb.append("Abaixo de 1: compra imóveis por menos do que valem no papel" if d["pvp"] < 1 else "Acima de 1: paga mais do que o valor patrimonial")
-    t_ += "<b>Caro ou barato?</b>\n" + "\n".join(cb) + "\n\n"
-    if fut:
-        t_ += "<b>Proventos anunciados</b>\n" + "".join(f"{rs(x['v'], 2)} por cota · data-com {x['com'][8:]}/{x['com'][5:7]}" + (f" · paga {x['pag'][8:]}/{x['pag'][5:7]}" if x.get("pag") else "") + "\n" for x in fut[:2]) + "\n"
-    R = []
-    if (d.get("vac") or 0) > 15:
-        R.append(f"vacância alta ({pp(d['vac'], 0)})")
-    if (d.get("dy") or 0) > 16:
-        R.append("DY muito alto: pode ter pagamento extraordinário ou risco embutido")
-    if (d.get("liq") or 99) < 0.5:
-        R.append("pouco negociado: pode ser difícil vender")
+        if d["dy"] >= mdy * 1.05:
+            P.append(f"Paga mais que os pares: DY {pp(d['dy'])} vs {pp(mdy)}")
+        elif d["dy"] <= mdy * 0.9:
+            N.append(f"Paga menos que os pares: DY {pp(d['dy'])} vs {pp(mdy)}")
+    if tendr == "subindo":
+        P.append("Rendimento mensal subindo nos últimos 6 meses")
+    elif tendr == "caindo":
+        N.append("Rendimento mensal caindo nos últimos 6 meses")
+    if d.get("vac") is not None:
+        (P if d["vac"] <= 5 else N if d["vac"] > 15 else []).append(f"Vacância {'baixa' if d['vac'] <= 5 else 'alta'}: {pp(d['vac'])}") if (d["vac"] <= 5 or d["vac"] > 15) else None
     if d.get("imov") == 1:
-        R.append("um imóvel só: se o inquilino sair, a renda cai muito")
-    if re.search(r"papel|receb|cri", sem_acento(seg)):
-        R.append("fundo de papel (dívidas imobiliárias): renda segue juros e inflação, risco de calote dos devedores")
-    if (M.get("r12m") or 0) < -20:
-        R.append(f"caiu {pc(M['r12m'], 0)} em 12 meses")
-    if R:
-        t_ += "<b>Riscos nos números</b>\n" + "\n".join("⚠️ " + x for x in R) + "\n\n"
-    t_ += bloco_cenarios(p, M, renda12=s12, unidade="cota")
-    return t_
+        N.append("Um imóvel só: se o inquilino sair, a renda cai muito")
+    if (d.get("liq") or 99) < 0.5:
+        N.append("Pouco negociado: pode ser difícil vender")
+    if M.get("tend") == "baixa":
+        N.append("Tendência de baixa no preço")
+    resumo_l = (["✅ " + x for x in P[:3]] + ["⚠️ " + x for x in N[:3]])[:6]
+    r = f"🔎 <b>{E(t)}</b> · {rs(p)}\n<i>{E(nome.title() if nome.isupper() else nome)}\nfundo imobiliário · {E(seg) or 'segmento não informado'} · dados de {HOJE:%d/%m}</i>\n\n"
+    if resumo_l:
+        r += "<b>📌 Em resumo</b>\n" + "\n".join(resumo_l) + "\n\n"
+    r += f"<b>🎯 Nos seus filtros do Radar:</b> {'✔' if ok == tot else '◐'} {ok} de {tot}" + (f" (faltou {', '.join(falt)})" if falt else "") + "\n\n"
+    r += f"<b>Números</b>\nDY 12m {pp(d.get('dy'))} · P/VP {br(d.get('pvp'))}" + (f" · vacância {pp(d.get('vac'))}" if d.get("vac") is not None else "") + "\n"
+    if s12:
+        r += f"Rendeu {rs(s12)} por cota em 12 meses (≈ {rs(s12 / 12)} por mês)\n"
+    if teto:
+        r += f"\n<b>💰 Preço teto</b> (para render {pp(dy_alvo, 0)} ao ano, o seu critério): {rs(teto)} → " + (f"margem de {pp((teto / p - 1) * 100, 0)}" if teto > p else f"acima do teto em {pp((p / teto - 1) * 100, 0)}") + "\n"
+    r += "\n" + bloco_comportamento(M)
+    ar = ret_ano_yahoo((Y or {}).get("serie"))
+    if ar:
+        r += "Por ano (só preço): " + anos_txt(ar) + "\n"
+    r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="cota")
+    x = ""
+    if meses:
+        x += "<b>💵 Rendimento por cota, mês a mês</b>\n" + " · ".join(f"{m[5:]}/{m[2:4]} {br(v)}" for m, v in meses[-12:]) + "\n"
+        if tendr:
+            x += f"Últimos 6 meses vs 6 anteriores: {rs(ult6)} vs {rs(ant6)} por mês ({tendr})\n"
+        for f_ in H.get("fut", [])[:1]:
+            x += f"Anunciado: {rs(f_['v'])} · data-com {f_['com'][8:]}/{f_['com'][5:7]}" + (f" · paga {f_['pag'][8:]}/{f_['pag'][5:7]}" if f_.get("pag") else "") + "\n"
+        x += "\n"
+    x += "<b>🏢 O fundo</b>\n" + " · ".join(v for v in [f"{br(d['imov'], 0)} imóveis" if d.get("imov") else "", f"cap rate {pp(d['cap'])}" if d.get("cap") else "", f"valor de mercado {rs(d['vm'], 1)} bi" if d.get("vm") else "", f"patrimônio {rs(C['pl'] / 1e9, 2)} bi" if C.get("pl") else "", f"{br(C['cot'], 0)} cotistas" if C.get("cot") else "", f"valor patrimonial {rs(C['vpa'])} por cota" if C.get("vpa") else ""] if v) + "\n"
+    for k in ("Mandato", "Gestão", "Tipo Gestão"):
+        v = dv(F, k, texto=True)
+        if v:
+            x += f"{k}: {E(v)}\n"
+    x += "\n<b>🧮 Comparação</b>\n"
+    if mpvp:
+        x += f"P/VP {br(d.get('pvp'))} vs {br(mpvp)} dos {len(Pp)} fundos de {E(seg)}\n"
+    if mdy:
+        x += f"DY {pp(d.get('dy'))} vs {pp(mdy)} dos pares\n"
+    x += ("Abaixo de 1: compra imóveis por menos do que valem no papel\n" if (d.get("pvp") or 2) < 1 else "Acima de 1: paga mais do que o valor patrimonial\n") + "\n"
+    x += "<b>📉 Risco de preço</b>\n" + " · ".join(v for v in [f"pior queda em 12 m {pc(M['dd12'], 0)}" if M.get("dd12") is not None else "", f"oscila ~{br(M['vol'] * 100, 0)}% ao ano" if M.get("vol") else "", f"liquidez ~{rs(d.get('liq'), 1)} mi/dia" if d.get("liq") else ""] if v) + "\n"
+    if re.search(r"papel|receb|titul|cri", sem_acento(seg).lower()):
+        x += "\n<i>Fundo de papel (dívidas imobiliárias): a renda acompanha juros e inflação; o risco é o calote dos devedores.</i>\n"
+    if N:
+        x += "\n<b>⚠️ Riscos nos números</b>\n" + "\n".join("• " + n for n in N) + "\n"
+    x += "\n<i>Fonte: Fundamentus, CVM, Yahoo Finance.</i>"
+    return [r, f"📚 <b>Estudo completo de {E(t)}</b> (toque para abrir)\n" + dq(x)]
 
 
 def rel_yahoo(t, sym, Y, rotulo):
     p = Y.get("preco"); moeda = "R$" if (Y.get("moeda") or "") == "BRL" else "US$"; f = rs if moeda == "R$" else us
     M = metricas(Y.get("serie"), p)
     lim = time.time() - 365 * DIA; s12 = sum(a for d, a in Y.get("divs") or [] if d and d >= lim and a)
-    t_ = f"🔎 <b>{E(t)}</b>{(' · ' + E(Y['nome'])) if Y.get('nome') else ''} · {f(p)}\n<i>{rotulo} · dados de {HOJE:%d/%m}</i>\n\n"
+    r = f"🔎 <b>{E(t)}</b>{(' · ' + E(Y['nome'])) if Y.get('nome') else ''} · {f(p)}\n<i>{rotulo} · dados de {HOJE:%d/%m}</i>\n\n"
+    P, N = [], []
+    if M.get("r5a") is not None:
+        (P if M["r5a"] > 30 else N if M["r5a"] < 0 else []).append(f"Em 5 anos: {pc(M['r5a'], 0)}") if (M["r5a"] > 30 or M["r5a"] < 0) else None
+    if M.get("tend"):
+        (P if M["tend"] == "alta" else N if M["tend"] == "baixa" else []).append(f"Tendência de {M['tend']}") if M["tend"] != "lateral" else None
     if s12 and p:
-        t_ += f"<b>Proventos</b>\nÚltimos 12 meses: {f(s12)} por cota (DY ≈ {pp(s12 / p * 100)})\n\n"
-    t_ += bloco_comportamento(M, moeda) + "\n"
-    R = []
+        P.append(f"Paga proventos: ~{pp(s12 / p * 100)} ao ano")
     if (M.get("vol") or 0) > 0.45:
-        R.append("oscila muito")
-    if (M.get("r12m") or 0) < -30:
-        R.append(f"caiu {pc(M['r12m'], 0)} em 12 meses")
+        N.append("Oscila muito")
     if moeda == "US$":
-        R.append("em dólar: o resultado em reais também depende do câmbio; dividendos dos EUA têm 30% retidos lá")
-    if R:
-        t_ += "<b>Riscos</b>\n" + "\n".join("⚠️ " + x for x in R) + "\n\n"
-    t_ += bloco_cenarios(p, M, moeda, renda12=s12 or None)
-    t_ += "<i>Para ações e ETFs fora do Fundamentus, o robô não tem P/L, ROE e dívida: só preço, histórico e proventos.</i>\n"
-    return t_
+        N.append("Em dólar: em reais, depende também do câmbio")
+    if P or N:
+        r += "<b>📌 Em resumo</b>\n" + "\n".join(["✅ " + x for x in P[:3]] + ["⚠️ " + x for x in N[:3]]) + "\n\n"
+    r += bloco_comportamento(M, moeda)
+    ar = ret_ano_yahoo(Y.get("serie"))
+    if ar:
+        r += "Por ano: " + anos_txt(ar) + "\n"
+    r += "\n" + bloco_cenarios(p, M, moeda, renda12=s12 or None)
+    x = ""
+    if s12 and p:
+        x += f"<b>💵 Proventos</b>\nÚltimos 12 meses: {f(s12)} por cota (DY ≈ {pp(s12 / p * 100)})\n" + ("Dividendos dos EUA têm 30% retidos lá; no Brasil, declare na ficha de aplicações no exterior.\n" if moeda == "US$" else "") + "\n"
+    x += "<b>📉 Risco de preço</b>\n" + " · ".join(v for v in [f"pior queda em 12 m {pc(M['dd12'], 0)}" if M.get("dd12") is not None else "", f"oscila ~{br(M['vol'] * 100, 0)}% ao ano" if M.get("vol") else ""] if v) + "\n"
+    if M.get("faixa"):
+        lo, hi, pos = M["faixa"]; x += f"Preço na faixa de 3 anos: {br(pos, 0)}% (mínima {f(lo)}, máxima {f(hi)})\n"
+    x += "\n<i>Fora do Fundamentus, o robô não tem P/L, ROE e dívida: só preço, histórico e proventos. Fonte: Yahoo Finance.</i>"
+    return [r, f"📚 <b>Mais sobre {E(t)}</b> (toque para abrir)\n" + dq(x)]
 
 
-def rel_cripto(s, m, S):
+def rel_cripto(s, m, S, moedas):
     hist = binance_hist(s) or (gecko_hist(m["id"]) if m.get("id") else None)
     p = m.get("preco"); M = metricas(hist, p) if hist else {}
     if M.get("r12m") is None and m.get("ch1y") is not None:
@@ -307,23 +527,42 @@ def rel_cripto(s, m, S):
         M["r1m"] = m["ch30"]
     if not M.get("vol") and m.get("volat"):
         M["vol"] = m["volat"] / 100
-    t_ = f"🔎 <b>{E(s)}</b> · {E(m.get('nome') or '')} · {us(p)}\n<i>cripto · posição {m.get('rank') or '—'} em valor de mercado · dados de {HOJE:%d/%m}</i>\n\n"
-    circ = (m.get("circ") / m["max"] * 100) if m.get("circ") and m.get("max") else (m.get("circ") / m["total"] * 100 if m.get("circ") and m.get("total") else None)
-    t_ += "<b>Números</b>\n" + " · ".join(x for x in [f"valor de mercado {us(m['mc'] / 1e9, 1)} bi" if m.get("mc") else "", f"volume 24 h {us(m['vol'] / 1e6, 0)} mi" if m.get("vol") else "", f"{br(circ, 0)}% das moedas já em circulação" if circ else "", f"{pc(m['ath_chg'], 0)} do recorde" if m.get("ath_chg") is not None else "", f"{br(m['idade'], 1)} anos de histórico" if m.get("idade") else ""] if x) + "\n\n"
-    t_ += bloco_comportamento(M, "US$") + "\n"
-    P = (S.get("peneira") or {}).get("quem") or {}
+    circ = (m["circ"] / m["max"] * 100) if m.get("circ") and m.get("max") else None
+    Pn = (S.get("peneira") or {}).get("quem") or {}
     nomes = {"estaveis": "moeda estável ou embrulhada", "liquidez": "pouco volume ou fora da Binance", "desbloqueio": "risco de desbloqueio de tokens", "pump": "cara de pump and dump", "nova": "menos de 1 ano de histórico"}
-    caiu = [n for k, n in nomes.items() if s in (P.get(k) or [])]
+    caiu = [n for k, n in nomes.items() if s in (Pn.get(k) or [])]
     sx = next((x for x in S.get("moedas") or [] if x.get("s") == s), None)
-    t_ += "<b>Peneira do Prumo</b>\n" + ("⛔ saiu: " + ", ".join(caiu) if caiu else "✅ passou" if sx else "fora das 250 maiores: não passou pela peneira") + "\n"
-    if sx:
-        if sx.get("forca30") is not None and s != "BTC":
-            t_ += f"Contra o Bitcoin em 30 dias: {pc(sx['forca30'])}\n"
-        if sx.get("entrada"):
-            t_ += "Está na condição de \"possível entrada\"" + (" (o teste honesto passou)" if (S.get("teste") or {}).get("passou") else " (só informação: o teste honesto não passou)") + "\n"
-    t_ += "\n" + bloco_cenarios(p, M, "US$")
-    t_ += "<i>Lembre: cripto no máximo 1% do patrimônio e 6 meses de simulação antes de dinheiro real.</i>\n"
-    return t_
+    btc = moedas.get("BTC") or {}
+    P, N = [], []
+    if caiu:
+        N.append("Saiu na peneira: " + ", ".join(caiu))
+    elif sx:
+        P.append("Passou na peneira de lixo do Prumo")
+    if (m.get("rank") or 999) <= 10:
+        P.append(f"Entre as 10 maiores (posição {m['rank']})")
+    elif (m.get("rank") or 0) > 100:
+        N.append(f"Pequena: posição {m.get('rank') or '—'} em valor de mercado")
+    if m.get("ath_chg") is not None and m["ath_chg"] < -70:
+        N.append(f"{pc(m['ath_chg'], 0)} do recorde: muitas não voltam")
+    if not m.get("max") and s not in ("ETH",):
+        N.append("Sem limite de emissão de moedas")
+    if M.get("tend") == "baixa":
+        N.append("Tendência de baixa")
+    if s != "BTC" and m.get("ch1y") is not None and btc.get("ch1y") is not None:
+        dif = m["ch1y"] - btc["ch1y"]
+        (P if dif > 0 else N).append(f"{'Mais forte' if dif > 0 else 'Mais fraca'} que o Bitcoin em 12 meses ({pc(m['ch1y'], 0)} vs {pc(btc['ch1y'], 0)})")
+    r = f"🔎 <b>{E(s)}</b> · {E(m.get('nome') or '')} · {us(p)}\n<i>cripto · posição {m.get('rank') or '—'} em valor de mercado · dados de {HOJE:%d/%m}</i>\n\n"
+    if P or N:
+        r += "<b>📌 Em resumo</b>\n" + "\n".join(["✅ " + x for x in P[:3]] + ["⚠️ " + x for x in N[:3]]) + "\n\n"
+    r += bloco_comportamento(M, "US$") + "\n" + bloco_cenarios(p, M, "US$")
+    r += "<i>Lembre: cripto no máximo 1% do patrimônio e 6 meses de simulação antes de dinheiro real.</i>\n"
+    x = "<b>🪙 A moeda</b>\n" + "\n".join(v for v in [f"Valor de mercado {us(m['mc'] / 1e9, 1)} bi" if m.get("mc") else "", f"Volume em 24 h {us(m['vol'] / 1e6, 0)} mi" if m.get("vol") else "", (f"{br(circ, 0)}% das moedas já emitidas (limite de {br(m['max'] / 1e6, 1)} mi)" if circ else "Sem limite de emissão: novas moedas podem diluir quem tem") , f"{pc(m['ath_chg'], 0)} do preço recorde" if m.get("ath_chg") is not None else "", f"{br(m['idade'], 1)} anos de histórico de preço" if m.get("idade") else ""] if v) + "\n\n"
+    sin = [v for v in [f"Contra o Bitcoin em 30 dias: {pc(sx['forca30'])}" if sx.get("forca30") is not None and s != "BTC" else "", f"Volume {br(sx['volx'], 1)}× o normal" if (sx.get("volx") or 0) >= 2 else "", ("Na condição de \"possível entrada\"" + (" (o teste honesto passou)" if (S.get("teste") or {}).get("passou") else " (só informação: o teste honesto não passou)")) if sx.get("entrada") else ""] if v] if sx else []
+    if sin:
+        x += "<b>📡 Sinais do Prumo</b>\n" + "\n".join(sin) + "\n\n"
+    x += "<b>📉 Risco de preço</b>\n" + " · ".join(v for v in [f"pior queda em 12 m {pc(M['dd12'], 0)}" if M.get("dd12") is not None else (f"pior queda {pc(m['dd'], 0)}" if m.get("dd") is not None else ""), f"oscila ~{br(M['vol'] * 100, 0)}% ao ano" if M.get("vol") else ""] if v) + "\n"
+    x += "\n<i>Fonte: CoinGecko e Binance. Concentração em poucas carteiras e calendário de desbloqueio não são verificados (dados pagos).</i>"
+    return [r, f"📚 <b>Mais sobre {E(s)}</b> (toque para abrir)\n" + dq(x)]
 
 
 TD_TIPOS = [("renda", "Tesouro Renda+"), ("educa", "Tesouro Educa+"), ("prefixado", "Tesouro Prefixado"), ("selic", "Tesouro Selic"), ("ipca", "Tesouro IPCA+"), ("juros", "Tesouro IPCA+")]
@@ -368,7 +607,16 @@ def rel_tesouro(txt, D, pasta):
         t_ += "Rende a Selic do período (mais a taxa acima). Quase não oscila: bom para reserva de emergência.\n"
     else:
         t_ += f"Rende exatamente {idx}{br(x['taxa'])}% ao ano, aconteça o que acontecer no meio do caminho.\n"
-        if "Juros" not in x["tipo"] and "Renda" not in x["tipo"] and "Educa" not in x["tipo"]:
+        if "Juros" not in x["tipo"] and "Renda" not in x["tipo"] and "Educa" not in x["tipo"] and anos > 0.5:
+            ipca = 0.04; tx = x["taxa"] / 100
+            bruto = 1000 * ((1 + ipca) * (1 + tx)) ** anos if idx else 1000 * (1 + tx) ** anos
+            ir = 0.15 if anos > 2 else 0.175 if anos > 1 else 0.20
+            liq = 1000 + (bruto - 1000) * (1 - ir)
+            t_ += f"\n<b>Simulação: R$ 1.000 hoje</b>\nNo vencimento: {rs(bruto, 0)} bruto · <b>{rs(liq, 0)}</b> depois do IR ({pp(ir * 100, 0)})\n"
+            if idx:
+                t_ += f"Em dinheiro de hoje (descontada a inflação): ~{rs(1000 + (1000 * (1 + tx) ** anos - 1000) * (1 - ir) / 1, 0)}\n<i>Supondo IPCA de 4% ao ano. Sem a taxa de custódia.</i>\n"
+            else:
+                t_ += "<i>Sem a taxa de custódia.</i>\n"
             dur = anos / (1 + x["taxa"] / 100)
             t_ += f"\n<b>No meio do caminho</b>\nSe a taxa subir 1 ponto, o preço de hoje cai uns <b>{br(dur, 0)}%</b> (e sobe o mesmo se cair). Só perde quem precisa vender antes.\n"
         else:
@@ -387,7 +635,8 @@ AJUDA = ("📚 <b>Estudo de qualquer investimento</b>\nMande só o código:\n"
          "Respondo em até uns 15 minutos (das 7h às 23h). Condições e hipóteses, não ordens.")
 
 
-def responder(txt, D, S, M, pasta):
+def responder(txt, D, S, M, pasta, cfg=None, cvm=None):
+    cfg = cfg or {}; cvm = cvm or {}
     raw = txt.strip(); q = sem_acento(raw.lower())
     if q in ("/start", "/ajuda", "ajuda", "?", "/help", "oi", "ola"):
         return AJUDA
@@ -400,9 +649,9 @@ def responder(txt, D, S, M, pasta):
     A, F = D.get("acoes") or {}, D.get("fiis") or {}
     if not forca:
         if t in F:
-            return rel_fii(t, F[t], D, M)
+            return rel_fii(t, F[t], D, M, cfg, cvm)
         if t in A:
-            return rel_acao(t, A[t], D, M)
+            return rel_acao(t, A[t], D, M, cfg)
         if re.fullmatch(r"[A-Z]{4}\d{1,2}", t):
             Y = yahoo_chart(t + ".SA")
             if Y and Y.get("serie"):
@@ -410,8 +659,10 @@ def responder(txt, D, S, M, pasta):
             return f"Não achei <b>{E(t)}</b> na bolsa brasileira. Confira o código."
     moedas = {m["s"]: m for m in ((D.get("cripto") or {}).get("moedas") or [])}
     if forca != "eua" and t in moedas:
-        r = rel_cripto(t, moedas[t], S)
-        return r + (f"\n<i>Era a ação americana? Mande <code>eua {E(t)}</code>.</i>" if forca is None and len(t) <= 5 and (moedas[t].get("rank") or 999) > 20 else "")
+        r = rel_cripto(t, moedas[t], S, moedas)
+        if forca is None and len(t) <= 5 and (moedas[t].get("rank") or 999) > 20:
+            r[0] += f"\n<i>Era a ação americana? Mande <code>eua {E(t)}</code>.</i>"
+        return r
     if forca != "cripto":
         Y = yahoo_chart(t)
         if Y and Y.get("serie") and (Y.get("moeda") or "USD") == "USD":
@@ -425,10 +676,29 @@ def responder(txt, D, S, M, pasta):
                 if mk:
                     k = mk[0]
                     m = {"id": k["id"], "s": t, "nome": k.get("name"), "rank": k.get("market_cap_rank"), "mc": k.get("market_cap"), "vol": k.get("total_volume"), "preco": k.get("current_price"), "circ": k.get("circulating_supply"), "total": k.get("total_supply"), "max": k.get("max_supply"), "ath_chg": k.get("ath_change_percentage"), "ch30": k.get("price_change_percentage_30d_in_currency"), "ch1y": k.get("price_change_percentage_1y_in_currency")}
-                    return rel_cripto(t, m, S)
+                    return rel_cripto(t, m, S, moedas)
         except Exception:
             pass
     return f"Não achei <b>{E(t)}</b>. Confira o código.\n\n" + AJUDA
+
+
+def cortar(msg, lim=4000):
+    if len(msg) <= lim:
+        return msg
+    corte = msg[:lim - 40]; corte = corte[:corte.rfind("\n")]
+    if corte.count("<blockquote") > corte.count("</blockquote>"):
+        corte += "\n…</blockquote>"
+    return corte
+
+
+def enviar(chat, msg):
+    for tentativa in (cortar(msg), cortar(msg.replace("<blockquote expandable>", "").replace("</blockquote>", ""))):
+        try:
+            r = tg("sendMessage", {"chat_id": chat, "text": tentativa, "parse_mode": "HTML", "disable_web_page_preview": "true"})
+            if r.get("ok", True):
+                return
+        except Exception as e:
+            print(f"telegram: {e}", file=sys.stderr)
 
 
 def main():
@@ -451,18 +721,19 @@ def main():
         pedidos.append(m["text"])
     if pedidos:
         D = ler(os.path.join(pasta, "dados.json"), {}); S = ler(os.path.join(pasta, "sinais.json"), {}); M = ler(os.path.join(pasta, "metricas.json"), {})
+        cfg = ler(os.path.join(pasta, "alertas-config.json"), {}); cvm = ler(os.path.join(pasta, "cvm-fii.json"), {})
         for txt in pedidos[:6]:
             try:
-                r = responder(txt, D, S, M, pasta)
+                r = responder(txt, D, S, M, pasta, cfg, cvm)
             except Exception as e:
                 r = f"⚠️ Não consegui estudar <b>{E(txt[:20])}</b> agora ({E(str(e)[:80])}). Tente de novo mais tarde."
             if not r:
                 continue
-            r += "\n<i>Condições e hipóteses, não ordens. Quer comprar? Abra no Prumo › 🧭 Decidir.</i>" if "🔎" in r else ""
-            try:
-                tg("sendMessage", {"chat_id": chat, "text": r[:4000], "parse_mode": "HTML", "disable_web_page_preview": "true"})
-            except Exception as e:
-                print(f"telegram: {e}", file=sys.stderr)
+            L = r if isinstance(r, list) else [r]
+            if "🔎" in L[0]:
+                L[0] += "\n<i>Condições e hipóteses, não ordens. Quer comprar? Abra no Prumo › 🧭 Decidir.</i>"
+            for msg in L:
+                enviar(chat, msg)
         if len(pedidos) > 6:
             tg("sendMessage", {"chat_id": chat, "text": f"Recebi {len(pedidos)} pedidos de uma vez: respondi os 6 primeiros. Mande os outros de novo."})
     json.dump(est, open(ESTADO, "w"), ensure_ascii=False)

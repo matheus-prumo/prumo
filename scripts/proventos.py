@@ -25,7 +25,7 @@ def data(v):
     return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else None
 
 
-def proventos(t, fii):
+def proventos(t, fii, dias=400, n=40):
     url = f"https://www.fundamentus.com.br/{'fii_proventos' if fii else 'proventos'}.php?papel={t}&tipo=2"
     cab, linhas = tabela_html(baixar(url, timeout=40, tentativas=2).decode("latin-1"))
     if not cab or not linhas:
@@ -37,7 +37,7 @@ def proventos(t, fii):
     i_fat = achar(cab, r"quantas")
     if i_com < 0 or i_val < 0:
         raise RuntimeError("tabela em formato novo: " + ", ".join(cab)[:80])
-    lim = (HOJE - datetime.timedelta(days=400)).isoformat()
+    lim = (HOJE - datetime.timedelta(days=dias)).isoformat()
     out = []
     for l in linhas:
         if len(l) <= max(i_com, i_val):
@@ -52,7 +52,7 @@ def proventos(t, fii):
         tipo = "JCP" if re.search(r"jrs|juros|jcp", sem_acento(tipo)) else ("Rendimento" if fii else tipo.title() or "Dividendo")
         out.append({"com": com, "pag": data(l[i_pag]) if 0 <= i_pag < len(l) else None, "v": round(v, 6), "tipo": tipo})
     out.sort(key=lambda x: x["com"], reverse=True)
-    return out[:40]
+    return out[:n]
 
 
 def main():

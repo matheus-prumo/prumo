@@ -21,6 +21,8 @@ jobs:
             sinais.json
             metricas.json
             alertas-estado.json
+            alertas-config.json
+            cvm-fii.json
             hist
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
