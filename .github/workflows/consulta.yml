@@ -1,0 +1,44 @@
+name: Consultas do Telegram
+on:
+  schedule:
+    - cron: "*/10 10-23,0-2 * * *"   # a cada 10 minutos, das 7h às 23h de Brasília
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: consulta-telegram
+  cancel-in-progress: false
+jobs:
+  responder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            dados.json
+            sinais.json
+            metricas.json
+            alertas-estado.json
+            hist
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Estado (onde parou de ler o Telegram)
+        uses: actions/cache/restore@v4
+        with:
+          path: consulta-estado.json
+          key: consulta-${{ github.run_id }}
+          restore-keys: consulta-
+      - name: Responder os códigos mandados ao bot
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: python scripts/consulta.py .
+      - name: Guardar o estado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: consulta-estado.json
+          key: consulta-${{ github.run_id }}

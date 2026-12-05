@@ -65,6 +65,8 @@ def foto(dados, data):
         out["e"] = {t: [x.get("p"), x.get("dy")] for t, x in (dados.get("etfus") or {}).items() if x.get("p")}
     if fresco("indices"):
         out["i"] = dados.get("indices") or {}
+    if fresco("tesouro"):
+        out["t"] = {f"{x.get('tipo')}|{x.get('venc')}": [x.get("taxa"), x.get("pu")] for x in ((dados.get("tesouro") or {}).get("titulos") or []) if x.get("taxa") is not None}
     if fresco("cripto"):
         out["c"] = {m["s"]: [m.get("preco"), m.get("vol"), m.get("mc")] for m in ((dados.get("cripto") or {}).get("moedas") or []) if m.get("preco")}
     return out if len(out) > 1 else None
@@ -99,7 +101,7 @@ def backfill_brapi(pasta, dados):
 
 def series(pasta):
     """Junta as fotos (e o backfill) em séries por ativo: {tipo: {ticker: [(data, [valores])]}}."""
-    S = {"a": {}, "f": {}, "e": {}, "c": {}}; datas = []
+    S = {"a": {}, "f": {}, "e": {}, "c": {}, "t": {}}; datas = []
     bf = os.path.join(pasta, "hist", "brapi-3m.json.gz")
     if os.path.exists(bf):
         try:
