@@ -1,7 +1,8 @@
 """Consultas pelo Telegram: mande um código e receba o estudo do investimento.
 
 Exemplos: PETR4 · HGLG11 · IVVB11 · AAPL · VOO · BTC · SOL · IPCA 2035 · Selic 2029 · Prefixado 2031
-Roda a cada 10 minutos (das 7h às 23h) num fluxo separado do robô de dados. Só responde à SUA
+O porteiro (Cloudflare) liga este fluxo na hora em que você manda o código; sem ele,
+rode o fluxo na mão e ele lê a fila do Telegram. Só responde à SUA
 conversa (a mesma dos alertas). Usa só dados públicos: nada da sua carteira vai junto.
 Cenários são faixas de hipótese pelo quanto o preço costuma oscilar, nunca previsão.
 """
@@ -79,6 +80,37 @@ def yahoo_chart(sym, rng="5y", intervalo="1wk"):
         except Exception:
             continue
     return None
+
+
+def fundamentus_hist(t):
+    """Cotações diárias do Fundamentus (reserva quando o Yahoo recusa os servidores do GitHub)."""
+    try:
+        j = json.loads(baixar(f"https://www.fundamentus.com.br/amline/cot_hist.php?papel={urllib.parse.quote(t)}", timeout=25, tentativas=2))
+        serie = []
+        for x in j if isinstance(j, list) else []:
+            try:
+                ts, c = (x[0], x[1]) if isinstance(x, (list, tuple)) else (x.get("data") or x.get("date"), x.get("cotacao") or x.get("close"))
+                ts = float(ts); ts = ts / 1000 if ts > 1e11 else ts; c = float(c)
+                if c > 0:
+                    serie.append((int(ts), c))
+            except Exception:
+                continue
+        serie.sort(); lim = time.time() - 5 * 365 * DIA - 30 * DIA
+        serie = [x for x in serie if x[0] >= lim]
+        return serie if len(serie) > 20 else None
+    except Exception:
+        return None
+
+
+def chart_b3(t):
+    """Histórico de um código da B3: Yahoo (preço ajustado por desdobramentos e proventos) e, se falhar, Fundamentus."""
+    Y = yahoo_chart(t + ".SA")
+    if Y and len(Y.get("serie") or []) > 20:
+        return Y
+    s = fundamentus_hist(t)
+    if s:
+        return {"serie": s, "divs": (Y or {}).get("divs") or [], "preco": s[-1][1], "moeda": "BRL", "nome": (Y or {}).get("nome"), "tipo": (Y or {}).get("tipo"), "fonte": "Fundamentus"}
+    return Y
 
 
 def binance_hist(sym):
@@ -284,7 +316,7 @@ def dq(x):  # bloco recolhido do Telegram
 
 # ---------- relatórios ----------
 def rel_acao(t, d, D, M_robo, cfg):
-    Y = yahoo_chart(t + ".SA"); p = d.get("cot") or (Y or {}).get("preco")
+    Y = chart_b3(t); p = d.get("cot") or (Y or {}).get("preco")
     M = metricas((Y or {}).get("serie"), p) if Y else {}
     F = fundamentus_detalhes(t); H = prov_hist(t, False) or {}
     nome = dv(F, "Empresa", texto=True) or (Y or {}).get("nome") or ""; setor = dv(F, "Setor", texto=True); sub = dv(F, "Subsetor", texto=True)
@@ -348,7 +380,7 @@ def rel_acao(t, d, D, M_robo, cfg):
         if bazin:
             r += f"Bazin (6% de DY): {rs(bazin)} → {'margem de ' + pp((bazin / p - 1) * 100, 0) if bazin > p else 'acima do teto em ' + pp((p / bazin - 1) * 100, 0)}\n"
         r += "<i>Contas simples, não verdade: servem para comparar." + (" Em bancos, Graham costuma exagerar." if banco else "") + "</i>\n\n"
-    r += bloco_comportamento(M)
+    r += bloco_comportamento(M) + ("<i>Preços do Fundamentus: não descontam proventos pagos.</i>\n" if (Y or {}).get("fonte") else "")
     if anos_ret:
         r += "Por ano: " + anos_txt(anos_ret) + "\n"
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="ação")
@@ -407,7 +439,7 @@ def rel_acao(t, d, D, M_robo, cfg):
 
 
 def rel_fii(t, d, D, M_robo, cfg, cvm):
-    Y = yahoo_chart(t + ".SA"); p = d.get("cot") or (Y or {}).get("preco")
+    Y = chart_b3(t); p = d.get("cot") or (Y or {}).get("preco")
     M = metricas((Y or {}).get("serie"), p) if Y else {}
     F = fundamentus_detalhes(t); H = prov_hist(t, True, anos=2) or {}
     seg = d.get("seg") or dv(F, "Segmento", texto=True) or ""; Pp = [x for x in (D.get("fiis") or {}).values() if (x.get("seg") or "") == seg and (x.get("liq") or 0) >= 0.5]
@@ -452,7 +484,7 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
         r += f"Rendeu {rs(s12)} por cota em 12 meses (≈ {rs(s12 / 12)} por mês)\n"
     if teto:
         r += f"\n<b>💰 Preço teto</b> (para render {pp(dy_alvo, 0)} ao ano, o seu critério): {rs(teto)} → " + (f"margem de {pp((teto / p - 1) * 100, 0)}" if teto > p else f"acima do teto em {pp((p / teto - 1) * 100, 0)}") + "\n"
-    r += "\n" + bloco_comportamento(M)
+    r += "\n" + bloco_comportamento(M) + ("<i>Preços do Fundamentus: não descontam proventos pagos.</i>\n" if (Y or {}).get("fonte") else "")
     ar = ret_ano_yahoo((Y or {}).get("serie"))
     if ar:
         r += "Por ano (só preço): " + anos_txt(ar) + "\n"
@@ -632,7 +664,7 @@ AJUDA = ("📚 <b>Estudo de qualquer investimento</b>\nMande só o código:\n"
          "• EUA: <code>AAPL</code> · <code>VOO</code>\n• Cripto: <code>BTC</code> · <code>SOL</code>\n"
          "• Tesouro: <code>IPCA 2035</code> · <code>Selic 2029</code> · <code>Prefixado 2031</code>\n\n"
          "Se o código existir em dois lugares: <code>cripto SOL</code> ou <code>eua SOL</code>.\n"
-         "Respondo em até uns 15 minutos (das 7h às 23h). Condições e hipóteses, não ordens.")
+         "Respondo em 1 a 2 minutos, a qualquer hora. Condições e hipóteses, não ordens.")
 
 
 def responder(txt, D, S, M, pasta, cfg=None, cvm=None):
@@ -653,7 +685,7 @@ def responder(txt, D, S, M, pasta, cfg=None, cvm=None):
         if t in A:
             return rel_acao(t, A[t], D, M, cfg)
         if re.fullmatch(r"[A-Z]{4}\d{1,2}", t):
-            Y = yahoo_chart(t + ".SA")
+            Y = chart_b3(t)
             if Y and Y.get("serie"):
                 return rel_yahoo(t, t + ".SA", Y, "ETF" if (Y.get("tipo") or "").upper() == "ETF" else "BDR" if t.endswith(("34", "35", "39")) else "bolsa brasileira")
             return f"Não achei <b>{E(t)}</b> na bolsa brasileira. Confira o código."
@@ -709,8 +741,15 @@ def main():
     if not chat:
         print("consulta: o Telegram ainda não está ligado (alertas)"); return
     est["chat"] = chat
-    up = tg("getUpdates", {"offset": est.get("offset", 0), "timeout": 0, "allowed_updates": '["message"]'}).get("result") or []
     pedidos = []
+    pedido = os.environ.get("PEDIDO", "").strip()
+    if pedido:  # o porteiro (Cloudflare) mandou o código direto: responde na hora, sem ler a fila do Telegram
+        pedidos.append(pedido[:200]); up = []
+    else:
+        try:
+            up = tg("getUpdates", {"offset": est.get("offset", 0), "timeout": 0, "allowed_updates": '["message"]'}).get("result") or []
+        except Exception as e:  # com o porteiro ligado o Telegram recusa a leitura da fila (é normal)
+            print(f"consulta: fila do Telegram indisponível ({e})"); up = []
     for u in up:
         est["offset"] = u["update_id"] + 1
         m = u.get("message") or {}
