@@ -131,6 +131,16 @@ def chart_b3(t):
     return Y
 
 
+def metricas_y(Y, p):
+    """Métricas do histórico. O do Fundamentus já vem AJUSTADO pelos proventos (o preço antigo é
+    rebaixado pelo que foi pago), então os retornos dele já são "com rendimentos" e a faixa de
+    mínima e máxima não são preços que existiram de verdade."""
+    M = metricas((Y or {}).get("serie"), p) if Y else {}
+    if M and (Y or {}).get("fonte") == "Fundamentus":
+        M["ajustado"] = True; M.pop("faixa", None)
+    return M
+
+
 def metricas_robo(M_robo, grupo, t):
     """Reserva final: o histórico que o próprio robô guarda (começa no dia em que ele foi ligado)."""
     m = ((M_robo or {}).get(grupo) or {}).get(t) or {}
@@ -207,7 +217,7 @@ def nota_hist(Y, M):
     if M.get("robo_dias"):
         return f"<i>Fontes de preço fora do ar: usei o histórico do próprio robô ({M['robo_dias']} pregões).</i>\n"
     if (Y or {}).get("fonte"):
-        return "<i>Preços do Fundamentus: não descontam proventos pagos.</i>\n"
+        return "<i>Histórico do Fundamentus, ajustado pelos proventos: os retornos já incluem o que foi pago.</i>\n"
     return ""
 
 
@@ -216,7 +226,7 @@ def bloco_comportamento(M, moeda="R$"):
         return "<b>Como se comportou</b>\nNão consegui o histórico de preços agora (as fontes recusaram). Tente mais tarde.\n"
     l1 = " · ".join(f"{n} {pc(M.get(k))}" for n, k in (("1 mês", "r1m"), ("3 meses", "r3m"), ("12 meses", "r12m")) if M.get(k) is not None)
     l2 = " · ".join(f"{n} {pc(M.get(k), 0)}" for n, k in (("3 anos", "r3a"), ("5 anos", "r5a")) if M.get(k) is not None)
-    t = "<b>Como se comportou</b>\n" + (l1 or "—") + ("\n" + l2 if l2 else "")
+    t = "<b>Como se comportou</b>" + (" <i>(com rendimentos)</i>" if M.get("ajustado") else "") + "\n" + (l1 or "—") + ("\n" + l2 if l2 else "")
     x = []
     if M.get("dd12") is not None:
         x.append(f"pior queda {'no período' if M.get('robo_dias') else 'em 12 m'}: {pc(M['dd12'], 0)}")
@@ -359,7 +369,7 @@ def dq(x):  # bloco recolhido do Telegram
 # ---------- relatórios ----------
 def rel_acao(t, d, D, M_robo, cfg):
     Y = chart_b3(t); p = d.get("cot") or (Y or {}).get("preco")
-    M = (metricas((Y or {}).get("serie"), p) if Y else {}) or metricas_robo(M_robo, "a", t)
+    M = metricas_y(Y, p) or metricas_robo(M_robo, "a", t)
     F = fundamentus_detalhes(t); H = prov_hist(t, False) or {}
     nome = dv(F, "Empresa", texto=True) or (Y or {}).get("nome") or ""; setor = dv(F, "Setor", texto=True); sub = dv(F, "Subsetor", texto=True)
     vm = dv(F, "Valor de mercado"); lpa = dv(F, "LPA"); vpa = dv(F, "VPA")
@@ -523,7 +533,7 @@ def retorno_total(serie, L, p):
 
 def rel_fii(t, d, D, M_robo, cfg, cvm):
     Y = chart_b3(t); p = d.get("cot") or (Y or {}).get("preco")
-    M = (metricas((Y or {}).get("serie"), p) if Y else {}) or metricas_robo(M_robo, "f", t)
+    M = metricas_y(Y, p) or metricas_robo(M_robo, "f", t)
     F = fundamentus_detalhes(t); H = prov_hist(t, True, anos=5) or {}
     seg = d.get("seg") or dv(F, "Segmento", texto=True) or ""
     cvmF = cvm.get("F") or {}; C = cvmF.get(t[:4]) or {}
@@ -570,12 +580,12 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
     if teto:
         r += f"\n<b>💰 Preço teto</b> (para render {pp(dy_alvo, 0)} ao ano, o seu critério): {rs(teto)} → " + (f"margem de {pp((teto / p - 1) * 100, 0)}" if teto > p else f"acima do teto em {pp((p / teto - 1) * 100, 0)}") + "\n"
     r += "\n" + bloco_comportamento(M) + nota_hist(Y, M)
-    rt = retorno_total((Y or {}).get("serie"), H.get("L") or [], p)
+    rt = [] if M.get("ajustado") else retorno_total((Y or {}).get("serie"), H.get("L") or [], p)
     if rt:
         r += "<b>Com os rendimentos</b> (sem reinvestir): " + " · ".join(f"{n} {pc(v, 0 if n != '12 meses' else 1)}" for n, v in rt) + "\n"
     ar = ret_ano_yahoo((Y or {}).get("serie"))
     if ar:
-        r += "Por ano (só preço): " + anos_txt(ar) + "\n"
+        r += ("Por ano (com rendimentos): " if M.get("ajustado") else "Por ano (só preço): ") + anos_txt(ar) + "\n"
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="cota")
     x = ""
     if meses:
@@ -609,7 +619,7 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
 
 def rel_yahoo(t, sym, Y, rotulo):
     p = Y.get("preco"); moeda = "R$" if (Y.get("moeda") or "") == "BRL" else "US$"; f = rs if moeda == "R$" else us
-    M = metricas(Y.get("serie"), p)
+    M = metricas_y(Y, p)
     lim = time.time() - 365 * DIA; s12 = sum(a for d, a in Y.get("divs") or [] if d and d >= lim and a)
     r = f"🔎 <b>{E(t)}</b>{(' · ' + E(Y['nome'])) if Y.get('nome') else ''} · {f(p)}\n<i>{rotulo} · dados de {HOJE:%d/%m}</i>\n\n"
     P, N = [], []
