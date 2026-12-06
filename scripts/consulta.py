@@ -447,8 +447,12 @@ def rel_acao(t, d, D, M_robo, cfg):
     bazin = s12 / 0.06 if s12 else None
     ok, tot, falt = filtros_radar(cfg, "acao", d, M)
     ALR = armadilha(H.get("L"), s12, False, lpa)
+    FT = fatos_de(t)
     # resumo
     P, N = [], list(ALR)
+    fr = next((x for x in FT if x["c"] == "Fato Relevante" and x["d"] >= (HOJE - datetime.timedelta(days=15)).isoformat()), None)
+    if fr:
+        N.insert(0, f"Publicou Fato Relevante em {fr['d'][8:10]}/{fr['d'][5:7]}: {fr['a'] or 'leia antes de decidir'}")
     if d.get("pl") is not None and d["pl"] <= 0:
         N.append("Teve prejuízo nos últimos 12 meses")
     if (d.get("roe") or 0) >= 15:
@@ -496,6 +500,7 @@ def rel_acao(t, d, D, M_robo, cfg):
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="ação")
     r += bloco_renda(p, s12, "ação", mensal=False, alerta=ALR)
     RENDA.update({"tipo": "acao", "nome": t, "p": p, "s12": s12, "un": "ação", "mensal": False, "alerta": ALR, "ok": f"{ok} de {tot}",
+                  "par": max(pares, key=lambda k: A[k].get("liq") or 0) if pares else None,
                   "cmp": {"DY 12m": pp(d.get("dy")), "P/L": br(d.get("pl"), 1), "P/VP": br(d.get("pvp")), "ROE": pp(d.get("roe"), 0), "Dívida/EBITDA": br(dle, 1) if dle is not None and not banco else "—"}, "M": M,
                   "hist": ("<i>Proventos por ação, ano a ano" + nota_eventos(H) + ": " + " · ".join(f"{a} {br(v)}" for a, v in H.get("ano", []) if v) + "</i>") if any(v for _, v in H.get("ano", [])) else ""})
     # estudo completo
@@ -548,7 +553,9 @@ def rel_acao(t, d, D, M_robo, cfg):
     x += "<b>🎩 Checagem estilo Buffett</b>\n" + "\n".join(bf) + "\n"
     if N:
         x += "\n<b>⚠️ Riscos nos números</b>\n" + "\n".join("• " + n for n in N) + "\n"
-    x += "\n<i>Fonte: Fundamentus, Yahoo Finance. Riscos de notícia (governo, processos, setor) não entram: pesquise antes.</i>"
+    if FT:
+        x += "\n<b>📰 Comunicados à CVM (60 dias)</b>\n" + "\n".join(f"• {f_['d'][8:10]}/{f_['d'][5:7]} {E(f_['c'])}: " + (f"<a href=\"{E(f_['u'])}\">{E(f_['a'] or 'abrir')}</a>" if f_.get("u") else E(f_["a"])) for f_ in FT[:4]) + "\n"
+    x += "\n<i>Fonte: Fundamentus, CVM, Yahoo Finance." + (" Notícias de jornal (governo, processos, setor) não entram: pesquise antes." if not FT else " Notícias de jornal não entram: pesquise antes.") + "</i>"
     return [r, f"📚 <b>Estudo completo de {E(t)}</b> (toque para abrir)\n" + dq(x)]
 
 
@@ -651,7 +658,9 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
         r += ("Por ano (com rendimentos): " if M.get("ajustado") else "Por ano (só preço): ") + anos_txt(ar) + "\n"
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="cota")
     r += bloco_renda(p, s12, "cota", alerta=ALR)
+    cand = [k for k, v in (D.get("fiis") or {}).items() if k != t and (v.get("seg") or "") == (d.get("seg") or "") and (v.get("liq") or 0) >= 1]
     RENDA.update({"tipo": "fii", "nome": t, "p": p, "s12": s12, "un": "cota", "mensal": True, "alerta": ALR, "ok": f"{ok} de {tot}",
+                  "par": max(cand, key=lambda k: D["fiis"][k].get("liq") or 0) if cand else None,
                   "cmp": {"DY 12m": pp(d.get("dy")), "P/VP": br(d.get("pvp")), "Vacância": pp(d.get("vac")) if d.get("vac") is not None else "—", "Segmento": (seg_cvm or seg or "—")[:18], "Imóveis": br(d.get("imov"), 0) if d.get("imov") else "—"}, "M": M})
     x = bloco_bola(p, s12)
     if meses:
@@ -1061,6 +1070,102 @@ def comparar(a, b, D, S, M, pasta, cfg, cvm):
     return t
 
 
+# ---------- avisos de preço, agenda e fatos relevantes ----------
+PASTA = "."
+
+
+def preco_atual(t, D):
+    t = t.upper()
+    for k in ("acoes", "fiis"):
+        x = (D.get(k) or {}).get(t)
+        if x and x.get("cot"):
+            return x["cot"], "R$"
+    x = (D.get("etfus") or {}).get(t)
+    if x and x.get("p"):
+        return x["p"], "US$"
+    m = next((m for m in ((D.get("cripto") or {}).get("moedas") or []) if m.get("s") == t), None)
+    if m and m.get("preco"):
+        return m["preco"], "US$"
+    return None, "R$"
+
+
+def avisos_ler():
+    return ler(os.path.join(PASTA, "avisos-telegram.json"), {}).get("L") or []
+
+
+def avisos_salvar(L):
+    json.dump({"em": int(time.time() * 1000), "L": L}, open(os.path.join(PASTA, "avisos-telegram.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
+def cmd_avise(t, alvo, direcao, D):
+    t = t.upper(); p, moeda = preco_atual(t, D); f = rs if moeda == "R$" else us
+    if p is None and not direcao:
+        return f"Não achei o preço de <b>{E(t)}</b> nos dados do robô. Diga a direção: <code>avise {E(t)} abaixo {br(alvo)}</code> ou <code>acima</code>."
+    direcao = direcao or ("abaixo" if p > alvo else "acima")
+    antes = avisos_ler(); L = [x for x in antes if not (x["t"] == t and x["dir"] == direcao)]
+    troca = len(L) < len(antes)
+    if len(L) >= 30:
+        return "Você já tem 30 avisos. Cancele alguns antes (mande <code>avisos</code> para ver a lista)."
+    L.append({"t": t, "alvo": alvo, "dir": direcao, "moeda": moeda, "criado": HOJE.isoformat(), "p0": p})
+    avisos_salvar(L)
+    dist = f" (hoje {f(p)}, {'falta cair' if direcao == 'abaixo' else 'falta subir'} {pp(abs(alvo / p - 1) * 100, 1)})" if p else ""
+    return (f"🔔 Combinado: aviso quando <b>{E(t)}</b> ficar {direcao} de <b>{f(alvo)}</b>{dist}.\n"
+            "<i>Confiro com os preços de fechamento, nos resumos do robô (dias úteis, 19h40 e 9h20). Quando chegar, passe pela Mesa de decisão antes de comprar.</i>\n"
+            + ("<i>Substituí o aviso anterior de " + E(t) + " nessa direção.</i>\n" if troca else "")
+            + "Ver todos: <code>avisos</code> · cancelar: <code>cancelar " + E(t) + "</code>")
+
+
+def cmd_avisos(D):
+    L = avisos_ler()
+    if not L:
+        return "Nenhum aviso de preço ativo. Crie um assim: <code>avise HGLG11 135</code>"
+    lin = []
+    for x in sorted(L, key=lambda x: x["t"]):
+        p, moeda = preco_atual(x["t"], D); f = rs if x.get("moeda", moeda) == "R$" else us
+        lin.append(f"• <b>{E(x['t'])}</b> {x['dir']} de {f(x['alvo'])}" + (f" · hoje {f(p)}" if p else "") + f" · desde {x['criado'][8:10]}/{x['criado'][5:7]}")
+    return "🔔 <b>Seus avisos de preço</b>\n" + "\n".join(lin) + "\n\nCancelar: <code>cancelar CÓDIGO</code>"
+
+
+def cmd_cancelar(t):
+    t = t.upper(); L = avisos_ler(); N = [x for x in L if x["t"] != t]
+    if len(N) == len(L):
+        return f"Não havia aviso para <b>{E(t)}</b>."
+    avisos_salvar(N)
+    return f"🔕 Aviso de <b>{E(t)}</b> cancelado."
+
+
+def cmd_agenda(cfg):
+    P = ler(os.path.join(PASTA, "proventos.json"), {}).get("t") or {}
+    hj = HOJE.isoformat(); lim = (HOJE + datetime.timedelta(days=45)).isoformat(); ev = []
+    for t, x in P.items():
+        un = "cota" if x.get("fii") else "ação"
+        for pv in x.get("L") or []:
+            if hj <= (pv.get("com") or "") <= lim:
+                ev.append((pv["com"], f"📅 {pv['com'][8:10]}/{pv['com'][5:7]} · data-com <b>{E(t)}</b>: {pv.get('tipo', 'provento').lower()} de {rs(pv['v'])} por {un}" + (f" (paga {pv['pag'][8:10]}/{pv['pag'][5:7]})" if pv.get("pag") else "")))
+            elif hj <= (pv.get("pag") or "") <= lim:
+                ev.append((pv["pag"], f"💵 {pv['pag'][8:10]}/{pv['pag'][5:7]} · pagamento <b>{E(t)}</b>: {rs(pv['v'])} por {un}"))
+    if not P:
+        return "A agenda vem dos códigos que você acompanha (Prumo › Investimentos › Alertas). Ainda não há nenhum, ou o robô não rodou hoje."
+    if not ev:
+        return f"Nenhuma data-com nem pagamento anunciado nos próximos 45 dias para: {', '.join(sorted(P))}."
+    return "🗓 <b>Agenda dos próximos 45 dias</b>\n" + "\n".join(t for _, t in sorted(ev)[:20]) + "\n\n<i>Só o que já foi anunciado. Para ter direito, é preciso ter o ativo no fim do pregão da data-com.</i>"
+
+
+def fatos_de(t):
+    return (ler(os.path.join(PASTA, "fatos.json"), {}).get("t") or {}).get(t.upper()) or []
+
+
+def teclado(i):
+    """Botões de atalho embaixo do estudo: tocar manda o pedido pronto (sem digitar)."""
+    t = i.get("nome"); p = i.get("p")
+    if not t or not p or i.get("tipo") not in ("fii", "acao", "etf", "eua"):
+        return None
+    eua = i.get("eua"); v = "1000" if eua else "10000"; ap = "100" if eua else "500"
+    alvo = br(p * 0.9, 2).replace(".", "")
+    L = [[f"{t} investir {v}", f"{t} aporte {ap}"], [f"avise {t} {alvo}"] + ([f"{t} x {i['par']}"] if i.get("par") else [])]
+    return {"keyboard": [[{"text": b} for b in linha] for linha in L], "resize_keyboard": True, "one_time_keyboard": True, "input_field_placeholder": "Ou mande outro código"}
+
+
 AJUDA = ("📚 <b>Estudo de qualquer investimento</b>\nMande só o código:\n"
          "• Ações: <code>PETR4</code> · FIIs: <code>HGLG11</code> · ETFs: <code>IVVB11</code>\n"
          "• EUA: <code>AAPL</code> · <code>VOO</code>\n• Cripto: <code>BTC</code> · <code>SOL</code>\n"
@@ -1070,12 +1175,28 @@ AJUDA = ("📚 <b>Estudo de qualquer investimento</b>\nMande só o código:\n"
          "• <code>BBAS3 investir 10000</code>: quanto R$ 10 mil renderiam\n• <code>HGLG11 aporte 300</code>: aportando R$ 300 por mês\n"
          "• <code>IPCA 2035 investir 5000</code>: quanto vira no vencimento\n\n"
          "⚖️ <b>Comparar</b>: <code>HGLG11 x BTLG11</code> · <code>ITSA4 x BBAS3</code>\n\n"
+         "🔔 <b>Avisos de preço</b>: <code>avise HGLG11 135</code> · <code>avisos</code> · <code>cancelar HGLG11</code>\n"
+         "🗓 <b>Agenda</b> de datas-com e pagamentos: <code>agenda</code>\n\n"
          "Respondo em 1 a 2 minutos, a qualquer hora. Condições e hipóteses, não ordens.")
 
 
 def responder(txt, D, S, M, pasta, cfg=None, cvm=None):
-    cfg = cfg or {}; cvm = cvm or {}
+    global PASTA
+    cfg = cfg or {}; cvm = cvm or {}; PASTA = pasta
     raw = txt.strip(); q = sem_acento(raw.lower())
+    ma = re.match(r"^(?:avise|avisar|alerta|alertar)\s+(?:me\s+)?(?:quando\s+)?([A-Za-z0-9.\-]{2,12})\s+(?:(?:ficar|chegar|for)\s+)?(?:(abaixo|acima|menor|maior|ate|até)\s+(?:de\s+|que\s+)?)?(?:a\s+)?(?:r\$|us\$)?\s*([\d.,]+)\s*$", raw, re.I)
+    if ma:
+        alvo = num_valor(ma.group(3)); d_ = sem_acento((ma.group(2) or "").lower())
+        if not alvo:
+            return "Não entendi o preço. Exemplo: <code>avise HGLG11 135</code>"
+        return cmd_avise(ma.group(1), alvo, "acima" if d_ in ("acima", "maior") else "abaixo" if d_ else None, D)
+    if q in ("avisos", "meus avisos", "/avisos"):
+        return cmd_avisos(D)
+    mcan = re.match(r"^/?(?:cancelar|cancela|apagar)\s+(?:o\s+)?(?:aviso\s+(?:de\s+)?)?([A-Za-z0-9.\-]{2,12})\s*$", raw, re.I)
+    if mcan:
+        return cmd_cancelar(mcan.group(1))
+    if q in ("agenda", "/agenda", "proventos", "datas"):
+        return cmd_agenda(cfg)
     if q in ("/start", "/ajuda", "ajuda", "?", "/help", "oi", "ola"):
         return AJUDA
     mc = re.match(r"^(.*\S)\s+(renda|investir|investindo|aporte|aportar|aportando)\s+(?:de\s+)?([\d.,]+\s*(?:mil|k)?)\s*(?:(?:por|/)\s*m[eê]s|ao m[eê]s|mensais)?\s*$", raw, re.I)
@@ -1144,10 +1265,13 @@ def cortar(msg, lim=4000):
     return corte
 
 
-def enviar(chat, msg):
+def enviar(chat, msg, teclado_=None):
     for tentativa in (cortar(msg), cortar(msg.replace("<blockquote expandable>", "").replace("</blockquote>", ""))):
         try:
-            r = tg("sendMessage", {"chat_id": chat, "text": tentativa, "parse_mode": "HTML", "disable_web_page_preview": "true"})
+            d = {"chat_id": chat, "text": tentativa, "parse_mode": "HTML", "disable_web_page_preview": "true"}
+            if teclado_:
+                d["reply_markup"] = json.dumps(teclado_, ensure_ascii=False)
+            r = tg("sendMessage", d)
             if r.get("ok", True):
                 return
         except Exception as e:
@@ -1183,6 +1307,7 @@ def main():
         D = ler(os.path.join(pasta, "dados.json"), {}); S = ler(os.path.join(pasta, "sinais.json"), {}); M = ler(os.path.join(pasta, "metricas.json"), {})
         cfg = ler(os.path.join(pasta, "alertas-config.json"), {}); cvm = ler(os.path.join(pasta, "cvm-fii.json"), {})
         for txt in pedidos[:6]:
+            RENDA.clear()
             try:
                 r = responder(txt, D, S, M, pasta, cfg, cvm)
             except Exception as e:
@@ -1198,8 +1323,9 @@ def main():
                         L[0] += f"\n⚠️ <i>Dados da bolsa de {datetime.datetime.fromtimestamp((D.get('em') or 0) / 1000):%d/%m}: o robô diário pode estar parado. Confira em Actions › Robô.</i>"
                 except Exception:
                     pass
-            for msg in L:
-                enviar(chat, msg)
+            tec = teclado(RENDA) if "🔎" in L[0] else None
+            for k, msg in enumerate(L):
+                enviar(chat, msg, tec if k == len(L) - 1 else None)
         if len(pedidos) > 6:
             tg("sendMessage", {"chat_id": chat, "text": f"Recebi {len(pedidos)} pedidos de uma vez: respondi os 6 primeiros. Mande os outros de novo."})
     json.dump(est, open(ESTADO, "w"), ensure_ascii=False)

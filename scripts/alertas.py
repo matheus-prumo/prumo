@@ -121,6 +121,29 @@ def montar(pasta, cfg, est):
                     quando = "Hoje" if pv["com"] == hoje else "Amanhã" if (prox - datetime.date.today()).days == 1 else "Segunda"
                     pag = f", paga em {pv['pag'][8:10]}/{pv['pag'][5:7]}" if pv.get("pag") else ""
                     itens.append((f"com-{t}-{pv['com']}", 2, f"📅 {quando} é a data-com de <b>{t}</b>: {pv['tipo'].lower()} de R$ " + valor_br(pv['v']) + f" por {'cota' if x.get('fii') else 'ação'}{pag}"))
+    # 6b) avisos de preço criados pelo Telegram (avise CÓDIGO PREÇO): dispara uma vez e sai da lista
+    pa = os.path.join(pasta, "avisos-telegram.json"); AV = ler(pa, {}); restam, mudou = [], False
+    for a in AV.get("L") or []:
+        t = a.get("t"); alvo = a.get("alvo"); p = None
+        for k in ("acoes", "fiis"):
+            p = p or ((D.get(k) or {}).get(t) or {}).get("cot")
+        p = p or ((D.get("etfus") or {}).get(t) or {}).get("p") or next((m.get("preco") for m in ((D.get("cripto") or {}).get("moedas") or []) if m.get("s") == t), None)
+        if p and alvo and ((a.get("dir") == "abaixo" and p <= alvo) or (a.get("dir") == "acima" and p >= alvo)):
+            us = a.get("moeda") == "US$"
+            f = (lambda v: f"US$ {v:,.2f}") if us else (lambda v: f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
+            itens.append((f"aviso-{t}-{a.get('dir')}-{alvo}", 0, f"🔔 <b>{t}</b> chegou {'abaixo' if a.get('dir') == 'abaixo' else 'acima'} de {f(alvo)}: agora {f(p)}. Passe pela Mesa de decisão antes de comprar ou vender."))
+            mudou = True
+        else:
+            restam.append(a)
+    if mudou:
+        json.dump({**AV, "L": restam}, open(pa, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    # 6c) fato relevante dos códigos que você acompanha
+    FT = ler(os.path.join(pasta, "fatos.json"), {}).get("t") or {}
+    rec = (datetime.date.today() - datetime.timedelta(days=4)).isoformat()
+    for t in cfg.get("acompanhar") or []:
+        for x in (FT.get(t) or [])[:2]:
+            if x.get("d", "") >= rec:
+                itens.append((f"fato-{t}-{x['d']}-{(x.get('a') or '')[:30]}", 1, f"📰 <b>{t}</b> publicou {html.escape(x.get('c') or 'comunicado').lower()} em {x['d'][8:10]}/{x['d'][5:7]}: " + (f"<a href=\"{html.escape(x['u'])}\">{html.escape(x.get('a') or 'abrir')}</a>" if x.get("u") else html.escape(x.get("a") or ""))))
     # 7) o próprio robô: fonte falhando há mais de 2 dias (ele segue com o último dado bom, mas é bom saber)
     agora = time.time() * 1000
     for k, f in (D.get("fontes") or {}).items():

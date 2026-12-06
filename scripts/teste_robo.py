@@ -30,7 +30,8 @@ if not erros:
         import consulta as C
         D, S, M = FIX["dados"], FIX["sinais"], FIX["metricas"]
         for txt, espera in [("HGLG11", "🔎"), ("ITSA4", "🔎"), ("/ajuda", "Estudo"), ("HGLG11 renda 500", ""), ("ITSA4 investir 10000", ""),
-                            ("HGLG11 aporte 300", ""), ("HGLG11 x BTLG11", ""), ("BTC", ""), ("IPCA 2035", ""), ("HGLG11 renda abc", "Não entendi"), ("obrigado", None)]:
+                            ("HGLG11 aporte 300", ""), ("HGLG11 x BTLG11", ""), ("BTC", ""), ("IPCA 2035", ""), ("HGLG11 renda abc", "Não entendi"), ("obrigado", None),
+                            ("avise HGLG11 100", "Combinado"), ("avisos", "avisos"), ("cancelar HGLG11", "cancelado"), ("agenda", "")]:
             try:
                 r = C.responder(txt, D, S, M, tmp, {"fii": {"dy": 8}}, FIX["cvm"])
                 if espera is None:

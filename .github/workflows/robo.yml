@@ -35,6 +35,9 @@ jobs:
       - name: Agenda de proventos (Fundamentus)
         continue-on-error: true
         run: python scripts/proventos.py .
+      - name: Fatos relevantes (CVM)
+        continue-on-error: true
+        run: python scripts/fatos.py .
       - name: Alertas no Telegram
         continue-on-error: true
         env:
@@ -44,5 +47,5 @@ jobs:
         run: |
           git config user.name "prumo-bot"
           git config user.email "prumo-bot@users.noreply.github.com"
-          for f in cvm-fii.json dados.json fundos.json metricas.json sinais.json proventos.json alertas-estado.json hist; do if [ -e "$f" ]; then git add "$f"; fi; done
+          for f in cvm-fii.json dados.json fundos.json metricas.json sinais.json proventos.json fatos.json avisos-telegram.json alertas-estado.json hist; do if [ -e "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet || (git commit -m "Robô: dados atualizados" && git pull --rebase -q && git push)
