@@ -676,13 +676,16 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
         if v:
             x += f"{k}: {E(v)}\n"
     x += "\n<b>🧮 Comparação</b>\n"
+    exp_pvp = ("abaixo de 1, a cota custa menos do que os imóveis valem no papel" if d["pvp"] < 1 else "acima de 1, a cota custa mais do que o valor patrimonial") if d.get("pvp") else ""
     if mpvp:
-        x += f"P/VP {br(d.get('pvp'))} vs {br(mpvp)} dos {len(Pp)} fundos de {E(nome_par)}\n"
+        x += f"P/VP {br(d.get('pvp'))} vs {br(mpvp)} dos {len(Pp)} fundos de {E(nome_par)}" + (f" ({exp_pvp})" if exp_pvp else "") + "\n"
     if mdy:
         x += f"DY {pp(d.get('dy'))} vs {pp(mdy)} dos pares\n"
     if aviso_par:
         x += f"<i>{E(aviso_par)}</i>\n"
-    x += ("Abaixo de 1: compra imóveis por menos do que valem no papel\n" if (d.get("pvp") or 2) < 1 else "Acima de 1: paga mais do que o valor patrimonial\n") + "\n"
+    if exp_pvp and not mpvp:
+        x += f"P/VP {br(d['pvp'])}: {exp_pvp}\n"
+    x += "\n"
     x += "<b>📉 Risco de preço</b>\n" + " · ".join(v for v in [f"pior queda em 12 m {pc(M['dd12'], 0)}" if M.get("dd12") is not None else "", f"oscila ~{br(M['vol'] * 100, 0)}% ao ano" if M.get("vol") else "", f"liquidez ~{rs(d.get('liq'), 1)} mi/dia" if d.get("liq") else ""] if v) + "\n"
     if re.search(r"papel|receb|titul|cri", sem_acento(seg).lower()):
         x += "\n<i>Fundo de papel (dívidas imobiliárias): a renda acompanha juros e inflação; o risco é o calote dos devedores.</i>\n"
@@ -1146,9 +1149,11 @@ def cmd_agenda(cfg):
                 ev.append((pv["pag"], f"💵 {pv['pag'][8:10]}/{pv['pag'][5:7]} · pagamento <b>{E(t)}</b>: {rs(pv['v'])} por {un}"))
     if not P:
         return "A agenda vem dos códigos que você acompanha (Prumo › Investimentos › Alertas). Ainda não há nenhum, ou o robô não rodou hoje."
+    rod = (f"\n\n<i>A agenda olha só a sua lista <b>acompanhar</b> ({', '.join(sorted(P))}). Para incluir outro, toque na ☆ do código em Prumo › Investimentos › Explorar e reenvie suas escolhas em Alertas. "
+           "Para ver um código fora da lista, mande só o código: o estudo mostra o provento anunciado.</i>")
     if not ev:
-        return f"Nenhuma data-com nem pagamento anunciado nos próximos 45 dias para: {', '.join(sorted(P))}."
-    return "🗓 <b>Agenda dos próximos 45 dias</b>\n" + "\n".join(t for _, t in sorted(ev)[:20]) + "\n\n<i>Só o que já foi anunciado. Para ter direito, é preciso ter o ativo no fim do pregão da data-com.</i>"
+        return "Nenhuma data-com nem pagamento anunciado nos próximos 45 dias." + rod
+    return "🗓 <b>Agenda dos próximos 45 dias</b>\n" + "\n".join(t for _, t in sorted(ev)[:20]) + "\n\n<i>Só o que já foi anunciado. Para ter direito, é preciso ter o ativo no fim do pregão da data-com.</i>" + rod
 
 
 def fatos_de(t):
