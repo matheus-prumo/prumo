@@ -1,0 +1,56 @@
+name: Robô de estudo
+on:
+  schedule:
+    - cron: "30 8 * * 1-6"            # 5h30 (Brasília): áudios da ida
+    - cron: "30 18 * * 1-6"           # 15h30: áudios da volta
+    - cron: "30 23 * * *"             # 20h30: treino da noite
+    - cron: "15,45 9-23,0-1 * * *"    # de 6h15 a 22h45, a cada 30 min: respostas e comandos
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "inicio, ida, volta, noite ou escuta"
+        default: "inicio"
+permissions:
+  contents: write
+concurrency:
+  group: estudo
+  cancel-in-progress: false
+jobs:
+  estudo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Escolher o modo
+        id: modo
+        run: |
+          case "${{ github.event.schedule }}" in
+            "30 8 * * 1-6") M=ida ;;
+            "30 18 * * 1-6") M=volta ;;
+            "30 23 * * *") M=noite ;;
+            "") M="${{ github.event.inputs.modo }}" ;;
+            *) M=escuta ;;
+          esac
+          echo "modo=${M:-escuta}" >> "$GITHUB_OUTPUT"
+      - name: Instalar a voz
+        if: steps.modo.outputs.modo == 'ida' || steps.modo.outputs.modo == 'volta'
+        run: pip install -q edge-tts gTTS
+      - name: Estudo
+        env:
+          ESTUDO_TOKEN: ${{ secrets.ESTUDO_TOKEN }}
+        run: python scripts/estudo.py "${{ steps.modo.outputs.modo }}"
+      - name: Salvar o progresso
+        run: |
+          git config user.name "Robo de estudo"
+          git config user.email "robo@users.noreply.github.com"
+          git add estudo/estado.json estudo/leis 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git commit -qm "Estudo: progresso"
+          for i in 1 2 3; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q && exit 0
+            sleep $((i * 7))
+          done
+          echo "Não consegui salvar o progresso" && exit 1

@@ -4,6 +4,8 @@ on:
     paths:
       - "scripts/**"
       - ".github/workflows/**"
+      - "estudo/questoes.json"
+      - "estudo/resumos.json"
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,7 +27,9 @@ jobs:
         id: teste
         env:
           TESTE_SAIDA: ${{ runner.temp }}/erros.txt
-        run: python scripts/teste_robo.py
+        run: |
+          python scripts/teste_robo.py
+          if [ -f scripts/teste_estudo.py ]; then python scripts/teste_estudo.py; fi
       - name: Desfazer a atualização que quebrou
         if: failure() && steps.teste.outcome == 'failure' && github.event_name == 'push'
         env:
@@ -34,7 +38,7 @@ jobs:
         run: |
           MSG="$(git log -1 --format=%s ${{ github.sha }})"
           FEZ="não"
-          if [ "$MSG" = "Robo de dados do Prumo" ]; then
+          if [ "$MSG" = "Robo de dados do Prumo" ] || [ "$MSG" = "Robo de estudo" ]; then
             git config user.name "Robo do Prumo"
             git config user.email "robo@users.noreply.github.com"
             git pull -q --rebase origin "${GITHUB_REF_NAME}" || true

@@ -1,0 +1,1334 @@
+{
+ "versao": 1,
+ "textos": {
+  "T1": {
+   "titulo": "Prevenção e estatística",
+   "texto": "Durante muito tempo, a eficiência da polícia foi medida pelo número de prisões. Quanto mais pessoas detidas, maior parecia ser o sucesso do trabalho. Essa lógica, no entanto, ignora um dado essencial: o crime que não acontece não aparece nas estatísticas. Uma rodovia bem sinalizada, patrulhada nos horários certos e com motoristas conscientes do risco produz menos ocorrências, e, por isso mesmo, menos números para exibir.\n\nNão se trata de abandonar a repressão, que continua indispensável. Trata-se de reconhecer que a prevenção exige outro tipo de medida: a análise dos locais e horários em que os acidentes se concentram, a presença visível do policial e a educação para o trânsito. Nesse modelo, o melhor resultado é, paradoxalmente, aquele que quase ninguém percebe."
+  },
+  "T2": {
+   "titulo": "Notícia: apreensão na rodovia",
+   "texto": "A Polícia Rodoviária Federal apreendeu, na madrugada de ontem, cerca de 300 quilos de maconha escondidos em um caminhão que transportava frutas. O motorista, de 42 anos, afirmou desconhecer a carga ilícita. Os agentes, contudo, desconfiaram do nervosismo do condutor e das notas fiscais, que apresentavam rasuras. O homem foi preso em flagrante e encaminhado à delegacia da cidade mais próxima."
+  },
+  "T3": {
+   "titulo": "O guarda-vidas",
+   "texto": "Quem passa pela praia num domingo de sol raramente repara no guarda-vidas sentado no alto da torre. Ele parece apenas observar o mar, quase imóvel, enquanto todos se divertem. Mas é justamente essa atenção constante que permite agir antes que o banhista perceba que está em perigo. Uma corrente de retorno, por exemplo, pode arrastar alguém para o fundo em poucos segundos, e a reação de nadar contra ela costuma esgotar até os mais fortes.\n\nPor isso, mais do que força, o trabalho exige leitura: ler o mar, ler o comportamento das pessoas, ler os sinais que antecedem o acidente. O salvamento bem-sucedido muitas vezes começa minutos antes do mergulho."
+  },
+  "T4": {
+   "titulo": "Tecnologia e privacidade",
+   "texto": "Câmeras espalhadas pelas cidades, leitores de placas nas rodovias e bancos de dados integrados ampliaram a capacidade do Estado de identificar infratores. A tecnologia, porém, não decide sozinha. Um alerta emitido por um sistema automático precisa ser confirmado por alguém capaz de avaliar o contexto, pois dados desatualizados ou registros incorretos podem levar à abordagem de um inocente. Além disso, quanto maior o volume de informações reunidas sobre cada cidadão, maior a responsabilidade de quem as guarda. O desafio, portanto, não é escolher entre segurança e privacidade, mas encontrar o ponto em que uma não anule a outra."
+  }
+ },
+ "q": [
+  {
+   "id": "PT001",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": "T1",
+   "enunciado": "De acordo com o texto, a prevenção deve substituir a repressão no trabalho policial.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. O texto diz que não se trata de abandonar a repressão, que continua indispensável. Cuidado com a troca de 'somar' por 'substituir'.",
+   "fonte": ""
+  },
+  {
+   "id": "PT002",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": "T1",
+   "enunciado": "Infere-se do texto que medir o trabalho policial apenas pelo número de prisões pode esconder o resultado da prevenção.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. O crime que não acontece não aparece nas estatísticas: a prevenção gera menos números para exibir.",
+   "fonte": ""
+  },
+  {
+   "id": "PT003",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "Cebraspe",
+   "texto": "T1",
+   "enunciado": "No último período, 'paradoxalmente' indica que o melhor resultado da prevenção contraria a expectativa de que bons resultados sejam visíveis.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Paradoxo é algo que parece contraditório: o melhor resultado é o que ninguém percebe.",
+   "fonte": ""
+  },
+  {
+   "id": "PT004",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "Cebraspe",
+   "texto": "T1",
+   "enunciado": "A substituição de 'no entanto' (1º parágrafo) por 'portanto' manteria o sentido original do texto.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. 'No entanto' é oposição; 'portanto' é conclusão. Trocar um pelo outro muda o sentido.",
+   "fonte": ""
+  },
+  {
+   "id": "PT005",
+   "materia": "Português",
+   "assunto": "Coesão",
+   "banca": "Cebraspe",
+   "texto": "T1",
+   "enunciado": "Na expressão 'por isso mesmo' (1º parágrafo), 'isso' retoma a ideia de que a rodovia bem cuidada produz menos ocorrências.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'Isso' retoma o trecho anterior: menos ocorrências, logo menos números para exibir.",
+   "fonte": ""
+  },
+  {
+   "id": "PT006",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "FGV",
+   "texto": "T2",
+   "enunciado": "No texto, o conectivo 'contudo' introduz uma ideia de:",
+   "op": [
+    "conclusão",
+    "oposição",
+    "causa",
+    "finalidade",
+    "tempo"
+   ],
+   "c": 1,
+   "exp": "'Contudo' = mas, porém, todavia: opõe a desconfiança dos agentes à versão do motorista.",
+   "fonte": ""
+  },
+  {
+   "id": "PT007",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": "T2",
+   "enunciado": "A afirmação do motorista de que desconhecia a carga é apresentada no texto como:",
+   "op": [
+    "fato comprovado pelos policiais",
+    "versão do motorista, contrariada por indícios",
+    "motivo da apreensão",
+    "conclusão do jornalista",
+    "opinião dos agentes"
+   ],
+   "c": 1,
+   "exp": "O texto atribui a fala ao motorista ('afirmou') e logo mostra indícios contra ela (nervosismo, notas rasuradas).",
+   "fonte": ""
+  },
+  {
+   "id": "PT008",
+   "materia": "Português",
+   "assunto": "Coesão",
+   "banca": "FGV",
+   "texto": "T2",
+   "enunciado": "O pronome 'que', em 'que apresentavam rasuras', refere-se a:",
+   "op": [
+    "agentes",
+    "condutor",
+    "notas fiscais",
+    "frutas",
+    "carga"
+   ],
+   "c": 2,
+   "exp": "Quem apresentava rasuras eram as notas fiscais. O 'que' retoma o termo imediatamente anterior.",
+   "fonte": ""
+  },
+  {
+   "id": "PT009",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": "T2",
+   "enunciado": "A função principal do último período do texto é:",
+   "op": [
+    "opinar sobre o crime",
+    "informar o desfecho da ocorrência",
+    "justificar a desconfiança",
+    "descrever a carga",
+    "criticar o motorista"
+   ],
+   "c": 1,
+   "exp": "Notícia termina com o desfecho: prisão em flagrante e encaminhamento à delegacia.",
+   "fonte": ""
+  },
+  {
+   "id": "PT010",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Idecan",
+   "texto": "T3",
+   "enunciado": "A ideia central do texto é que:",
+   "op": [
+    "a força física é o principal requisito do guarda-vidas",
+    "a atenção e a leitura das situações são essenciais para prevenir acidentes",
+    "as correntes de retorno são inevitáveis",
+    "os banhistas costumam ser imprudentes",
+    "o guarda-vidas trabalha pouco"
+   ],
+   "c": 1,
+   "exp": "O texto diz 'mais do que força, o trabalho exige leitura'. A alternativa da força é a pegadinha.",
+   "fonte": ""
+  },
+  {
+   "id": "PT011",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "Idecan",
+   "texto": "T3",
+   "enunciado": "Em 'Mas é justamente essa atenção constante...', o conectivo 'Mas' estabelece relação de:",
+   "op": [
+    "adição",
+    "explicação",
+    "oposição a uma impressão anterior",
+    "conclusão",
+    "condição"
+   ],
+   "c": 2,
+   "exp": "Opõe a impressão ('parece apenas observar') à realidade (atenção que salva vidas).",
+   "fonte": ""
+  },
+  {
+   "id": "PT012",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "Idecan",
+   "texto": "T3",
+   "enunciado": "No segundo parágrafo, a repetição do verbo 'ler':",
+   "op": [
+    "é um erro de coesão",
+    "amplia o sentido do verbo, aplicando-o a situações diferentes",
+    "indica que o guarda-vidas estuda livros",
+    "torna o texto ambíguo",
+    "poderia ser trocada por 'olhar' sem perda de sentido"
+   ],
+   "c": 1,
+   "exp": "'Ler' ganha sentido figurado: interpretar o mar, as pessoas e os sinais. A repetição é proposital.",
+   "fonte": ""
+  },
+  {
+   "id": "PT013",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Idecan",
+   "texto": "T3",
+   "enunciado": "Segundo o texto, nadar contra uma corrente de retorno:",
+   "op": [
+    "é a melhor reação",
+    "só funciona para os mais fortes",
+    "costuma esgotar até os mais fortes",
+    "evita o afogamento",
+    "é recomendado pelos guarda-vidas"
+   ],
+   "c": 2,
+   "exp": "Está escrito: 'a reação de nadar contra ela costuma esgotar até os mais fortes'.",
+   "fonte": ""
+  },
+  {
+   "id": "PT014",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": "T4",
+   "enunciado": "O texto defende que os sistemas automáticos de identificação sejam abolidos, por causa do risco de erros.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. O texto pede confirmação humana dos alertas, não o fim dos sistemas. 'Abolidos' extrapola.",
+   "fonte": ""
+  },
+  {
+   "id": "PT015",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": "T4",
+   "enunciado": "Segundo o texto, a confirmação humana de alertas automáticos é necessária porque os dados podem conter falhas.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'Dados desatualizados ou registros incorretos podem levar à abordagem de um inocente.'",
+   "fonte": ""
+  },
+  {
+   "id": "PT016",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "Cebraspe",
+   "texto": "T4",
+   "enunciado": "No último período, 'portanto' introduz uma conclusão do raciocínio desenvolvido no texto.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'Portanto' é conclusivo: fecha o raciocínio sobre segurança e privacidade.",
+   "fonte": ""
+  },
+  {
+   "id": "PT017",
+   "materia": "Português",
+   "assunto": "Coesão",
+   "banca": "Cebraspe",
+   "texto": "T4",
+   "enunciado": "Em 'maior a responsabilidade de quem as guarda', o pronome 'as' refere-se a 'informações'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Quem guarda, guarda as informações reunidas sobre cada cidadão.",
+   "fonte": ""
+  },
+  {
+   "id": "PT018",
+   "materia": "Português",
+   "assunto": "Pontuação",
+   "banca": "Cebraspe",
+   "texto": "T4",
+   "enunciado": "A supressão apenas da primeira vírgula em 'A tecnologia, porém, não decide sozinha' preservaria a correção gramatical do texto.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Conjunção deslocada fica entre duas vírgulas. Tirar só uma quebra o par.",
+   "fonte": ""
+  },
+  {
+   "id": "PT019",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "'Embora estivesse cansado, o policial concluiu o relatório.' A substituição que mantém o sentido é:",
+   "op": [
+    "Porque estava cansado",
+    "Apesar de estar cansado",
+    "Como estava cansado",
+    "Se estivesse cansado",
+    "Já que estava cansado"
+   ],
+   "c": 1,
+   "exp": "'Embora' = concessão (apesar de). 'Porque', 'como' e 'já que' são causa; 'se' é condição.",
+   "fonte": ""
+  },
+  {
+   "id": "PT020",
+   "materia": "Português",
+   "assunto": "Crase",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a frase em que o acento grave (crase) foi empregado corretamente:",
+   "op": [
+    "Entregou o documento à ele.",
+    "Fomos à delegacia ontem.",
+    "Começou à chover.",
+    "Ficaram frente à frente.",
+    "Chegou à pé."
+   ],
+   "c": 1,
+   "exp": "Ir a + a delegacia = à. Não há crase antes de pronome pessoal, verbo, palavra masculina nem em palavras repetidas.",
+   "fonte": ""
+  },
+  {
+   "id": "PT021",
+   "materia": "Português",
+   "assunto": "Concordância",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a frase correta quanto à concordância verbal:",
+   "op": [
+    "Fazem dois anos que ele saiu.",
+    "Houveram muitos acidentes.",
+    "Existem riscos na operação.",
+    "Haviam motivos para a prisão.",
+    "Devem haver testemunhas."
+   ],
+   "c": 2,
+   "exp": "'Existir' concorda com o sujeito (riscos). 'Haver' (existir) e 'fazer' (tempo) são impessoais: ficam no singular.",
+   "fonte": ""
+  },
+  {
+   "id": "PT022",
+   "materia": "Português",
+   "assunto": "Pontuação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'O motorista, que estava sem habilitação, foi autuado', retirar as vírgulas tornaria a oração restritiva, alterando o sentido.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Com vírgulas: explica (só há um motorista). Sem vírgulas: restringe (entre vários, o que estava sem habilitação).",
+   "fonte": ""
+  },
+  {
+   "id": "PT023",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Em 'O policial ratificou o depoimento', o verbo 'ratificou' significa:",
+   "op": [
+    "corrigiu",
+    "confirmou",
+    "anulou",
+    "resumiu",
+    "contestou"
+   ],
+   "c": 1,
+   "exp": "Ratificar = confirmar. Retificar = corrigir. Pegadinha clássica de vocabulário.",
+   "fonte": ""
+  },
+  {
+   "id": "PT024",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Em 'O delegado deferiu o pedido', o pedido foi:",
+   "op": [
+    "negado",
+    "adiado",
+    "aceito",
+    "arquivado",
+    "repassado"
+   ],
+   "c": 2,
+   "exp": "Deferir = aceitar, conceder. Indeferir = negar. Diferir = adiar.",
+   "fonte": ""
+  },
+  {
+   "id": "PT025",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Na frase 'Até o chefe chegou no horário hoje', a palavra 'até' sugere que:",
+   "op": [
+    "o chefe sempre chega cedo",
+    "não se esperava que o chefe chegasse no horário",
+    "o chefe chegou antes de todos",
+    "o chefe estava atrasado",
+    "todos se atrasaram"
+   ],
+   "c": 1,
+   "exp": "'Até' marca algo inesperado (pressuposto). A FGV cobra muito esse sentido implícito.",
+   "fonte": ""
+  },
+  {
+   "id": "PT026",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'Não só fiscalizou a carga, mas também orientou o motorista', a relação entre as orações é de adição.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'Não só... mas também' soma ações. Não é oposição, apesar do 'mas'.",
+   "fonte": ""
+  },
+  {
+   "id": "PT027",
+   "materia": "Português",
+   "assunto": "Reescrita",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "'Caso o condutor recuse o teste, será autuado' mantém o sentido se reescrita como 'Se o condutor recusar o teste, será autuado'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'Caso' e 'se' são condicionais. Atenção à mudança de tempo verbal: recuse → recusar.",
+   "fonte": ""
+  },
+  {
+   "id": "PT028",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'Os agentes chegaram rápido, mas o suspeito já havia fugido', trocar 'mas' por 'portanto' mantém o sentido.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. 'Mas' é oposição; 'portanto' é conclusão.",
+   "fonte": ""
+  },
+  {
+   "id": "PT029",
+   "materia": "Português",
+   "assunto": "Ortografia",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a palavra escrita corretamente:",
+   "op": [
+    "excessão",
+    "exceção",
+    "esceção",
+    "exeção",
+    "excesão"
+   ],
+   "c": 1,
+   "exp": "Exceção: com X e Ç. Excesso é que leva SS.",
+   "fonte": ""
+  },
+  {
+   "id": "PT030",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Segundo a norma culta, em qual frase 'onde' está bem empregado?",
+   "op": [
+    "Na reunião onde discutimos o caso...",
+    "Foi uma época onde tudo mudou.",
+    "A cidade onde nasci fica no interior.",
+    "Na situação onde ele estava...",
+    "O motivo onde ele se baseou..."
+   ],
+   "c": 2,
+   "exp": "'Onde' indica lugar físico. Para tempo, situação ou ideia, use 'em que' ou 'na qual'.",
+   "fonte": ""
+  },
+  {
+   "id": "DC001",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A casa é asilo inviolável do indivíduo, e nela se pode entrar, por determinação judicial, a qualquer hora do dia ou da noite.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Por ordem judicial, só durante o dia. Flagrante, desastre ou socorro: a qualquer hora.",
+   "fonte": "CF, art. 5º, XI"
+  },
+  {
+   "id": "DC002",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em caso de flagrante delito, é permitido entrar na casa sem consentimento do morador, mesmo durante a noite.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Flagrante, desastre ou prestar socorro permitem a entrada a qualquer hora.",
+   "fonte": "CF, art. 5º, XI"
+  },
+  {
+   "id": "DC003",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Todos podem reunir-se pacificamente, sem armas, em locais abertos ao público, desde que obtenham autorização prévia da autoridade competente.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Independe de autorização. Exige só prévio aviso e não frustrar outra reunião já marcada.",
+   "fonte": "CF, art. 5º, XVI"
+  },
+  {
+   "id": "DC004",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A criação de associações e, na forma da lei, a de cooperativas independem de autorização, vedada a interferência estatal em seu funcionamento.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto literal do inciso XVIII.",
+   "fonte": "CF, art. 5º, XVIII"
+  },
+  {
+   "id": "DC005",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "As associações só podem ser compulsoriamente dissolvidas por decisão judicial; para suspender suas atividades, basta decisão administrativa.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Suspender também exige decisão judicial. Dissolver exige decisão judicial transitada em julgado.",
+   "fonte": "CF, art. 5º, XIX"
+  },
+  {
+   "id": "DC006",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A prática do racismo constitui crime inafiançável e imprescritível, sujeito à pena de reclusão.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Imprescritíveis: racismo e ação de grupos armados contra a ordem constitucional.",
+   "fonte": "CF, art. 5º, XLII"
+  },
+  {
+   "id": "DC007",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A tortura, o tráfico ilícito de entorpecentes, o terrorismo e os crimes hediondos são inafiançáveis e imprescritíveis.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. São inafiançáveis e sem graça ou anistia, mas prescrevem. Imprescritível só racismo e grupos armados.",
+   "fonte": "CF, art. 5º, XLIII"
+  },
+  {
+   "id": "DC008",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Constitui crime inafiançável e imprescritível a ação de grupos armados, civis ou militares, contra a ordem constitucional e o Estado Democrático.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto literal do inciso XLIV.",
+   "fonte": "CF, art. 5º, XLIV"
+  },
+  {
+   "id": "DC009",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Nenhum brasileiro será extraditado, salvo o naturalizado, por crime comum praticado antes da naturalização ou por comprovado envolvimento em tráfico de drogas.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Brasileiro nato nunca é extraditado.",
+   "fonte": "CF, art. 5º, LI"
+  },
+  {
+   "id": "DC010",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O brasileiro nato poderá ser extraditado em caso de comprovado envolvimento em tráfico ilícito de entorpecentes.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. A exceção do tráfico vale só para o naturalizado. O nato nunca é extraditado.",
+   "fonte": "CF, art. 5º, LI"
+  },
+  {
+   "id": "DC011",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A Constituição admite a pena de morte em caso de guerra declarada.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. É a única exceção à proibição da pena de morte.",
+   "fonte": "CF, art. 5º, XLVII, a"
+  },
+  {
+   "id": "DC012",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A Constituição admite pena de caráter perpétuo para crimes hediondos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Não há penas perpétuas, de trabalhos forçados, de banimento nem cruéis.",
+   "fonte": "CF, art. 5º, XLVII, b"
+  },
+  {
+   "id": "DC013",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A Constituição prevê prisão civil do devedor de alimentos e do depositário infiel, mas o STF considera ilícita a prisão do depositário infiel.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Súmula Vinculante 25. Na prática, só existe prisão civil do devedor de alimentos.",
+   "fonte": "CF, art. 5º, LXVII; SV 25"
+  },
+  {
+   "id": "DC014",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Conceder-se-á habeas data para assegurar o conhecimento de informações relativas à pessoa do impetrante, constantes de registros de entidades governamentais ou de caráter público.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Habeas data: informações sobre a própria pessoa (conhecer ou retificar).",
+   "fonte": "CF, art. 5º, LXXII"
+  },
+  {
+   "id": "DC015",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O habeas corpus é o remédio adequado para garantir o direito de obter certidões em repartições públicas.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Habeas corpus protege a liberdade de locomoção. Certidão negada: mandado de segurança.",
+   "fonte": "CF, art. 5º, LXVIII e LXIX"
+  },
+  {
+   "id": "DC016",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "São gratuitas as ações de habeas corpus e habeas data e, na forma da lei, os atos necessários ao exercício da cidadania.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto literal do inciso LXXVII.",
+   "fonte": "CF, art. 5º, LXXVII"
+  },
+  {
+   "id": "DC017",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O registro civil de nascimento e a certidão de óbito são gratuitos para todos os brasileiros, independentemente da renda.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. A Constituição garante a gratuidade aos reconhecidamente pobres, na forma da lei.",
+   "fonte": "CF, art. 5º, LXXVI"
+  },
+  {
+   "id": "DC018",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Ninguém será preso senão em flagrante ou por ordem escrita e fundamentada de juiz competente, salvo transgressão militar ou crime propriamente militar.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do inciso LXI, com a exceção militar.",
+   "fonte": "CF, art. 5º, LXI"
+  },
+  {
+   "id": "DC019",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A lei penal não retroagirá, nem mesmo para beneficiar o réu.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. A lei penal não retroage, SALVO para beneficiar o réu.",
+   "fonte": "CF, art. 5º, XL"
+  },
+  {
+   "id": "DC020",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "É reconhecida a instituição do júri, com competência para o julgamento dos crimes dolosos contra a vida.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Dolosos (com intenção). Homicídio culposo não vai a júri.",
+   "fonte": "CF, art. 5º, XXXVIII, d"
+  },
+  {
+   "id": "DC021",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "É livre a manifestação do pensamento, sendo permitido o anonimato.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. É livre a manifestação do pensamento, sendo VEDADO o anonimato.",
+   "fonte": "CF, art. 5º, IV"
+  },
+  {
+   "id": "DC022",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O sigilo das comunicações telefônicas pode ser quebrado por ordem judicial, para fins de investigação criminal ou instrução processual penal.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Ordem judicial, nas hipóteses e forma da lei, só para fins penais.",
+   "fonte": "CF, art. 5º, XII"
+  },
+  {
+   "id": "DC023",
+   "materia": "Constitucional",
+   "assunto": "Art. 5º",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Nenhuma pena passará da pessoa do condenado, mas a obrigação de reparar o dano pode ser estendida aos sucessores, até o limite do patrimônio transferido.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. A pena não passa; a reparação do dano e o perdimento de bens podem passar, até o valor herdado.",
+   "fonte": "CF, art. 5º, XLV"
+  },
+  {
+   "id": "DC024",
+   "materia": "Constitucional",
+   "assunto": "Art. 144",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A polícia rodoviária federal, órgão permanente, organizado e mantido pela União, destina-se, na forma da lei, ao patrulhamento ostensivo das rodovias federais.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do § 2º do art. 144.",
+   "fonte": "CF, art. 144, § 2º"
+  },
+  {
+   "id": "DC025",
+   "materia": "Constitucional",
+   "assunto": "Art. 144",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem as funções de polícia judiciária e a apuração de infrações penais, inclusive as militares.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Ressalvada a competência da União, EXCETO as militares.",
+   "fonte": "CF, art. 144, § 4º"
+  },
+  {
+   "id": "DC026",
+   "materia": "Constitucional",
+   "assunto": "Art. 144",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Aos corpos de bombeiros militares, além das atribuições definidas em lei, incumbe a execução de atividades de defesa civil.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do § 5º do art. 144.",
+   "fonte": "CF, art. 144, § 5º"
+  },
+  {
+   "id": "MT001",
+   "materia": "Matemática",
+   "assunto": "Regra de três",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Uma viatura percorre 240 km com 30 litros de combustível. Mantendo o consumo, quantos litros são necessários para 400 km?",
+   "op": [
+    "45",
+    "48",
+    "50",
+    "52",
+    "60"
+   ],
+   "c": 2,
+   "exp": "240 ÷ 30 = 8 km por litro. 400 ÷ 8 = 50 litros.",
+   "fonte": ""
+  },
+  {
+   "id": "MT002",
+   "materia": "Matemática",
+   "assunto": "Porcentagem",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Um produto custava R$ 250,00 e teve aumento de 12%. O novo preço é:",
+   "op": [
+    "R$ 262,00",
+    "R$ 270,00",
+    "R$ 275,00",
+    "R$ 280,00",
+    "R$ 300,00"
+   ],
+   "c": 3,
+   "exp": "250 × 1,12 = 280. Ou: 10% = 25 e 2% = 5, aumento de 30.",
+   "fonte": ""
+  },
+  {
+   "id": "MT003",
+   "materia": "Matemática",
+   "assunto": "Porcentagem",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Após um desconto de 20%, um equipamento passou a custar R$ 640,00. O preço original era:",
+   "op": [
+    "R$ 720,00",
+    "R$ 768,00",
+    "R$ 780,00",
+    "R$ 800,00",
+    "R$ 840,00"
+   ],
+   "c": 3,
+   "exp": "640 é 80% do preço: 640 ÷ 0,8 = 800. Somar 20% de 640 (768) é a pegadinha.",
+   "fonte": ""
+  },
+  {
+   "id": "MT004",
+   "materia": "Matemática",
+   "assunto": "Divisão proporcional",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "R$ 1.000,00 são divididos entre três bombeiros, em proporção direta às horas trabalhadas: 4 h, 6 h e 10 h. Quanto recebe quem trabalhou 6 h?",
+   "op": [
+    "R$ 250,00",
+    "R$ 300,00",
+    "R$ 350,00",
+    "R$ 400,00",
+    "R$ 500,00"
+   ],
+   "c": 1,
+   "exp": "Total 20 h. 6/20 de 1.000 = 300.",
+   "fonte": ""
+  },
+  {
+   "id": "MT005",
+   "materia": "Matemática",
+   "assunto": "Regra de três",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "6 bombeiros limpam uma área em 8 horas. No mesmo ritmo, em quantas horas 4 bombeiros limpam a mesma área?",
+   "op": [
+    "5 h 20 min",
+    "10 h",
+    "12 h",
+    "14 h",
+    "16 h"
+   ],
+   "c": 2,
+   "exp": "Inversa: menos gente, mais tempo. 6 × 8 = 48 horas de trabalho; 48 ÷ 4 = 12.",
+   "fonte": ""
+  },
+  {
+   "id": "MT006",
+   "materia": "Matemática",
+   "assunto": "Juros simples",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Um capital de R$ 2.000,00, a juros simples de 3% ao mês, durante 5 meses, rende juros de:",
+   "op": [
+    "R$ 150,00",
+    "R$ 250,00",
+    "R$ 300,00",
+    "R$ 318,00",
+    "R$ 360,00"
+   ],
+   "c": 2,
+   "exp": "J = C × i × t = 2.000 × 0,03 × 5 = 300.",
+   "fonte": ""
+  },
+  {
+   "id": "MT007",
+   "materia": "Matemática",
+   "assunto": "Função do 1º grau",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "A função f(x) = 3x − 6 se anula quando x vale:",
+   "op": [
+    "−2",
+    "0",
+    "2",
+    "3",
+    "6"
+   ],
+   "c": 2,
+   "exp": "3x − 6 = 0 → 3x = 6 → x = 2.",
+   "fonte": ""
+  },
+  {
+   "id": "MT008",
+   "materia": "Matemática",
+   "assunto": "Equação do 2º grau",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "As raízes da equação x² − 5x + 6 = 0 são:",
+   "op": [
+    "1 e 6",
+    "2 e 3",
+    "−2 e −3",
+    "−1 e 6",
+    "3 e 5"
+   ],
+   "c": 1,
+   "exp": "Soma = 5 e produto = 6: os números são 2 e 3.",
+   "fonte": ""
+  },
+  {
+   "id": "MT009",
+   "materia": "Matemática",
+   "assunto": "MMC",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Duas viaturas passam por um posto: uma a cada 12 minutos e outra a cada 18. Se passaram juntas às 8h, voltam a passar juntas às:",
+   "op": [
+    "8h30",
+    "8h36",
+    "8h54",
+    "9h00",
+    "9h12"
+   ],
+   "c": 1,
+   "exp": "MMC(12, 18) = 36 minutos. 8h + 36 min = 8h36.",
+   "fonte": ""
+  },
+  {
+   "id": "MT010",
+   "materia": "Matemática",
+   "assunto": "Razão",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Numa turma de 40 candidatos, a razão entre aprovados e reprovados é 3/5. Quantos foram aprovados?",
+   "op": [
+    "12",
+    "15",
+    "18",
+    "24",
+    "25"
+   ],
+   "c": 1,
+   "exp": "3 + 5 = 8 partes. 40 ÷ 8 = 5 por parte. Aprovados: 3 × 5 = 15.",
+   "fonte": ""
+  },
+  {
+   "id": "MT011",
+   "materia": "Matemática",
+   "assunto": "Porcentagem",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Dos 2.400 m da corrida do TAF, um candidato já percorreu 1.800 m. Que porcentagem do percurso ainda falta?",
+   "op": [
+    "15%",
+    "20%",
+    "25%",
+    "30%",
+    "75%"
+   ],
+   "c": 2,
+   "exp": "Faltam 600 m. 600 ÷ 2.400 = 0,25 = 25%. 75% é o que já correu.",
+   "fonte": ""
+  },
+  {
+   "id": "MT012",
+   "materia": "Matemática",
+   "assunto": "Medidas",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Quantos metros há em 2,4 km?",
+   "op": [
+    "24",
+    "240",
+    "2.400",
+    "24.000",
+    "240.000"
+   ],
+   "c": 2,
+   "exp": "1 km = 1.000 m. 2,4 × 1.000 = 2.400 m.",
+   "fonte": ""
+  },
+  {
+   "id": "MT013",
+   "materia": "Matemática",
+   "assunto": "Medidas de tempo",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Um plantão começou às 19h40 e durou 14 h 35 min. Ele terminou às:",
+   "op": [
+    "9h15",
+    "9h55",
+    "10h05",
+    "10h15",
+    "10h35"
+   ],
+   "c": 3,
+   "exp": "19h40 + 14h = 9h40. + 35 min = 10h15 do dia seguinte.",
+   "fonte": ""
+  },
+  {
+   "id": "MT014",
+   "materia": "Matemática",
+   "assunto": "Regra de três composta",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "5 máquinas produzem 200 peças em 4 horas. No mesmo ritmo, quantas peças 8 máquinas produzem em 3 horas?",
+   "op": [
+    "180",
+    "220",
+    "240",
+    "260",
+    "320"
+   ],
+   "c": 2,
+   "exp": "Cada máquina faz 10 peças por hora (200 ÷ 20). 8 × 3 × 10 = 240.",
+   "fonte": ""
+  },
+  {
+   "id": "MT015",
+   "materia": "Matemática",
+   "assunto": "Porcentagem",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Um preço teve aumento de 10% e, depois, desconto de 10%. Em relação ao preço inicial, o preço final é:",
+   "op": [
+    "igual",
+    "1% maior",
+    "1% menor",
+    "10% menor",
+    "0,1% menor"
+   ],
+   "c": 2,
+   "exp": "1,10 × 0,90 = 0,99: 1% menor. Aumento e desconto iguais não se anulam.",
+   "fonte": ""
+  },
+  {
+   "id": "MT016",
+   "materia": "Matemática",
+   "assunto": "Múltiplos e divisores",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Quantos divisores positivos tem o número 36?",
+   "op": [
+    "6",
+    "8",
+    "9",
+    "10",
+    "12"
+   ],
+   "c": 2,
+   "exp": "1, 2, 3, 4, 6, 9, 12, 18, 36: são 9.",
+   "fonte": ""
+  },
+  {
+   "id": "TR001",
+   "materia": "Trânsito",
+   "assunto": "Velocidades",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em rodovia de pista dupla, sem sinalização regulamentadora, a velocidade máxima para automóveis, camionetas e motocicletas é de 110 km/h.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Pista dupla: 110 (automóvel, camioneta, moto) e 90 (demais). Pista simples: 100 e 90.",
+   "fonte": "CTB, art. 61, § 1º"
+  },
+  {
+   "id": "TR002",
+   "materia": "Trânsito",
+   "assunto": "Velocidades",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em vias urbanas locais, sem sinalização, a velocidade máxima é de 40 km/h.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Urbana: trânsito rápido 80, arterial 60, coletora 40, local 30 km/h.",
+   "fonte": "CTB, art. 61, § 1º, I"
+  },
+  {
+   "id": "TR003",
+   "materia": "Trânsito",
+   "assunto": "Pontuação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A infração gravíssima soma 7 pontos no prontuário do condutor.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Gravíssima 7, grave 5, média 4, leve 3.",
+   "fonte": "CTB, art. 259"
+  },
+  {
+   "id": "TR004",
+   "materia": "Trânsito",
+   "assunto": "Álcool",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Recusar o teste do bafômetro é infração média, pois ninguém é obrigado a produzir prova contra si.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. A recusa é infração gravíssima: multa ×10 e suspensão do direito de dirigir por 12 meses.",
+   "fonte": "CTB, art. 165-A"
+  },
+  {
+   "id": "TR005",
+   "materia": "Trânsito",
+   "assunto": "Suspensão",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O condutor sem nenhuma infração gravíssima em 12 meses só tem o direito de dirigir suspenso ao atingir 40 pontos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 20 pontos com 2+ gravíssimas, 30 com 1 gravíssima, 40 sem gravíssima.",
+   "fonte": "CTB, art. 261, I"
+  },
+  {
+   "id": "TR006",
+   "materia": "Trânsito",
+   "assunto": "Álcool",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Dirigir sob influência de álcool é infração gravíssima, com multa multiplicada por dez e suspensão do direito de dirigir por 12 meses.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Mesmas penalidades da recusa ao teste (art. 165-A).",
+   "fonte": "CTB, art. 165"
+  },
+  {
+   "id": "TR007",
+   "materia": "Trânsito",
+   "assunto": "Habilitação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A CNH de condutor com menos de 50 anos tem validade de 5 anos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Até 50 anos: 10 anos. De 50 a 69: 5 anos. 70 ou mais: 3 anos.",
+   "fonte": "CTB, art. 147, § 2º"
+  },
+  {
+   "id": "TR008",
+   "materia": "Trânsito",
+   "assunto": "Acidentes",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Deixar o condutor envolvido em acidente com vítima de prestar ou providenciar socorro, podendo fazê-lo, é infração gravíssima.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Infração do art. 176, I. Também pode ser crime (art. 304).",
+   "fonte": "CTB, art. 176, I"
+  },
+  {
+   "id": "TR009",
+   "materia": "Trânsito",
+   "assunto": "Crimes de trânsito",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Praticar homicídio culposo na direção de veículo automotor é crime previsto no Código de Trânsito.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Art. 302 do CTB (culposo: sem intenção).",
+   "fonte": "CTB, art. 302"
+  }
+ ]
+}

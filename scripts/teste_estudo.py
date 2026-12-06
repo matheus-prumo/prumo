@@ -1,0 +1,123 @@
+"""Teste do robô de estudo, sem internet. Roda no GitHub a cada atualização (fluxo Teste do robô)."""
+import importlib, json, os, shutil, sys, tempfile
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ERROS = []
+
+
+def ok(cond, msg):
+    if not cond:
+        ERROS.append(msg)
+
+
+HTML = """<html><head><meta charset="utf-8"></head><body>
+<p>Art. 4º A República rege-se pelos princípios.</p>
+<p>Art. 5º Todos são iguais perante a lei, sem distinção de qualquer natureza.</p>
+<p>I - homens e mulheres são iguais em direitos e obrigações;</p>
+<p><strike>XI - texto antigo que não vale mais;</strike></p>
+<p>XI - a casa é asilo inviolável do indivíduo; (Redação dada pela Emenda Constitucional nº 99, de 2017)</p>
+<p>§ 1º As normas definidoras dos direitos têm aplicação imediata.</p>
+<p>Art. 6º São direitos sociais a educação, a saúde. (Redação dada pela Emenda Constitucional nº 90, de 2015)</p>
+<p>Art. 7º (Revogado pela Lei nº 1, de 2000)</p>
+<p>Art. 144. A segurança pública, dever do Estado.</p>
+<p>§ 2º A polícia rodoviária federal destina-se ao patrulhamento ostensivo das rodovias federais.</p>
+<p>Art. 37. A administração pública obedecerá aos princípios.</p>
+</body></html>"""
+
+
+def rodar(pasta, modo, updates=None):
+    os.environ["ESTUDO_PASTA"] = pasta
+    os.environ["ESTUDO_LOCAL"] = "1"
+    os.environ["ESTUDO_UPDATES"] = json.dumps(updates or [])
+    os.environ["ESTUDO_LEI_HTML"] = HTML
+    sys.path.insert(0, os.path.join(RAIZ, "scripts"))
+    import estudo
+    importlib.reload(estudo)
+    sys.argv = ["estudo.py", modo]
+    estudo.main()
+    return estudo
+
+
+def main():
+    # 1. banco de questões e resumos
+    b = json.load(open(os.path.join(RAIZ, "estudo", "questoes.json"), encoding="utf-8"))
+    ids = set()
+    for x in b["q"]:
+        ok(x["id"] not in ids, f"id repetido {x['id']}"); ids.add(x["id"])
+        ok(0 <= x["c"] < len(x["op"]), f"gabarito fora das opções {x['id']}")
+        ok(2 <= len(x["op"]) <= 10, f"nº de opções {x['id']}")
+        ok(all(0 < len(o) <= 100 for o in x["op"]), f"opção longa {x['id']}")
+        ok(len(x["exp"]) <= 200, f"explicação longa {x['id']}")
+        ok(len(x["enunciado"]) <= 250, f"enunciado longo {x['id']}")
+        ok(not x.get("texto") or x["texto"] in b["textos"], f"texto inexistente {x['id']}")
+        ok(x["materia"] in ("Português", "Constitucional", "Matemática", "Trânsito"), f"matéria {x['id']}")
+    r = json.load(open(os.path.join(RAIZ, "estudo", "resumos.json"), encoding="utf-8"))["r"]
+    ok(len(r) >= 3 and all(len(x["texto"].split()) > 150 for x in r), "resumos curtos ou poucos")
+
+    tmp = tempfile.mkdtemp()
+    try:
+        pasta = os.path.join(tmp, "estudo")
+        shutil.copytree(os.path.join(RAIZ, "estudo"), pasta, ignore=shutil.ignore_patterns("estado.json", "leis"))
+        # 2. sem conversa: não faz nada
+        e = rodar(pasta, "noite")
+        ok(not any(c[0] == "sendPoll" for c in e.CHAMADAS), "mandou questão sem conversa")
+        # 3. /start registra a conversa e manda amostra
+        e = rodar(pasta, "inicio", [{"update_id": 10, "message": {"chat": {"id": 777, "type": "private"}, "text": "/start"}}])
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        ok(est["chat"] == 777, "não registrou a conversa")
+        ok(sum(1 for c in e.CHAMADAS if c[0] == "sendPoll") == 3, "amostra não tem 3 questões")
+        # 4. treino da noite: 10 questões, enquete no formato quiz
+        e = rodar(pasta, "noite")
+        polls = [c for c in e.CHAMADAS if c[0] == "sendPoll"]
+        ok(len(polls) == 10, f"treino mandou {len(polls)} questões")
+        for _, d, _ in polls:
+            ok(len(d["question"]) <= 300 and d["type"] == "quiz" and len(d["explanation"]) <= 200, "enquete fora do limite")
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        pid, (qid, _) = next(iter(est["polls"].items()))
+        # 5. resposta errada vai para revisão; comando placar responde
+        q = {x["id"]: x for x in b["q"]}[qid]
+        errada = (q["c"] + 1) % len(q["op"])
+        e = rodar(pasta, "escuta", [{"update_id": 11, "poll_answer": {"poll_id": pid, "user": {"id": 777}, "option_ids": [errada]}},
+                                    {"update_id": 12, "message": {"chat": {"id": 777, "type": "private"}, "text": "placar"}},
+                                    {"update_id": 13, "message": {"chat": {"id": 999, "type": "private"}, "text": "placar"}}])
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        ok(est["q"].get(qid, {}).get("cx") == 0 and qid in est["erros"], "resposta errada não registrada")
+        ok(est["off"] == 14, "offset do Telegram")
+        msgs = [c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"]
+        ok(len(msgs) == 1 and "Placar" in msgs[0], "placar (ou respondeu a um estranho)")
+        # 6. áudios: lei seca sem texto riscado nem notas; revisão inclui o erro
+        e = rodar(pasta, "ida")
+        aud = [c for c in e.CHAMADAS if c[0] == "sendAudio"]
+        ok(len(aud) >= 3, f"áudios da ida: {len(aud)}")
+        leis = json.load(open(os.path.join(pasta, "leis", "cf.json")))
+        tudo = json.dumps(leis, ensure_ascii=False)
+        ok("texto antigo" not in tudo, "lei com texto revogado")
+        ok("Redação dada" not in tudo, "lei com nota de redação")
+        ok([a for a, _ in leis["arts"]][:2] == ["5", "144"], f"ordem dos artigos {[a for a, _ in leis['arts']]}")
+        ok(e.para_fala("XI - a casa").startswith("Inciso 11:"), "inciso em romano")
+        e = rodar(pasta, "volta")
+        ok(len([c for c in e.CHAMADAS if c[0] == "sendAudio"]) >= 2, "áudios da volta")
+        ctb = json.load(open(os.path.join(pasta, "leis", "ctb.json")))
+        ok("7" not in [a for a, _ in ctb["arts"]], "artigo revogado na lei")
+        # 7. pausa
+        e = rodar(pasta, "escuta", [{"update_id": 20, "message": {"chat": {"id": 777, "type": "private"}, "text": "pausa 2"}}])
+        e = rodar(pasta, "noite")
+        ok(not any(c[0] == "sendPoll" for c in e.CHAMADAS), "mandou treino em pausa")
+        # 8. mais 5
+        e = rodar(pasta, "escuta", [{"update_id": 21, "message": {"chat": {"id": 777, "type": "private"}, "text": "mais 5"}}])
+        ok(sum(1 for c in e.CHAMADAS if c[0] == "sendPoll") == 5, "mais 5")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    if ERROS:
+        txt = "Teste do estudo falhou:\n- " + "\n- ".join(ERROS)
+        print(txt)
+        if os.environ.get("TESTE_SAIDA"):
+            open(os.environ["TESTE_SAIDA"], "a").write(txt + "\n")
+        return 1
+    print("teste do estudo ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

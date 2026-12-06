@@ -1,0 +1,533 @@
+"""Robô de estudo para concurso (Telegram).
+
+Modos (python scripts/estudo.py MODO):
+  inicio  boas-vindas e 3 questões de amostra
+  ida     áudios da manhã (lei seca da Constituição + resumo + revisão dos erros)
+  volta   áudios da tarde (revisão + resumo + lei seca do Código de Trânsito)
+  noite   treino de 10 questões (domingo: placar da semana)
+  escuta  lê respostas e comandos (hoje, mais 10, placar, pausa N, voltar, ajuda)
+
+Precisa do segredo ESTUDO_TOKEN (bot próprio, criado no BotFather).
+Guarda o progresso em estudo/estado.json. Nenhum dado pessoal além do número da conversa.
+"""
+import datetime, html, json, os, re, sys, time, urllib.parse, urllib.request, uuid
+
+PASTA = os.environ.get("ESTUDO_PASTA", "estudo")
+LOCAL = bool(os.environ.get("ESTUDO_LOCAL"))  # teste: sem internet
+TOKEN = os.environ.get("ESTUDO_TOKEN", "").strip()
+BRT = datetime.timezone(datetime.timedelta(hours=-3))
+AGORA = datetime.datetime.now(BRT)
+HOJE = AGORA.date()
+INTERVALOS = [1, 3, 7, 15, 30, 60]  # dias até rever, conforme acerta seguidas vezes
+PESOS = {"Português": 0.45, "Constitucional": 0.25, "Matemática": 0.2, "Trânsito": 0.1}
+VOZ = "pt-BR-AntonioNeural"
+FALHAS = []
+CHAMADAS = []  # usado no teste
+
+LEIS = {
+    "cf": {"nome": "Constituição", "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+           "arts": [5, 144, 37, 38, 39, 40, 41, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]},
+    "ctb": {"nome": "Código de Trânsito", "url": "https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm", "arts": None},
+}
+PALAVRAS_POR_AUDIO = 2600  # ~18 a 20 minutos de fala
+
+
+# ------------------------------------------------------------------ utilidades
+def ler(nome, padrao):
+    try:
+        with open(os.path.join(PASTA, nome), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return padrao
+
+
+def salvar(nome, obj):
+    caminho = os.path.join(PASTA, nome)
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    with open(caminho, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+
+
+def E(s):
+    return html.escape(str(s or ""), quote=False)
+
+
+def tg(metodo, dados=None, arquivo=None):
+    """Chama a API do Telegram. arquivo = (campo, caminho, nome)."""
+    dados = dados or {}
+    if LOCAL:
+        CHAMADAS.append((metodo, dados, arquivo))
+        if metodo == "getUpdates":
+            return {"ok": True, "result": json.loads(os.environ.get("ESTUDO_UPDATES", "[]"))}
+        if metodo == "sendPoll":
+            return {"ok": True, "result": {"poll": {"id": "p" + str(len(CHAMADAS))}}}
+        return {"ok": True, "result": {}}
+    url = f"https://api.telegram.org/bot{TOKEN}/{metodo}"
+    for tentativa in range(3):
+        try:
+            if arquivo:
+                fronteira = uuid.uuid4().hex
+                corpo = b""
+                for k, v in dados.items():
+                    corpo += f"--{fronteira}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+                campo, caminho, nome = arquivo
+                corpo += (f"--{fronteira}\r\nContent-Disposition: form-data; name=\"{campo}\"; filename=\"{nome}\"\r\n"
+                          "Content-Type: audio/mpeg\r\n\r\n").encode() + open(caminho, "rb").read() + f"\r\n--{fronteira}--\r\n".encode()
+                req = urllib.request.Request(url, corpo, {"Content-Type": f"multipart/form-data; boundary={fronteira}"})
+            else:
+                req = urllib.request.Request(url, json.dumps(dados).encode(), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            corpo = e.read().decode("utf-8", "ignore")[:300]
+            if e.code == 429 and tentativa < 2:
+                time.sleep(5 + 5 * tentativa)
+                continue
+            FALHAS.append(f"Telegram {metodo}: {e.code} {corpo}")
+            return {"ok": False}
+        except Exception as e:
+            if tentativa == 2:
+                FALHAS.append(f"Telegram {metodo}: {e}")
+                return {"ok": False}
+            time.sleep(3)
+    return {"ok": False}
+
+
+def enviar(est, texto, **extra):
+    if not est.get("chat"):
+        return None
+    return tg("sendMessage", {"chat_id": est["chat"], "text": texto[:4000], "parse_mode": "HTML",
+                              "disable_web_page_preview": True, **extra})
+
+
+# ------------------------------------------------------------------ estado e banco
+def estado():
+    e = ler("estado.json", {})
+    e.setdefault("chat", None); e.setdefault("off", 0); e.setdefault("q", {}); e.setdefault("polls", {})
+    e.setdefault("lei", {"cf": 0, "ctb": 0}); e.setdefault("resumo", 0); e.setdefault("pausa", None)
+    e.setdefault("erros", []); e.setdefault("log", [])
+    return e
+
+
+def banco():
+    b = ler("questoes.json", {"textos": {}, "q": []})
+    return b, {x["id"]: x for x in b["q"]}
+
+
+def em_pausa(est):
+    return bool(est.get("pausa")) and HOJE.isoformat() <= est["pausa"]
+
+
+# ------------------------------------------------------------------ respostas e comandos
+def registrar(est, qid, ok):
+    s = est["q"].setdefault(qid, {"cx": 0, "h": []})
+    s["h"].append([HOJE.isoformat(), 1 if ok else 0])
+    s["h"] = s["h"][-12:]
+    if ok:
+        s["cx"] = min(s["cx"] + 1, len(INTERVALOS) - 1)
+    else:
+        s["cx"] = 0
+        est["erros"] = ([qid] + [x for x in est["erros"] if x != qid])[:15]
+    s["prox"] = (HOJE + datetime.timedelta(days=INTERVALOS[s["cx"]] if ok else 1)).isoformat()
+    est["log"].append([HOJE.isoformat(), qid, 1 if ok else 0])
+    est["log"] = est["log"][-600:]
+
+
+def ler_updates(est, idx):
+    """Processa respostas das questões e mensagens. Devolve a lista de comandos recebidos."""
+    r = tg("getUpdates", {"offset": est["off"], "timeout": 0, "allowed_updates": ["message", "poll_answer"]})
+    cmds = []
+    for u in r.get("result") or []:
+        est["off"] = max(est["off"], u.get("update_id", 0) + 1)
+        m = u.get("message")
+        if m:
+            chat = m.get("chat") or {}
+            if chat.get("type") != "private":
+                continue
+            if not est["chat"]:
+                est["chat"] = chat.get("id")  # o primeiro que falar com o bot é o dono
+                if not (m.get("text") or "").strip():
+                    cmds.append("/start")
+            if chat.get("id") == est["chat"] and m.get("text"):
+                cmds.append(m["text"].strip())
+            continue
+        pa = u.get("poll_answer")
+        if pa and est["chat"] and (pa.get("user") or {}).get("id") == est["chat"]:
+            info = est["polls"].pop(pa.get("poll_id"), None)
+            if info and info[0] in idx and pa.get("option_ids"):
+                registrar(est, info[0], pa["option_ids"][0] == idx[info[0]]["c"])
+    # esquece enquetes velhas (o Telegram só guarda respostas por 24 h)
+    lim = (HOJE - datetime.timedelta(days=3)).isoformat()
+    est["polls"] = {k: v for k, v in est["polls"].items() if v[1] >= lim}
+    return cmds
+
+
+AJUDA = ("📚 <b>Robô de estudo</b>\n"
+         "🚗 Dias úteis e sábado: áudios da ida (prontos às 5h30) e da volta (às 15h30). Só ouvir: nada de tela dirigindo.\n"
+         "📝 Toda noite, 20h30: treino de 10 questões nos estilos Cebraspe, FGV e Idecan.\n"
+         "📊 Domingo: placar da semana.\n\n"
+         "<b>Comandos</b> (respondo em até uns 30 minutos):\n"
+         "<code>mais 10</code> mais questões agora\n<code>placar</code> acertos por matéria\n"
+         "<code>pausa 3</code> pausa por 3 dias · <code>voltar</code> sai da pausa\n<code>ajuda</code> esta mensagem\n\n"
+         "<i>As questões são criadas no estilo das bancas, não copiadas. Cada uma traz o artigo de lei para você conferir.</i>")
+
+
+def tratar_comandos(est, cmds, b, idx):
+    for c in cmds:
+        t = c.lower().strip().lstrip("/")
+        if t in ("start", "ajuda", "help", "oi", "olá", "ola"):
+            enviar(est, AJUDA)
+        elif t == "placar":
+            enviar(est, placar(est, idx, dias=30, titulo="📊 <b>Placar dos últimos 30 dias</b>"))
+        elif re.match(r"^(mais|hoje|treino)\b", t):
+            n = re.search(r"\d+", t)
+            treino(est, b, idx, min(int(n.group()) if n else 10, 20), titulo="📝 <b>Mais questões</b>")
+        elif re.match(r"^pausa\b", t):
+            n = re.search(r"\d+", t)
+            d = min(int(n.group()) if n else 1, 30)
+            est["pausa"] = (HOJE + datetime.timedelta(days=d - 1)).isoformat()
+            enviar(est, f"⏸ Pausa até {datetime.date.fromisoformat(est['pausa']):%d/%m}. Para voltar antes: <code>voltar</code>.")
+        elif t in ("voltar", "retomar", "continuar"):
+            est["pausa"] = None
+            enviar(est, "▶️ De volta. Próximo treino às 20h30; quer agora? Mande <code>mais 10</code>.")
+        else:
+            enviar(est, "Não entendi. Mande <code>ajuda</code> para ver os comandos.")
+
+
+# ------------------------------------------------------------------ questões
+def escolher(est, b, idx, n):
+    hj = HOJE.isoformat()
+    vistos = set(est["q"])
+    pend = [x for x in est["polls"].values()]
+    pendentes = {p[0] for p in pend}
+    revisar = sorted((qid for qid, s in est["q"].items() if s.get("prox", "9") <= hj and qid in idx and qid not in pendentes),
+                     key=lambda k: est["q"][k].get("prox"))
+    escolha = revisar[: max(2, n * 4 // 10)]
+    novos = {m: [x["id"] for x in b["q"] if x["materia"] == m and x["id"] not in vistos and x["id"] not in pendentes] for m in PESOS}
+    vagas = n - len(escolha)
+    cota = {m: PESOS[m] * vagas for m in PESOS}
+    feitos = {m: 0 for m in PESOS}
+    while len(escolha) < n and any(novos.values()):
+        mats = [m for m in PESOS if novos[m]]
+        m = max(mats, key=lambda k: cota[k] - feitos[k])  # a matéria mais atrasada na sua cota
+        qid = novos[m].pop(0)
+        escolha.append(qid); feitos[m] += 1
+        tx = idx[qid].get("texto")
+        if tx:  # puxa as outras do mesmo texto (até 3 por texto), dentro da cota
+            for outro in [k for k in novos[m] if idx[k].get("texto") == tx][:2]:
+                if len(escolha) < n and feitos[m] < cota[m] + 1:
+                    escolha.append(outro); novos[m].remove(outro); feitos[m] += 1
+    if len(escolha) < n:  # banco novo acabou: completa com revisões antecipadas
+        extra = sorted((k for k in est["q"] if k in idx and k not in escolha and k not in pendentes), key=lambda k: est["q"][k].get("prox", ""))
+        escolha += extra[: n - len(escolha)]
+    return escolha[:n]
+
+
+def enviar_questao(est, x, num, total):
+    estilo = {"Cebraspe": "Cebraspe · Certo ou Errado", "FGV": "estilo FGV", "Idecan": "estilo Idecan"}.get(x["banca"], x["banca"])
+    cab = f"{num}/{total} · {x['materia']} · {estilo}\n"
+    pergunta = (cab + x["enunciado"])[:300]
+    exp = x["exp"]
+    if x.get("fonte") and len(exp) + len(x["fonte"]) + 3 <= 200:
+        exp += f" ({x['fonte']})"
+    r = tg("sendPoll", {"chat_id": est["chat"], "question": pergunta, "options": [{"text": o} for o in x["op"]],
+                        "type": "quiz", "correct_option_id": x["c"], "explanation": exp[:200], "is_anonymous": False})
+    pid = ((r.get("result") or {}).get("poll") or {}).get("id")
+    if pid:
+        est["polls"][pid] = [x["id"], HOJE.isoformat()]
+    return bool(pid)
+
+
+def treino(est, b, idx, n=10, titulo="📝 <b>Treino da noite</b>"):
+    ids = escolher(est, b, idx, n)
+    if not ids:
+        enviar(est, "Você já respondeu todo o banco de questões e não há revisão para hoje. 🎉 Peça mais questões ao Claude.")
+        return 0
+    from collections import Counter
+    cont = Counter(idx[k]["materia"] for k in ids)
+    nrev = sum(1 for k in ids if k in est["q"])
+    enviar(est, f"{titulo} · {len(ids)} questões · ~{max(5, len(ids) * 3 // 2)} min\n" + " · ".join(f"{v} {k}" for k, v in cont.items())
+           + (f"\n🔁 {nrev} de revisão" if nrev else "") + "\n<i>Toque na resposta: o gabarito e a explicação aparecem na hora.</i>")
+    textos_ja = set()
+    for i, k in enumerate(ids, 1):
+        x = idx[k]
+        tx = x.get("texto")
+        if tx and tx not in textos_ja:
+            t = b["textos"][tx]
+            enviar(est, f"📄 <b>Texto: {E(t['titulo'])}</b>\n\n{E(t['texto'])}\n\n<i>Texto criado para o treino. Responda as próximas questões com base nele.</i>")
+            textos_ja.add(tx)
+        enviar_questao(est, x, i, len(ids))
+        time.sleep(0 if LOCAL else 1.2)
+    novos_restantes = sum(1 for x in b["q"] if x["id"] not in est["q"] and x["id"] not in {v[0] for v in est["polls"].values()})
+    if novos_restantes < 15:
+        enviar(est, f"ℹ️ Restam {novos_restantes} questões novas no banco. Peça ao Claude a próxima leva.")
+    return len(ids)
+
+
+def placar(est, idx, dias=7, titulo="📊 <b>Sua semana</b>"):
+    lim = (HOJE - datetime.timedelta(days=dias - 1)).isoformat()
+    L = [x for x in est["log"] if x[0] >= lim and x[1] in idx]
+    if not L:
+        return titulo + "\nNenhuma questão respondida no período. Hoje às 20h30 tem treino, ou mande <code>mais 10</code>."
+    from collections import defaultdict
+    por = defaultdict(lambda: [0, 0]); ass = defaultdict(lambda: [0, 0])
+    for d, qid, ok in L:
+        por[idx[qid]["materia"]][0] += ok; por[idx[qid]["materia"]][1] += 1
+        k = (idx[qid]["materia"], idx[qid]["assunto"]); ass[k][0] += ok; ass[k][1] += 1
+    linhas = []
+    for m, (a, t) in sorted(por.items(), key=lambda kv: -kv[1][1]):
+        pc = round(100 * a / t)
+        linhas.append(f"{m}: <b>{pc}%</b> ({a}/{t}) {'▰' * (pc // 20)}{'▱' * (5 - pc // 20)}")
+    dias_estudo = len({d for d, _, _ in L})
+    fracos = [k for k, (a, t) in ass.items() if t >= 3]
+    fraco = min(fracos, key=lambda k: ass[k][0] / ass[k][1]) if fracos else None
+    txt = titulo + "\n" + "\n".join(linhas) + f"\nQuestões: {len(L)} · dias com treino: {dias_estudo}"
+    if fraco and ass[fraco][0] / ass[fraco][1] < 0.7:
+        txt += f"\n\n<b>Ponto fraco:</b> {fraco[0]} · {fraco[1]} ({round(100 * ass[fraco][0] / ass[fraco][1])}%). Ele volta mais nas revisões."
+    return txt
+
+
+# ------------------------------------------------------------------ lei seca
+NOTAS = re.compile(r"\((?:[^()]*?(?:Reda[çc][ãa]o dada|Inclu[ií]d[oa]|Vide|Regulamento|Revogad[oa]|Vig[êe]ncia|Produ[çc][ãa]o de efeito|"
+                   r"Acrescid|Renumerad|Express[ãa]o|Vetad|Promulga[çc]|Convers[ãa]o|ADIN|ADI )[^()]*?)\)", re.I)
+
+
+def limpar_html(h):
+    h = re.sub(r"(?is)<(strike|s|del)\b.*?</\1\s*>", " ", h)  # texto revogado (riscado)
+    h = re.sub(r"(?is)<(script|style|head)\b.*?</\1\s*>", " ", h)
+    h = re.sub(r"(?i)<br\s*/?>|</p\s*>|</div\s*>|</tr\s*>", "\n", h)
+    h = re.sub(r"<[^>]+>", " ", h)
+    h = html.unescape(h).replace("\xa0", " ")
+    h = NOTAS.sub("", h)
+    h = re.sub(r"[ \t]+", " ", h)
+    h = re.sub(r"\s*\n\s*", "\n", h)
+    return h
+
+
+def artigos(texto):
+    """Separa o texto da lei em {numero: texto do artigo}."""
+    partes = re.split(r"\n(?=Art\.\s*\d+(?:-[A-Z])?\s*[º°o\.]?)", "\n" + texto)
+    arts = {}
+    for p in partes:
+        m = re.match(r"Art\.\s*(\d+(?:-[A-Z])?)", p)
+        if not m:
+            continue
+        num = m.group(1)
+        corpo = p.strip()
+        if re.fullmatch(r"Art\.\s*\d+(?:-[A-Z])?\s*[º°o\.]*\s*\.?\s*", corpo) or "(VETADO)" in corpo.upper()[:40]:
+            continue
+        if num not in arts:  # a primeira ocorrência é a vigente (o resto já saiu com o riscado)
+            arts[num] = corpo
+    return arts
+
+
+def baixar_lei(chave):
+    if LOCAL:
+        h = os.environ.get("ESTUDO_LEI_HTML", "")
+    else:
+        req = urllib.request.Request(LEIS[chave]["url"], headers={"User-Agent": "Mozilla/5.0 (estudo)"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            bruto = r.read()
+        m = re.search(rb"charset=[\"']?([\w-]+)", bruto[:3000])
+        h = bruto.decode((m.group(1).decode() if m else "latin-1"), "ignore")
+    arts = artigos(limpar_html(h))
+    if len(arts) < 5:
+        raise ValueError(f"lei {chave}: só achei {len(arts)} artigos")
+    ordem = LEIS[chave]["arts"]
+    if ordem:
+        lista = [[str(n), arts[str(n)]] for n in ordem if str(n) in arts]
+    else:
+        lista = sorted(([k, v] for k, v in arts.items()), key=lambda kv: (int(re.match(r"\d+", kv[0]).group()), kv[0]))
+    lista = [kv for kv in lista if not re.search(r"^\S+\s*\.?\s*\(?revogad", kv[1][len("Art. "):][:40], re.I)]
+    salvar(f"leis/{chave}.json", {"fonte": LEIS[chave]["url"], "baixado": HOJE.isoformat(), "arts": lista})
+    return lista
+
+
+def lei(chave):
+    d = ler(f"leis/{chave}.json", None)
+    if d and d.get("arts"):
+        return d["arts"]
+    return baixar_lei(chave)
+
+
+def blocos_lei(lista):
+    """Junta artigos em blocos de ~PALAVRAS_POR_AUDIO; artigo longo (como o 5º) é dividido nos incisos."""
+    pedacos = []
+    for num, txt in lista:
+        linhas = txt.split("\n")
+        atual = []
+        for ln in linhas:
+            atual.append(ln)
+            if sum(len(x.split()) for x in atual) >= PALAVRAS_POR_AUDIO * 0.9:
+                pedacos.append([num, "\n".join(atual)]); atual = []
+        if atual:
+            pedacos.append([num, "\n".join(atual)])
+    blocos, atual, n = [], [], 0
+    for num, txt in pedacos:
+        w = len(txt.split())
+        if atual and n + w > PALAVRAS_POR_AUDIO:
+            blocos.append(atual); atual, n = [], 0
+        atual.append([num, txt]); n += w
+    if atual:
+        blocos.append(atual)
+    return blocos
+
+
+ROMANO = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+
+
+def romano(s):
+    t = 0
+    for i, c in enumerate(s):
+        v = ROMANO[c]
+        t += -v if i + 1 < len(s) and ROMANO[s[i + 1]] > v else v
+    return t
+
+
+def para_fala(txt):
+    txt = re.sub(r"(?m)^([IVXLC]+)\s*[-–—]\s*", lambda m: f"Inciso {romano(m.group(1))}: ", txt)
+    txt = re.sub(r"(?m)^([a-z])\)\s*", r"Alínea \1: ", txt)
+    txt = re.sub(r"§\s*(\d+)\s*[º°o]?", r"Parágrafo \1º", txt)
+    txt = re.sub(r"\bArt\.\s*(\d+)", r"Artigo \1", txt)
+    txt = re.sub(r"\bart\.\s*(\d+)", r"artigo \1", txt)
+    txt = txt.replace("Parágrafo único", "Parágrafo único:")
+    txt = re.sub(r"\binc\.\s*", "inciso ", txt)
+    return txt
+
+
+# ------------------------------------------------------------------ áudio
+def falar(texto, caminho):
+    """Gera o mp3. Tenta a voz neural (edge-tts) e, se falhar, a voz do Google (gTTS)."""
+    if LOCAL:
+        with open(caminho, "wb") as f:
+            f.write(b"ID3teste")
+        return "teste"
+    try:
+        import asyncio, edge_tts
+        asyncio.run(edge_tts.Communicate(texto, VOZ, rate="+0%").save(caminho))
+        if os.path.getsize(caminho) > 1000:
+            return "edge"
+    except Exception as e:
+        FALHAS.append(f"voz neural: {str(e)[:120]}")
+    try:
+        from gtts import gTTS
+        gTTS(texto, lang="pt", tld="com.br").save(caminho)
+        return "gtts"
+    except Exception as e:
+        FALHAS.append(f"voz do Google: {str(e)[:120]}")
+    return None
+
+
+def mandar_audio(est, titulo, texto, nome):
+    caminho = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), nome)
+    if not falar(texto, caminho):
+        return 0
+    minutos = max(1, round(len(texto.split()) / 150))
+    r = tg("sendAudio", {"chat_id": est["chat"], "title": titulo, "performer": "Estudo Concurso"}, ("audio", caminho, nome))
+    return minutos if r.get("ok") else 0
+
+
+def texto_revisao(est, idx):
+    ids = [k for k in est["erros"] if k in idx][:8]
+    if not ids:
+        return None
+    partes = ["Revisão das questões que você errou."]
+    for k in ids:
+        x = idx[k]
+        certa = x["op"][x["c"]]
+        if x["op"] == ["Certo", "Errado"]:
+            partes.append(f"{x['materia']}. A afirmação era: {x['enunciado']} Gabarito: {certa}. {x['exp']}")
+        else:
+            partes.append(f"{x['materia']}. A pergunta era: {x['enunciado']} Resposta certa: {certa}. {x['exp']}")
+    partes.append("Fim da revisão. Essas questões voltam no treino para você confirmar.")
+    return "\n\n".join(partes)
+
+
+def bloco_do_dia(est, chave):
+    try:
+        bl = blocos_lei(lei(chave))
+    except Exception as e:
+        FALHAS.append(f"lei seca ({LEIS[chave]['nome']}): {str(e)[:150]}")
+        return None, None
+    if not bl:
+        return None, None
+    i = est["lei"].get(chave, 0) % len(bl)
+    est["lei"][chave] = i + 1
+    arts = list(dict.fromkeys(a for a, _ in bl[i]))
+    if len(arts) == 1:
+        rot = f"art. {arts[0]}"
+    elif all(re.fullmatch(r"\d+", a) for a in arts) and [int(a) for a in arts] == list(range(int(arts[0]), int(arts[0]) + len(arts))):
+        rot = f"arts. {arts[0]} a {arts[-1]}"
+    else:
+        rot = "arts. " + ", ".join(arts[:-1]) + " e " + arts[-1]
+    fala = f"Lei seca. {LEIS[chave]['nome']}, {rot}. Leitura do texto oficial.\n\n" + "\n".join(para_fala(t) for _, t in bl[i])
+    return f"{LEIS[chave]['nome']}: {rot} ({i + 1}/{len(bl)})", fala
+
+
+def audios(est, idx, sentido):
+    res = ler("resumos.json", {"r": []})["r"]
+    if sentido == "ida":
+        r = res[est["resumo"] % len(res)] if res else None
+        est["resumo_dia"] = [HOJE.isoformat(), r["id"] if r else None]
+        est["resumo"] += 1
+    else:
+        rid = (est.get("resumo_dia") or [None, None])
+        r = next((x for x in res if x["id"] == rid[1]), None) if rid[0] == HOJE.isoformat() else (res[est["resumo"] % len(res)] if res else None)
+    plano = []
+    tit, fala = bloco_do_dia(est, "cf" if sentido == "ida" else "ctb")
+    tit2, fala2 = bloco_do_dia(est, "cf" if sentido == "ida" else "ctb")
+    rev = texto_revisao(est, idx)
+    if sentido == "ida":
+        if tit: plano.append(("⚖️ " + tit, fala))
+        if r: plano.append(("📘 " + r["titulo"], r["texto"]))
+        if rev: plano.append(("🔁 Revisão dos erros", rev))
+        if tit2 and tit2 != tit: plano.append(("⚖️ " + tit2, fala2))
+    else:
+        if rev: plano.append(("🔁 Revisão dos erros", rev))
+        if r: plano.append(("📘 " + r["titulo"] + " (de novo)", r["texto"]))
+        if tit: plano.append(("🚦 " + tit, fala))
+        if tit2 and tit2 != tit: plano.append(("🚦 " + tit2, fala2))
+    if not plano:
+        enviar(est, "⚠️ Não consegui montar os áudios de hoje. " + E("; ".join(FALHAS)[:300]))
+        return
+    cab = "🚗 <b>Áudios da ida</b>" if sentido == "ida" else "🏠 <b>Áudios da volta</b>"
+    total_min = sum(max(1, round(len(f.split()) / 150)) for _, f in plano)
+    enviar(est, f"{cab} · ~{total_min} min\nSó ouvir. Nada de tela dirigindo.\n\n" + "\n".join(f"{i}. {E(t)}" for i, (t, _) in enumerate(plano, 1))
+           + "\n\n<i>Dica: no Telegram dá para ouvir em 1,5x tocando na velocidade.</i>")
+    for i, (t, f) in enumerate(plano, 1):
+        mandar_audio(est, re.sub(r"^\W+\s*", "", t), f, f"estudo-{sentido}-{i}.mp3")
+
+
+# ------------------------------------------------------------------ principal
+def main():
+    modo = (sys.argv[1] if len(sys.argv) > 1 else "escuta").strip().lower()
+    est = estado()
+    b, idx = banco()
+    cmds = ler_updates(est, idx)
+    if not est["chat"]:
+        print("Ainda sem conversa: mande /start ao bot no Telegram e rode de novo.")
+        salvar("estado.json", est)
+        return 0
+    if modo == "inicio":
+        cmds = [c for c in cmds if c.lower().lstrip("/") != "start"]
+        enviar(est, "✅ <b>Robô de estudo conectado.</b>\n\n" + AJUDA)
+        tratar_comandos(est, cmds, b, idx)
+        treino(est, b, idx, 3, titulo="🎯 <b>Amostra</b>")
+    else:
+        tratar_comandos(est, cmds, b, idx)
+        if modo in ("ida", "volta") and not em_pausa(est):
+            audios(est, idx, modo)
+        elif modo == "noite" and not em_pausa(est):
+            if HOJE.weekday() == 6:
+                enviar(est, placar(est, idx))
+            treino(est, b, idx, 10)
+    if FALHAS:
+        print("FALHAS:", *FALHAS, sep="\n- ")
+        if modo != "escuta":
+            enviar(est, "🛠 <i>Aviso técnico:</i> " + E("; ".join(FALHAS)[:400]))
+    salvar("estado.json", est)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
