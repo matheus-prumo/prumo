@@ -1577,6 +1577,35 @@ tr.lt-g td{border-bottom:0;padding-top:14px}
 .bf-ck{flex-direction:row!important}
 .mdc label.small.bf-ck,label.small.bf-ck{display:flex!important;gap:8px}
 
+/* 11.11 Jornada do Pai */
+.jp-c h3{margin:0 0 6px}
+.jp-h{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line,#ece9e2)}
+.jp-h:first-of-type{border-top:0}
+.jp-e{font-size:19px;width:26px;text-align:center;flex:none}
+.jp-t{flex:1;font-size:14.5px;line-height:1.3;min-width:0}
+.jp-t small{display:block;color:var(--muted,#6b7480);font-size:12px;margin-top:2px}
+.jp-b{min-width:38px;height:34px;border-radius:10px;border:1px solid var(--line,#cfd5da);background:var(--card,#fff);color:inherit;font-size:15px;cursor:pointer;flex:none}
+.jp-b.ok{background:#2f4a3a;border-color:#2f4a3a;color:#fff}
+.jp-b.mi{background:#eef1e8;border-color:#b9c4a5;color:#3d4d2a}
+.jp-auto{font-size:11px;color:#3d4d2a;background:#eef1e8;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.jp-novo{font-size:11px;background:#fff3cd;color:#7a5a00;border-radius:6px;padding:2px 6px;font-weight:700}
+.jp-lock{font-size:12px;border:1px solid var(--line,#cfd5da);border-radius:9px;padding:4px 8px;white-space:nowrap}
+.jp-wk{display:flex;gap:4px}
+.jp-d{flex:1;text-align:center;font-size:11px;color:var(--muted,#6b7480)}
+.jp-d i{display:block;height:20px;border-radius:6px;background:#eceae4;margin-bottom:3px}
+.jp-d i.c{background:#4f5d3a}.jp-d i.m{background:#b9c4a5}.jp-d i.p{background:#dfe4d4}
+.jp-v{background:#f3f0e8;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;font-family:Georgia,"Times New Roman",serif;color:#2b2b2b}
+.jp-v small{display:block;font-family:inherit;font-family:system-ui,sans-serif;color:#4f5d3a;font-weight:700;font-size:11.5px;margin-top:4px}
+.jp-pq{font-style:italic;font-size:14px;margin:8px 0 6px}
+.jp-ta{width:100%;min-height:64px;border:1px solid var(--line,#cfd5da);border-radius:10px;padding:8px;font:inherit;font-size:14px;background:var(--card,#fff);color:inherit;margin-bottom:6px}
+.jp-q{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line,#ece9e2);font-size:14px}.jp-q b{color:#4f5d3a}
+.jp-fases{display:flex;gap:6px;margin:6px 0}
+.jp-f{flex:1;border:1px solid var(--line,#e3e1dc);border-radius:12px;padding:8px;font-size:12px;line-height:1.4;background:#faf9f6;color:#2b2b2b}
+.jp-f b{display:block;font-size:13px}.jp-f small{display:block;color:#6b7480;margin-top:4px}
+.jp-f.on{border:2px solid #4f5d3a;background:#f3f5ee}.jp-f.off{opacity:.6}.jp-f.feito{background:#eef1e8}
+.jp-ok{margin-top:10px;background:#eef1e8;border-radius:10px;padding:10px;font-size:14px}
+.jp-pux{display:flex;gap:6px;flex-wrap:wrap}
+@media (prefers-color-scheme: dark){.jp-v,.jp-f{background:#2a2d2a;color:#e8e6df}.jp-f.on{background:#2f3a2a}.jp-d i{background:#3a3c3a}}
 </style>
 </head>
 <body>
@@ -4497,7 +4526,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.10';
+const APP_VERSAO = '11.11';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13595,6 +13624,7 @@ CEL_NOVIDADES['11.7'] = ['🧭 Embaixo do título: a área e o caminho de onde v
 CEL_NOVIDADES['11.8'] = ['💰 Contas a pagar: quanto sobra depois das contas até o fim do mês', '📆 As contas a pagar em blocos: atrasadas, hoje, 7 dias, 30 dias e mais tarde', '🍩 Rosca por categoria: toque na fatia para filtrar (Contas e Onde mais gastou)', '💳 Parcelamentos: quanto falta, quando termina e quando o orçamento folga', '📈 Card de Investimentos no Início'];
 CEL_NOVIDADES['11.9'] = ['🎩 Lições do Buffett (Investimentos › Aprender)', '🎯 Mesa: antes de comprar, escreva como o negócio ganha dinheiro', '🐑 Alerta de manada quando algo subiu demais em pouco tempo', '⏳ Antes de vender: o motivo e 24 h de espera; na Carteira, há quanto tempo você tem cada ativo', '✉️ Carta anual da família (Revisão do mês)'];
 CEL_NOVIDADES['11.10'] = ['🔎 Explorar a lista: adicionar ação ou FII pelo código volta a funcionar (usa os dados do robô)'];
+CEL_NOVIDADES['11.11'] = ['👨‍👧 Jornada do Pai: os 9 hábitos do Desafio do Pai em 3 fases, em Ritmo › Matheus › Pai e marido', '📖 Estudo da semana (Liderar servindo) e a conversa do mês com a Helen', '🏠 Cartão no Início e busca por "pai" ou "jornada"'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -16310,6 +16340,169 @@ function xaRobo(tipo, t) { const R = roboCache(); if (!R) return null; const a =
   const faltam = campos.filter((k) => e[k] == null).length;
   const tem = campos.filter((k) => e[k] != null).length; if (tem && !e.em) { e.em = hoje(); e.auto = true; }
   return { n: Math.max((r?.n || 0) + n, tem), faltam: r ? Math.min(r.faltam, faltam) : faltam }; }; }
+
+/* =================== 11.11: Jornada do Pai (Ritmo › Matheus › Pai e marido) =================== */
+const JP_H = [
+  { k: 'biblia', ic: '📖', t: 'Bíblia antes do celular', f: 1, sem: 5, min: '1 versículo antes de desbloquear', comp: '1 capítulo e uma oração', ref: 'Sl 5:3 · Mc 1:35 · Lm 3:22-23', v: 'De manhã, antes de qualquer outra voz, falar com Deus e ouvir a Palavra.' },
+  { k: 'tela', ic: '📵', t: 'Sem celular 1h antes de dormir', f: 1, sem: 5, hab: 'tela', min: '30 min e o celular carregando fora do quarto', comp: '1 hora sem tela, para a família, a leitura ou a oração', ref: 'Ef 5:15-16 · Sl 101:3 · Fp 4:8', v: 'Remir o tempo e guardar o coração, justamente na hora em que o cansaço baixa a guarda.' },
+  { k: 'sono', ic: '😴', t: 'Dormir 7 horas', f: 1, sem: 5, hab: 'sono', min: '6 horas, com horário fixo para deitar', comp: '7 horas ou mais', ref: 'Sl 127:2 · Sl 4:8 · Mc 6:31', v: 'Dormir é confiar: Deus dá o sono aos que ama, e o trabalho ansioso não acrescenta nada.' },
+  { k: 'esposa', ic: '💍', t: 'Tempo com a esposa', f: 2, sem: 1, mes: true, min: '15 minutos de conversa sem tela na semana', comp: 'uma noite planejada por você no mês', ref: 'Ec 9:9 · Ef 5:28-29 · 1Pe 3:7', v: 'Amar a esposa como o próprio corpo é nutrir e cuidar: tempo planejado, não o que sobra.' },
+  { k: 'filhos', ic: '🙏', t: 'Oração e leitura com os filhos', f: 2, sem: 5, min: '1 versículo e uma oração curta na hora de dormir', comp: 'uma história bíblica e a oração de cada um', ref: 'Dt 6:6-7 · Ef 6:4 · 2Tm 3:15', v: 'A fé passa em casa: sentado, andando, ao deitar e ao levantar.' },
+  { k: 'culto', ic: '🕯', t: 'Culto doméstico', f: 2, sem: 1, alvo: 3, min: '1 vez na semana, 10 minutos', comp: '3 vezes na semana: cântico, leitura e oração', ref: 'Js 24:15 · Gn 18:19 · Sl 127:1', v: 'Eu e a minha casa serviremos ao Senhor. Se a fé depende só do domingo, a missão foi terceirizada.' },
+  { k: 'treino', ic: '🏃', t: 'Cuidar do corpo', f: 3, sem: 2, alvo: 4, treino: true, min: '2 treinos na semana', comp: '4 a 5 treinos na semana', ref: '1Tm 4:8 · 1Co 6:19-20 · 1Co 9:25-27', v: 'O exercício tem proveito, e a piedade tem para tudo: o treino tem lugar, só não o primeiro.' },
+  { k: 'ler', ic: '📚', t: 'Ler um pouco todo dia', f: 3, sem: 5, hab: 'ler', min: '2 páginas', comp: '10 páginas', ref: 'Pv 18:15 · Pv 1:5 · 2Tm 4:13', v: 'O coração do sábio busca conhecimento. Dez páginas por dia são mais de 3.600 num ano.' },
+  { k: 'cafe', ic: '☕', t: 'Café com outros pais', f: 3, sem: 1, mes: true, min: 'uma mensagem honesta a um amigo pai na semana', comp: 'um café presencial no mês', ref: 'Pv 27:17 · Ec 4:9-12 · Hb 10:24-25', v: 'Ferro com ferro se afia. Ninguém mantém hábitos de anos sozinho.' }
+];
+const JP_FASES = { 1: ['Fundação', 'meses 1 a 3'], 2: ['A casa', 'meses 4 a 6'], 3: ['Corpo e mente', 'meses 7 a 12'], 4: ['Manutenção', 'depois de 12 meses'] };
+const JP_ESTUDO = [
+  ['Liderar é servir', 'Mc 10:42-45 · Jo 13:1-17 · Ef 5:25 · 1Pe 3:7', 'Jesus inverteu a lógica do mundo: quem quer ser grande serve. Ele lavou os pés dos discípulos e disse que era exemplo. A medida da liderança do marido é o quanto ele se entrega, não o quanto manda.', 'Em que tarefa da casa eu ainda me comporto como visita?'],
+  ['Graça antes de metas', 'Ef 2:8-10 · Mt 6:1-6 · Mt 11:28-30', 'Somos salvos pela graça, não pelas obras, e por isso fomos criados para boas obras. O hábito é resposta à graça, não pagamento por ela. E fidelidade no secreto vale mais que estética para a plateia.', 'Quando falho num hábito, eu volto para Deus ou me escondo dele?'],
+  ['Constância: o pouco, todo dia, por anos', 'Zc 4:10 · Lc 16:10 · Gl 6:9 · Pv 13:11 · Pv 24:16', 'Deus não despreza os pequenos começos. Quem é fiel no pouco é fiel no muito. O que se ajunta aos poucos cresce, no dinheiro e nos hábitos. O justo cai sete vezes e se levanta.', 'Que hábito eu já tentei várias vezes e abandonei? O que fez ele cair?'],
+  ...JP_H.map((h) => [`${h.ic} ${h.t}`, h.ref, h.v, { biblia: 'O que hoje recebe a minha primeira atenção do dia?', tela: 'O que o celular me oferece à noite que eu deveria buscar em outro lugar?', sono: 'Durmo pouco por necessidade real ou por não confiar o dia a Deus?', esposa: 'Minha esposa se sente escolhida ou só encaixada na minha agenda?', filhos: 'Se meus filhos descrevessem Deus só pelo que veem em mim à noite, o que diriam?', culto: 'O que impede o culto doméstico na minha casa: tempo, vergonha ou falta de plano?', treino: 'Eu treino para servir melhor a minha casa ou para ser visto?', ler: 'Que livro, lido devagar este ano, mais me ajudaria como marido e pai?', cafe: 'Quem hoje sabe das minhas lutas de verdade, além da minha esposa?' }[h.k]]),
+  ['O plano de longo prazo', 'Lc 14:28-30 · Pv 21:5 · Hb 12:11', 'Antes de construir, calcular o custo. Três fases de três meses, sem pressa: só se avança quando a versão mínima foi cumprida em 3 de cada 4 semanas. Repetir uma fase não é fracasso.', 'Qual dos hábitos da próxima fase mais me assusta, e por quê?'],
+  ['A conversa mensal com a esposa', '1Pe 3:7 · Pv 27:17 · Mt 13:31-33', 'Liderar servindo é prestar contas a quem mais sente o efeito dos seus hábitos. Uma vez por mês, 20 minutos, junto com a revisão do Prumo.', 'Que pergunta da conversa mensal eu tenho mais medo de ouvir a resposta?']
+];
+const JP_CONVERSA = ['O que você percebeu de diferente em mim e na casa neste mês?', 'Em que eu ajudei de verdade, e em que ainda falto?', 'Qual hábito está pesando e pode ir para a versão mínima?', 'Como posso servir você melhor no mês que vem?', 'Pelo que vamos agradecer juntos?'];
+
+const jpCfg = () => riGet('jp-cfg');
+const jpMarks = (d) => (riGet(`jp-${d}`) || {}).m || {};
+function jpAtivos(c = jpCfg()) { if (!c) return []; return JP_H.filter((h) => h.f <= Math.min(c.fase, 3) || (c.extras || []).includes(h.k)); }
+function jpStatus(h, d) {
+  const m = jpMarks(d)[h.k]; if (m) return m;
+  try { if (h.hab && autoHab('mat', d).has(h.hab)) return 'c'; if (h.treino && treinosEntre('mat', d, d) > 0) return 'c'; } catch (e) { /* */ }
+  return null;
+}
+function jpMarcar(k, tipo, d = hoje()) {
+  const h = JP_H.find((x) => x.k === k); const id = `jp-${d}`; const m = { ...jpMarks(d) };
+  const atual = jpStatus(h, d);
+  if (tipo === 'c' && h.hab && !m[k]) { try { toggleHab('mat', h.hab, d); return; } catch (e) { /* segue */ } }
+  if (atual === tipo && m[k]) delete m[k]; else m[k] = tipo;
+  riSet({ id, p: 'mat', tipo: 'jp', data: d, m });
+}
+function jpSemana(h, seg, desde) {
+  let n = 0, disp = 0;
+  for (let i = 0; i < 7; i++) { const d = addDias(seg, i); if (d > hoje() || d < desde) continue; disp++; if (jpStatus(h, d)) n++; }
+  const pede = disp >= 7 ? h.sem : Math.ceil(h.sem * disp / 7);
+  return { n, disp, ok: disp > 0 && n >= pede, pede };
+}
+function jpSemanaOk(seg, c = jpCfg()) { const A = jpAtivos(c); if (!A.length) return false; return A.every((h) => jpSemana(h, seg, c.faseIni).ok); }
+function jpHistorico(c = jpCfg()) { // semanas completas desde o início da fase
+  const out = []; let s = segunda(c.faseIni); const atual = segunda();
+  while (s < atual && out.length < 60) { out.push({ seg: s, ok: jpSemanaOk(s, c) }); s = addDias(s, 7); }
+  return out;
+}
+function jpPodeAvancar(c = jpCfg()) { const H = jpHistorico(c); if (H.length < 4 || c.fase >= 4) return false; return H.slice(-4).filter((x) => x.ok).length >= 3; }
+function jpPodePuxar(c = jpCfg()) { const H = jpHistorico(c); return c.fase < 3 && H.length >= 2 && H.slice(-2).every((x) => x.ok); }
+const jpSemanaNum = (c = jpCfg()) => Math.max(1, Math.floor((new Date(segunda() + 'T12:00') - new Date(segunda(c.inicio) + 'T12:00')) / (7 * 86400000)) + 1);
+
+function jpLinha(h, d = hoje(), curto = false) {
+  const s = jpStatus(h, d); const W = jpSemana(h, segunda(d), jpCfg().faseIni);
+  const auto = !jpMarks(d)[h.k] && s ? (h.hab ? 'vem do Ritmo' : h.treino ? 'vem do Treino' : '') : '';
+  const sub = curto ? (h.sem < 5 ? `esta semana: ${W.n} de ${h.alvo || h.sem}` : '') : `mínima: ${h.min} · completa: ${h.comp}${h.sem < 5 ? ` · esta semana: ${W.n} de ${h.alvo || h.sem}` : ''}`;
+  return `<div class="jp-h"><span class="jp-e">${h.ic}</span><span class="jp-t">${esc(h.t)}${auto ? `<span class="jp-auto">${auto}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}</span>
+    <button class="jp-b ${s === 'c' ? 'ok' : ''}" data-jp="c:${h.k}" title="Versão completa">✓</button><button class="jp-b ${s === 'm' ? 'mi' : ''}" data-jp="m:${h.k}" title="Versão mínima (dia ruim)">½</button></div>`;
+}
+function jpSemanaBarra(c) {
+  const seg = segunda(); const A = jpAtivos(c);
+  return `<div class="jp-wk">${DIAS_C.map((_, i) => { const d = addDias(seg, i); const st = A.map((h) => jpStatus(h, d)); const daily = A.filter((h) => h.sem >= 5); const nd = daily.filter((h) => jpStatus(h, d)).length;
+    const cls = d > hoje() || d < c.faseIni ? '' : daily.length && nd === daily.length ? (st.includes('m') ? 'm' : 'c') : nd ? 'p' : ''; return `<div class="jp-d"><i class="${cls}"></i>${DIAS_C[(i + 1) % 7].toLowerCase()}</div>`; }).join('')}</div>`;
+}
+
+function jpComecar() {
+  const c = jpCfg(); if (c) return;
+  riSet({ id: 'jp-cfg', p: 'mat', tipo: 'jpcfg', inicio: hoje(), fase: 1, faseIni: hoje(), extras: [] });
+  toast('👨‍👧 Jornada começada: fase 1, três hábitos. Sem pressa.');
+}
+
+function rtPai() {
+  const c = jpCfg();
+  if (!c) return `<div class="card jp-c"><h3>👨‍👧 Jornada do Pai</h3><p class="muted">Os 9 hábitos do "Desafio do Pai", para meses e anos, não para um mês. Três fases de três hábitos; só se avança quando a versão mínima foi cumprida em 3 de cada 4 semanas.</p>
+    <div class="jp-fases">${[1, 2, 3].map((f) => `<div class="jp-f"><b>${f} · ${JP_FASES[f][0]}</b>${JP_H.filter((h) => h.f === f).map((h) => `${h.ic} ${esc(h.t)}`).join('<br>')}<small>${JP_FASES[f][1]}</small></div>`).join('')}</div>
+    <p class="small muted">Sono, sem tela, leitura e treino marcam sozinhos quando você já marca no Ritmo e no Treino.</p><button class="btn primary" data-jp="comecar">Começar pela fase 1</button></div>${jpEstudoCard(null)}`;
+  const H = jpHistorico(c); const okN = H.slice(-4).filter((x) => x.ok).length; const prox = c.fase < 4 ? c.fase + 1 : null;
+  const proximos = JP_H.filter((h) => h.f > c.fase && !(c.extras || []).includes(h.k));
+  const ym = hoje().slice(0, 7); const conv = riGet(`jpc-${ym}`);
+  return `<div class="card jp-c"><div class="row-between"><h3>Fase ${c.fase} · ${JP_FASES[c.fase][0]}</h3><span class="small muted">semana ${jpSemanaNum(c)} da jornada</span></div>
+      <p class="small muted" style="margin:0 0 6px">${JP_FASES[c.fase][1]} · fase começou em ${dmy(c.faseIni)}</p>
+      ${jpAtivos(c).map((h) => jpLinha(h)).join('')}
+      <p class="small" style="margin:10px 0 4px"><b>Esta semana</b> <span class="muted">(${prox ? `3 de 4 semanas na mínima liberam a fase ${prox}` : 'manutenção: revise a cada 3 meses'})</span></p>${jpSemanaBarra(c)}
+      <p class="small muted" style="margin:6px 0 0">${H.length ? `Últimas semanas que valeram: <b>${okN} de ${Math.min(4, H.length)}</b>${H.length >= 4 && okN >= 3 ? ' ✓' : ''} · ` : ''}Falhou ontem? Hoje é dia de voltar. Nada zera.</p>
+      ${jpPodeAvancar(c) ? `<div class="jp-ok">🎉 Fase ${c.fase} firme. Pronto para ${prox === 4 ? 'a manutenção' : `a fase ${prox} · ${JP_FASES[prox][0]}`}? <button class="btn sm primary" data-jp="avancar">Começar</button></div>` : ''}</div>
+    ${proximos.length ? `<div class="card jp-c"><h3>Próximas fases</h3>${[2, 3].filter((f) => f > c.fase).map((f) => `<div class="jp-h"><span class="jp-e">${f === 2 ? '🏠' : '🏃'}</span><span class="jp-t">Fase ${f} · ${JP_FASES[f][0]}<small>${proximos.filter((h) => h.f === f).map((h) => esc(h.t.toLowerCase())).join(' · ')}</small></span><span class="jp-lock">🔒 ${JP_FASES[f][1].replace('meses ', 'mês ').split(' a ')[0]}</span></div>`).join('')}
+      ${jpPodePuxar(c) ? `<p class="small" style="margin:8px 0 4px">Duas semanas firmes: pode puxar <b>um</b> hábito da próxima fase.</p><div class="jp-pux">${proximos.filter((h) => h.f === c.fase + 1).map((h) => `<button class="btn sm" data-jp="puxar:${h.k}">${h.ic} ${esc(h.t)}</button>`).join('')}</div>` : '<p class="small muted" style="margin:8px 0 0">Quer adiantar? Depois de 2 semanas firmes dá para puxar um hábito por vez.</p>'}</div>` : ''}
+    ${jpEstudoCard(c)}
+    <div class="card jp-c"><div class="row-between"><h3>💬 Conversa do mês com a Helen</h3>${conv ? '<span class="jp-auto">feita ✓</span>' : ''}</div><p class="small muted" style="margin:0 0 6px">20 minutos, de preferência junto com a revisão do Prumo.</p>
+      ${JP_CONVERSA.map((q, i) => `<div class="jp-q"><b>${i + 1}</b>${esc(q)}</div>`).join('')}
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm ${conv ? '' : 'primary'}" data-jp="conversa">${conv ? '✓ Fizemos a conversa' : 'Fizemos a conversa'}</button><button class="btn sm" data-jp="ics">🔔 Lembrete todo 1º domingo</button></div></div>
+    <div class="card jp-c"><h3>🗺 O caminho e as regras</h3>
+      <div class="jp-fases">${[1, 2, 3, 4].map((f) => `<div class="jp-f ${f === c.fase ? 'on' : f > c.fase ? 'off' : 'feito'}"><b>${f} · ${JP_FASES[f][0]}</b>${f < 4 ? JP_H.filter((h) => h.f === f).map((h) => h.ic).join(' ') : 'os nove'}<small>${JP_FASES[f][1]}${f === c.fase ? ' · agora' : f < c.fase ? ' · ✓' : ''}</small></div>`).join('')}</div>
+      <p class="small muted" style="margin:8px 0 0">Falhou um dia, volte no seguinte · dia ruim vale a mínima · sem plateia · nada zera. O estudo completo está no PDF "Liderar servindo".</p>
+      <button class="btn sm" style="margin-top:8px" data-jp="reiniciar">Recomeçar a jornada</button></div>`;
+}
+function jpEstudoCard(c) {
+  const n = c ? Math.min(jpSemanaNum(c), JP_ESTUDO.length) : 1; const [tit, ref, txt, q] = JP_ESTUDO[n - 1]; const r = riGet(`jpe-${n}`) || {};
+  return `<div class="card jp-c"><div class="row-between"><h3>📖 Estudo · semana ${n} de ${JP_ESTUDO.length}</h3>${r.lido ? '<span class="jp-auto">lido ✓</span>' : ''}</div><p class="small muted" style="margin:0 0 6px">Liderar servindo · <b>${esc(tit)}</b></p>
+    <div class="jp-v">${esc(txt)}<small>Leia na sua Bíblia: ${esc(ref)}</small></div><p class="jp-pq">${esc(q)}</p>
+    <textarea class="jp-ta" data-jp-resp="${n}" placeholder="Escreva aqui (fica só no seu Prumo)…">${esc(r.resp || '')}</textarea>
+    <button class="btn sm ${r.lido ? '' : 'primary'}" data-jp="lido:${n}" ${c ? '' : 'disabled'}>${r.lido ? '✓ Li e respondi' : 'Li e respondi'}</button></div>`;
+}
+
+/* Ritmo › Matheus ganha a aba "Pai e marido" */
+{ const _rr = renderRitmo; renderRitmo = function (p) {
+  if (p !== 'mat') return _rr.apply(this, arguments);
+  if (subAtual('mat', 'hoje') === 'pai') { const el = $('#tab-mat'); ui.sub.mat = 'hoje'; try { _rr.call(this, 'mat'); } finally { ui.sub.mat = 'pai'; }
+    const sn = el.querySelector('.subnav'); el.innerHTML = (sn ? sn.outerHTML : '') + rtPai(); jpSubnav(el); return; }
+  _rr.apply(this, arguments); jpSubnav($('#tab-mat'));
+}; }
+function jpSubnav(el) {
+  const sn = el && el.querySelector('.subnav'); if (!sn || sn.querySelector('[data-sub="mat:pai"]')) return;
+  const b = document.createElement('button'); b.dataset.sub = 'mat:pai'; b.textContent = '👨‍👧 Pai e marido'; if (subAtual('mat', 'hoje') === 'pai') { sn.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }
+  const ref = sn.querySelector('[data-sub="mat:delegar"]'); sn.insertBefore(b, ref || null);
+}
+
+/* Início: cartão "Jornada do Pai · hoje" */
+function iniJornada() {
+  if (typeof CEL_PERFIL !== 'undefined' && CEL_PERFIL === 'hel') return ''; // só no celular do Matheus
+  const c = jpCfg();
+  if (!c) return `<div class="card cel-c jp-c"><div class="cel-c-h"><h3>👨‍👧 Jornada do Pai</h3><span class="jp-novo">NOVO</span></div><p class="small muted" style="margin:0 0 8px">9 hábitos do "Desafio do Pai", em fases, para o longo prazo.</p><button class="btn sm primary" data-jp="abrir">Conhecer e começar →</button></div>`;
+  const A = jpAtivos(c).filter((h) => h.sem >= 5 || !jpSemana(h, segunda(), c.faseIni).ok); const h0 = jpAtivos(c)[(new Date().getDate()) % jpAtivos(c).length];
+  return `<div class="card cel-c jp-c"><div class="cel-c-h"><h3>👨‍👧 Jornada do Pai · hoje</h3><small class="muted">fase ${c.fase} · semana ${jpSemanaNum(c)}</small></div>
+    ${A.map((h) => jpLinha(h, hoje(), true)).join('')}
+    <div class="jp-v" style="margin-top:8px">${esc(h0.v)}<small>${esc(h0.ref)}</small></div>
+    <button class="btn sm" style="margin-top:8px" data-jp="abrir">Abrir a Jornada →</button></div>`;
+}
+if (typeof INI_BLOCOS !== 'undefined') { INI_BLOCOS.push(['jornada', 'Jornada do Pai']); INI_EXTRA.jornada = iniJornada; }
+
+/* ações */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-jp]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const [a, k] = b.dataset.jp.split(':');
+  if (a === 'abrir') { ui.sub.mat = 'pai'; return setTab('mat'); }
+  if (a === 'comecar') { jpComecar(); return renderAll(); }
+  if (a === 'c' || a === 'm') { if (!jpCfg()) jpComecar(); jpMarcar(k, a); return renderAll(); }
+  const c = jpCfg(); if (!c) return;
+  if (a === 'avancar') { if (!jpPodeAvancar(c)) return; const f = Math.min(4, c.fase + 1); riSet({ ...c, fase: f, faseIni: hoje(), extras: (c.extras || []).filter((x) => JP_H.find((h) => h.k === x).f > f) }); toast(f === 4 ? '🎉 Manutenção: os nove hábitos, na versão que couber.' : `🎉 Fase ${f} · ${JP_FASES[f][0]}. Bem-vindo.`); return renderAll(); }
+  if (a === 'puxar') { if (!jpPodePuxar(c) || (c.extras || []).some((x) => JP_H.find((h) => h.k === x).f === c.fase + 1)) return toast('Um hábito por vez: firme este antes de puxar outro.'); riSet({ ...c, extras: [...(c.extras || []), k] }); toast('Hábito puxado. Sem pressa.'); return renderAll(); }
+  if (a === 'lido') { const ta = document.querySelector(`[data-jp-resp="${k}"]`); const r = riGet(`jpe-${k}`) || {}; riSet({ id: `jpe-${k}`, p: 'mat', tipo: 'jpe', n: +k, resp: ta ? ta.value : r.resp || '', lido: ta && ta.value !== (r.resp || '') ? true : !r.lido, data: hoje() }); return renderAll(); }
+  if (a === 'conversa') { const id = `jpc-${hoje().slice(0, 7)}`; if (riGet(id)) { if (confirm('Desmarcar a conversa deste mês?')) riDel(id); } else { riSet({ id, p: 'mat', tipo: 'jpc', data: hoje(), feito: true }); toast('💬 Conversa do mês feita.'); } return renderAll(); }
+  if (a === 'ics') return jpIcs();
+  if (a === 'reiniciar') { if (confirm('Recomeçar a jornada do zero, na fase 1? As marcações antigas ficam guardadas.')) { riDel('jp-cfg'); jpComecar(); renderAll(); } }
+}, true);
+document.addEventListener('input', (e) => { const t = e.target.closest('[data-jp-resp]'); if (!t) return; clearTimeout(t._jp); t._jp = setTimeout(() => { const n = t.dataset.jpResp; const r = riGet(`jpe-${n}`) || {}; riSet({ id: `jpe-${n}`, p: 'mat', tipo: 'jpe', n: +n, resp: t.value, lido: !!r.lido, data: hoje() }); }, 800); });
+function jpIcs() {
+  const d = hoje().replace(/-/g, ''); const z = (s) => s.replace(/[,;]/g, (c) => '\\' + c);
+  const t = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Prumo//Jornada//PT', 'BEGIN:VEVENT', `UID:prumo-jornada-conversa-${d}@prumo`, `DTSTAMP:${d}T120000Z`, `DTSTART;TZID=America/Sao_Paulo:${d}T200000`, `DTEND;TZID=America/Sao_Paulo:${d}T202000`, 'RRULE:FREQ=MONTHLY;BYDAY=1SU', `SUMMARY:${z('💬 Conversa do mês com a Helen (Prumo)')}`, `DESCRIPTION:${z('20 minutos · Ritmo › Matheus › Pai e marido')}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Conversa do mês', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/calendar' })); a.download = 'prumo-conversa-do-mes.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Abra o arquivo para pôr no calendário: todo 1º domingo às 20h.');
+}
+
+/* busca e ajuda */
+{ const _fb2 = fonteBusca; fonteBusca = function (q) { const out = _fb2.apply(this, arguments); const t = semAcento(String(q || '').trim()); if (t.length < 3) return out;
+  if (/pai|jornada|desafio|esposa|marido|lider|filho|culto|devoc|servir|estudo/.test(t)) {
+    const ex = [{ g: 'Ir para', ic: '👨‍👧', t: 'Jornada do Pai', d: 'Ritmo › Matheus › Pai e marido', go: () => { ui.sub.mat = 'pai'; setTab('mat'); } }, { g: 'Ir para', ic: '📖', t: 'Estudo: Liderar servindo', d: 'Ritmo › Matheus › Pai e marido', go: () => { ui.sub.mat = 'pai'; setTab('mat'); } }];
+    const k = out.findIndex((x) => x.g === 'Ir para'); out.splice(k < 0 ? 0 : k, 0, ...ex); }
+  return out; }; }
+if (typeof AJUDA !== 'undefined' && Array.isArray(AJUDA.mat) && Array.isArray(AJUDA.mat[2])) AJUDA.mat[2].push('👨‍👧 Pai e marido: a Jornada do Pai, 9 hábitos em 3 fases, com estudo da semana e a conversa do mês com a Helen.');
 
 /* ---------- início ---------- */
 (async function boot() {
