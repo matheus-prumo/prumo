@@ -1606,6 +1606,10 @@ tr.lt-g td{border-bottom:0;padding-top:14px}
 .jp-ok{margin-top:10px;background:#eef1e8;border-radius:10px;padding:10px;font-size:14px}
 .jp-pux{display:flex;gap:6px;flex-wrap:wrap}
 @media (prefers-color-scheme: dark){.jp-v,.jp-f{background:#2a2d2a;color:#e8e6df}.jp-f.on{background:#2f3a2a}.jp-d i{background:#3a3c3a}}
+/* 11.12 resumo no Telegram */
+.rs-f{display:flex;gap:8px;margin:0 0 8px}.rs-f input{flex:1;min-width:0}
+.rs-ck{display:flex!important;gap:8px;align-items:center}
+.rs-prev{white-space:pre-wrap;font-size:12.5px;background:var(--bg2,#f4f2ee);border-radius:10px;padding:10px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -4526,7 +4530,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.11';
+const APP_VERSAO = '11.12';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13625,6 +13629,7 @@ CEL_NOVIDADES['11.8'] = ['💰 Contas a pagar: quanto sobra depois das contas at
 CEL_NOVIDADES['11.9'] = ['🎩 Lições do Buffett (Investimentos › Aprender)', '🎯 Mesa: antes de comprar, escreva como o negócio ganha dinheiro', '🐑 Alerta de manada quando algo subiu demais em pouco tempo', '⏳ Antes de vender: o motivo e 24 h de espera; na Carteira, há quanto tempo você tem cada ativo', '✉️ Carta anual da família (Revisão do mês)'];
 CEL_NOVIDADES['11.10'] = ['🔎 Explorar a lista: adicionar ação ou FII pelo código volta a funcionar (usa os dados do robô)'];
 CEL_NOVIDADES['11.11'] = ['👨‍👧 Jornada do Pai: os 9 hábitos do Desafio do Pai em 3 fases, em Ritmo › Matheus › Pai e marido', '📖 Estudo da semana (Liderar servindo) e a conversa do mês com a Helen', '🏠 Cartão no Início e busca por "pai" ou "jornada"'];
+CEL_NOVIDADES['11.12'] = ['📨 Resumo da carteira no Telegram, enviado pelo Prumo (Investimentos › Alertas): a carteira não passa pelo GitHub'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -16503,6 +16508,62 @@ function jpIcs() {
     const k = out.findIndex((x) => x.g === 'Ir para'); out.splice(k < 0 ? 0 : k, 0, ...ex); }
   return out; }; }
 if (typeof AJUDA !== 'undefined' && Array.isArray(AJUDA.mat) && Array.isArray(AJUDA.mat[2])) AJUDA.mat[2].push('👨‍👧 Pai e marido: a Jornada do Pai, 9 hábitos em 3 fases, com estudo da semana e a conversa do mês com a Helen.');
+
+/* =================== 11.12: resumo da carteira no Telegram (pelo porteiro, sem passar pelo GitHub) =================== */
+const RS_URL = 'https://prumo-porteiro.mgl17042019.workers.dev';
+const rsCfg = () => ({ url: lsGet('rs-url') || RS_URL, senha: lsGet('rs-senha') || '', auto: lsGet('rs-auto') === '1', ult: +(lsGet('rs-ult') || 0) });
+function rsTexto() {
+  const T = investTotal(); const m = ymOf(hoje()); const X = rvDados(m); const I = garantirInvest();
+  const M = (I.movs || []).filter((x) => x.tipo === 'provento' && x.data >= addDias(hoje(), -365)); const p12 = r2(soma(M, 'valor'));
+  let ag = []; try { ag = prAgenda().filter((p) => p.total && (p.pag || p.com) <= addDias(hoje(), 30)); } catch (e) { /* sem agenda */ }
+  const L = T.lista.map((x) => ({ t: x.a.ticker || x.a.nome, at: x.atual, g: x.ganho, pc: x.atual - x.ganho > 0 ? x.ganho / (x.atual - x.ganho) * 100 : null })).filter((x) => x.pc != null);
+  const mel = [...L].sort((a, b) => b.pc - a.pc).slice(0, 2).filter((x) => x.pc > 0.05); const pio = [...L].sort((a, b) => a.pc - b.pc).slice(0, 2).filter((x) => x.pc < 0);
+  const e = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const pctS = (v) => `${v >= 0 ? '+' : '−'}${rdN(Math.abs(v), 1)}%`;
+  const linhas = [
+    `<b>📊 Prumo · sua carteira em ${dmy(hoje()).slice(0, 5)}</b>`,
+    `Investido: <b>${fmt0(T.atual)}</b>` + (X.rend != null ? ` · no mês ${X.rend >= 0 ? '+' : '−'} ${fmt0(Math.abs(X.rend))}` : ''),
+    `Aporte de ${MESES[+m.slice(5, 7) - 1].toLowerCase()}: ${fmt0(X.ap)}` + (X.plano ? ` de ${fmt0(X.plano)} ${X.ap >= X.plano ? '✔' : ''}` : ''),
+    `Proventos em 12 meses: ${fmt0(p12)} (≈ ${fmt0(p12 / 12)} por mês)`,
+    ag.length ? `Próximos 30 dias: ${fmt0(soma(ag, 'total'))} em proventos (${ag.slice(0, 4).map((p) => e(p.t)).join(', ')})` : '',
+    mel.length ? `Melhores desde a compra: ${mel.map((x) => `${e(x.t)} ${pctS(x.pc)}`).join(' · ')}` : '',
+    pio.length ? `Piores: ${pio.map((x) => `${e(x.t)} ${pctS(x.pc)}`).join(' · ')}` : '',
+    X.crPct != null ? `Cripto: ${rdN(X.crPct, 2)}% do patrimônio ${X.crPct <= 1 ? '✔' : '⚠️ acima do limite de 1%'}` : '',
+    X.pend ? `🎯 ${X.pend} ${X.pend === 1 ? 'decisão' : 'decisões'} da Mesa para rever` : '',
+    '', '<i>Enviado pelo Prumo direto ao Telegram: a carteira não passa pelo GitHub.</i>'];
+  return linhas.filter((x, i) => x !== '' || i === linhas.length - 2).join('\n');
+}
+async function rsEnviar(auto = false) {
+  const c = rsCfg(); if (!c.senha) { if (!auto) toast('Guarde a senha do porteiro neste aparelho primeiro.'); return false; }
+  try {
+    const r = await fetch(c.url.replace(/\/+$/, '') + '/enviar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chave: c.senha, texto: rsTexto() }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) { lsSet('rs-ult', String(Date.now())); if (!auto) toast('📨 Resumo enviado ao Telegram.'); renderAll(); return true; }
+    if (!auto) toast(j.erro === 'senha' ? 'Senha do porteiro errada.' : `Não consegui enviar (${j.erro || r.status}). Atualize o porteiro na Cloudflare.`, 6000);
+  } catch (e) { if (!auto) toast('Sem conexão com o porteiro. Confira o endereço ou a internet.', 6000); }
+  return false;
+}
+function rsCard() {
+  const c = rsCfg(); const quando = c.ult ? `último envio: ${dmy(new Date(c.ult).toISOString().slice(0, 10))}` : 'ainda não enviado';
+  return `<div class="card rs-c"><h3>📨 Resumo da carteira no Telegram</h3>
+    <p class="small muted" style="margin:0 0 8px">O Prumo manda pelo porteiro, direto para o seu Telegram: a carteira nunca vai para o GitHub. A senha fica só neste aparelho.</p>
+    ${c.senha ? `<p class="small" style="margin:0 0 8px">🔐 Senha guardada neste aparelho · ${quando}</p>` : `<div class="rs-f"><input id="rsSenha" type="password" autocomplete="off" placeholder="Senha do porteiro (a mesma do SEGREDO)"><button class="btn sm primary" data-rs="salvar">Guardar</button></div>`}
+    <label class="small rs-ck"><input type="checkbox" data-rs="auto" ${c.auto ? 'checked' : ''}> Mandar sozinho uma vez por semana, quando eu abrir o Prumo</label>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-rs="ver">👁 Ver como fica</button><button class="btn sm ${c.senha ? 'primary' : ''}" data-rs="enviar">📨 Enviar agora</button>${c.senha ? '<button class="btn sm" data-rs="esquecer">Esquecer a senha</button>' : ''}</div>
+    <pre class="rs-prev" id="rsPrev" hidden></pre></div>`;
+}
+{ const _ia = invAlertas; invAlertas = function () { const h = _ia.apply(this, arguments); let c = ''; try { c = rsCard(); } catch (e) { console.warn('resumo', e); } return h + c; }; }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rs]'); if (!b) return; const a = b.dataset.rs;
+  if (a === 'auto') { lsSet('rs-auto', b.checked ? '1' : '0'); return; }
+  e.preventDefault();
+  if (a === 'salvar') { const v = ($('#rsSenha')?.value || '').replace(/[^A-Za-z0-9_-]/g, ''); if (v.length < 12) return toast('A senha do porteiro tem 20 ou mais letras e números.'); lsSet('rs-senha', v); toast('🔐 Senha guardada só neste aparelho.'); return renderAll(); }
+  if (a === 'esquecer') { if (confirm('Apagar a senha do porteiro deste aparelho?')) { try { localStorage.removeItem('rs-senha'); } catch (x) { /* */ } renderAll(); } return; }
+  if (a === 'ver') { const p = $('#rsPrev'); if (p) { p.textContent = rsTexto().replace(/<[^>]+>/g, ''); p.hidden = !p.hidden; } return; }
+  if (a === 'enviar') rsEnviar(false);
+}, true);
+setTimeout(() => { try { const c = rsCfg(); if (c.auto && c.senha && Date.now() - c.ult > 6.5 * 864e5 && (db.invest?.ativos || []).length) rsEnviar(true); } catch (e) { /* */ } }, 8000);
+if (typeof BUSCA_INV !== 'undefined') BUSCA_INV.push(['Resumo da carteira no Telegram', 'Investimentos › Alertas', 'alertas']);
 
 /* ---------- início ---------- */
 (async function boot() {
