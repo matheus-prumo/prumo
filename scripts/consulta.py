@@ -436,8 +436,11 @@ def rel_acao(t, d, D, M_robo, cfg):
     if anos_ret:
         r += "Por ano: " + anos_txt(anos_ret) + "\n"
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="ação")
+    r += bloco_renda(p, s12, "ação", mensal=False)
+    RENDA.update({"tipo": "acao", "nome": t, "p": p, "s12": s12, "un": "ação", "mensal": False,
+                  "hist": ("<i>Proventos por ação, ano a ano: " + " · ".join(f"{a} {br(v)}" for a, v in H.get("ano", []) if v) + "</i>") if any(v for _, v in H.get("ano", [])) else ""})
     # estudo completo
-    x = ""
+    x = bloco_bola(p, s12)
     if rec12 or luc12:
         x += "<b>📊 Resultados (12 meses)</b>\n"
         if rec12:
@@ -587,7 +590,9 @@ def rel_fii(t, d, D, M_robo, cfg, cvm):
     if ar:
         r += ("Por ano (com rendimentos): " if M.get("ajustado") else "Por ano (só preço): ") + anos_txt(ar) + "\n"
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="cota")
-    x = ""
+    r += bloco_renda(p, s12, "cota")
+    RENDA.update({"tipo": "fii", "nome": t, "p": p, "s12": s12, "un": "cota", "mensal": True})
+    x = bloco_bola(p, s12)
     if meses:
         x += "<b>💵 Rendimento por cota, mês a mês</b>\n" + " · ".join(f"{m[5:]}/{m[2:4]} {br(v)}" for m, v in meses[-12:]) + "\n"
         if tendr:
@@ -640,7 +645,10 @@ def rel_yahoo(t, sym, Y, rotulo):
     if ar:
         r += "Por ano: " + anos_txt(ar) + "\n"
     r += "\n" + bloco_cenarios(p, M, moeda, renda12=s12 or None)
-    x = ""
+    eua = moeda == "US$"; etf = "ETF" in rotulo
+    r += bloco_renda(p, s12, "cota" if etf else "ação", f, mensal=False, eua=eua) if s12 else (f"\n<b>💸 Quanto rende</b>\nNão pagou proventos nos últimos 12 meses" + (" (ETF que não distribui: os dividendos ficam dentro do fundo e aparecem no preço)." if etf else ".") + "\n")
+    RENDA.update({"tipo": "eua" if eua else "etf" if etf else "acao", "nome": t, "p": p, "s12": s12, "un": "cota" if etf else "ação", "f": f, "mensal": False, "eua": eua})
+    x = bloco_bola(p, s12, f, eua) if s12 else ""
     if s12 and p:
         x += f"<b>💵 Proventos</b>\nÚltimos 12 meses: {f(s12)} por cota (DY ≈ {pp(s12 / p * 100)})\n" + ("Dividendos dos EUA têm 30% retidos lá; no Brasil, declare na ficha de aplicações no exterior.\n" if moeda == "US$" else "") + "\n"
     x += "<b>📉 Risco de preço</b>\n" + " · ".join(v for v in [f"pior queda em 12 m {pc(M['dd12'], 0)}" if M.get("dd12") is not None else "", f"oscila ~{br(M['vol'] * 100, 0)}% ao ano" if M.get("vol") else ""] if v) + "\n"
@@ -651,6 +659,7 @@ def rel_yahoo(t, sym, Y, rotulo):
 
 
 def rel_cripto(s, m, S, moedas):
+    RENDA.update({"tipo": "cripto", "nome": s})
     hist = binance_hist(s) or (gecko_hist(m["id"]) if m.get("id") else None)
     p = m.get("preco"); M = metricas(hist, p) if hist else {}
     if M.get("r12m") is None and m.get("ch1y") is not None:
@@ -721,6 +730,7 @@ def rel_tesouro(txt, D, pasta):
         M = L or T
         return ("<b>Qual título?</b> Mande o tipo e o ano. Disponíveis hoje:\n" + "\n".join(f"• {E(x['tipo'])} {x['venc'][:4]}: " + ("IPCA + " if re.search(r"IPCA|Renda|Educa", x["tipo"]) else "Selic + " if "Selic" in x["tipo"] else "") + f"{br(x['taxa'])}%" for x in M[:20]) + "\n\nEx.: <code>IPCA 2035</code> · <code>Selic 2029</code> · <code>Prefixado 2031</code>")
     x = L[0]; venc = datetime.date.fromisoformat(x["venc"]); anos = (venc - HOJE).days / 365.25
+    RENDA.update({"tipo": "tesouro", "nome": f"{x['tipo']} {venc.year}", "juros": "Juros" in x["tipo"]})
     idx = "IPCA + " if re.search(r"IPCA|Renda|Educa", x["tipo"]) else "Selic + " if "Selic" in x["tipo"] else ""
     t_ = f"🔎 <b>{E(x['tipo'])} {venc.year}</b>\n<i>Tesouro Direto · vence em {venc:%d/%m/%Y} ({br(anos, 1)} anos) · dados de {HOJE:%d/%m}</i>\n\n"
     t_ += f"<b>Hoje</b>\nPara comprar: <b>{idx}{br(x['taxa'])}%</b> ao ano · preço {rs(x.get('pu'))}\n"
@@ -744,6 +754,7 @@ def rel_tesouro(txt, D, pasta):
             bruto = 1000 * ((1 + ipca) * (1 + tx)) ** anos if idx else 1000 * (1 + tx) ** anos
             ir = 0.15 if anos > 2 else 0.175 if anos > 1 else 0.20
             liq = 1000 + (bruto - 1000) * (1 - ir)
+            RENDA.update({"bruto1000": bruto, "liq1000": liq, "premissa": "Supondo IPCA de 4% ao ano." if idx else ""})
             t_ += f"\n<b>Simulação: R$ 1.000 hoje</b>\nNo vencimento: {rs(bruto, 0)} bruto · <b>{rs(liq, 0)}</b> depois do IR ({pp(ir * 100, 0)})\n"
             if idx:
                 t_ += f"Em dinheiro de hoje (descontada a inflação): ~{rs(1000 + (1000 * (1 + tx) ** anos - 1000) * (1 - ir) / 1, 0)}\n<i>Supondo IPCA de 4% ao ano. Sem a taxa de custódia.</i>\n"
@@ -755,15 +766,150 @@ def rel_tesouro(txt, D, pasta):
             t_ += "\n<b>No meio do caminho</b>\nO preço oscila com os juros; quanto mais longo, mais oscila. Só perde quem precisa vender antes.\n"
     if idx == "IPCA + ":
         t_ += f"\n<i>{'Acima de 6% + IPCA é historicamente alto: bom para quem vai segurar.' if x['taxa'] >= 6 else 'Abaixo de 6% + IPCA: abaixo da média dos últimos anos.'}</i>\n"
+    if "Juros" in x["tipo"]:
+        cup = 0.10 if "Prefixado" in x["tipo"] else 0.06
+        t_ += f"\n<b>💸 Quanto rende</b>\nPaga cupom a cada 6 meses: {br(((1 + cup) ** 0.5 - 1) * 100, 2)}% sobre o valor do título ({pp(cup * 100, 0)} ao ano" + (", corrigido pelo IPCA" if cup == 0.06 else "") + ").\n"
+    elif "Selic" not in x["tipo"] and "Renda" not in x["tipo"] and "Educa" not in x["tipo"]:
+        t_ += "\n<b>💸 Quanto rende</b>\nNão paga nada no caminho: tudo vem no vencimento. Mande <code>" + E(f"{x['tipo'].split(' ')[1] if ' ' in x['tipo'] else x['tipo']} {venc.year} investir 10000") + "</code> para simular outro valor.\n"
     t_ += "<i>Custos: taxa de custódia da B3 de 0,20% ao ano (no Tesouro Selic, isenta até R$ 10 mil) e IR de 22,5% a 15% sobre o rendimento, conforme o prazo.</i>\n"
     return t_
+
+
+# ---------- projeção de rendimentos (quanto rende / quanto investir) ----------
+RENDA = {}  # o último relatório guarda aqui o que a projeção precisa (preço, proventos de 12 meses, tipo)
+
+IR_TXT = {
+    "fii": "IR: rendimento de FII é isento para pessoa física (fundo com 100 ou mais cotistas, negociado em bolsa, e você com menos de 10% das cotas).",
+    "acao": "IR: dividendos são isentos até R$ 50 mil por mês da mesma empresa; acima disso, 10% retidos na fonte (Lei 15.270/2025). JCP já vem com IR descontado.",
+    "eua": "IR: os EUA retêm 30% dos dividendos; os valores abaixo são antes dessa retenção.",
+    "etf": "IR: rendimento distribuído por ETF pode ter IR retido; confira o regulamento do fundo.",
+}
+
+
+def num_valor(t):
+    t = sem_acento(str(t).lower()).replace("r$", "").replace(" ", "")
+    mult = 1000 if re.search(r"(mil|k)$", t) else 1
+    t = re.sub(r"(mil|k)$", "", t)
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", t):
+        t = t.replace(".", "").replace(",", ".")
+    else:
+        t = t.replace(",", ".")
+    try:
+        v = float(t) * mult
+        return v if v > 0 else None
+    except ValueError:
+        return None
+
+
+def tempo_txt(m):
+    if m is None:
+        return "—"
+    m = int(round(m))
+    if m < 12:
+        return f"~{max(1, m)} {'mês' if m <= 1 else 'meses'}"
+    a, r = divmod(m, 12)
+    return f"~{a} {'ano' if a == 1 else 'anos'}" + (f" e {r} {'mês' if r == 1 else 'meses'}" if r else "")
+
+
+def meses_ate(alvo, aporte, r):
+    """Meses aportando todo mês e reinvestindo até a renda mensal chegar ao alvo (preço e rendimento constantes)."""
+    if not r or r <= 0 or not aporte:
+        return None
+    return math.log(1 + (alvo / r) * r / aporte) / math.log(1 + r)
+
+
+def renda_em(aporte, meses, r):
+    return aporte * ((1 + r) ** meses - 1) / r * r if r > 0 else 0
+
+
+def pl_un(n, un):
+    return f"{br(n, 0)} {un if n == 1 else {'ação': 'ações', 'cota': 'cotas'}.get(un, un + 's')}"
+
+
+def bloco_renda(p, s12, un, f=rs, mensal=True, eua=False):
+    """Seção do resumo: quanto rende um valor e quanto investir para receber tanto por mês."""
+    if not p or not s12 or s12 <= 0:
+        return ""
+    m = s12 / 12; t = "\n<b>💸 Quanto rende</b>\n"
+    t += f"<i>Se pagar como nos últimos 12 meses ({f(s12)} por {un}" + (f" ≈ {f(m)} por mês" if mensal else ", em datas espaçadas") + "):</i>\n"
+    for v in ((100, 1000, 5000) if eua else (1000, 10000, 50000)):
+        n = int(v // p)
+        if n < 1:
+            t += f"{f(v, 0)} → não compra 1 {un} ({f(p)})\n"; continue
+        t += f"{f(v, 0)} → {pl_un(n, un)} ≈ " + (f"<b>{f(n * m)}/mês</b>\n" if mensal else f"<b>{f(n * s12)} no ano</b> (≈ {f(n * m)}/mês na média)\n")
+    t += "<b>🎯 Para receber por mês" + (" (na média)" if not mensal else "") + "</b>\n"
+    for alvo in ((10, 50, 100) if eua else (100, 500, 1000)):
+        n = math.ceil(alvo / m)
+        t += f"{f(alvo, 0)} → {pl_un(n, un)} ≈ {f(n * p, 0)}\n"
+    t += "<i>Provento passado não é garantia: pode cair ou subir.</i>\n"
+    return t
+
+
+def bloco_bola(p, s12, f=rs, eua=False):
+    """Estudo completo: aportando e reinvestindo, em quanto tempo chega à renda alvo."""
+    if not p or not s12 or s12 <= 0:
+        return ""
+    r = s12 / p / 12; alvo = 100 if eua else 1000; aps = (100, 300, 1000) if eua else (500, 1000, 2000)
+    x = f"<b>🧮 Bola de neve</b>\nAportando todo mês e reinvestindo, até {f(alvo, 0)}/mês de renda:\n"
+    x += "\n".join(f"• {f(a, 0)}/mês → {tempo_txt(meses_ate(alvo, a, r))}" for a in aps) + "\n"
+    x += f"Com {f(aps[0], 0)}/mês por 10 anos: renda de ≈ {f(renda_em(aps[0], 120, r), 0)}/mês.\n"
+    x += "<i>Conta simplificada: preço e rendimento iguais aos de hoje; sem IR, corretagem nem inflação.</i>\n\n"
+    return x
+
+
+def resp_comando(cmd, v, base):
+    """Resposta a CÓDIGO renda N / CÓDIGO investir N / CÓDIGO aporte N."""
+    i = RENDA
+    if not i:
+        return None
+    nome = E(i.get("nome") or base.upper())
+    if i.get("tipo") == "cripto":
+        return f"💸 <b>{nome}</b> não paga rendimento. Ganho só vem se o preço subir.\n<i>Lembrete da sua regra: cripto no máximo 1% do patrimônio.</i>"
+    if i.get("tipo") == "tesouro":
+        if cmd == "investir" and i.get("bruto1000"):
+            k = v / 1000
+            return (f"💸 <b>{nome} · investindo {rs(v, 0)}</b>\n" + ("Este título <b>não paga nada até o vencimento</b>: tudo vem no fim.\n" if not i.get("juros") else "")
+                    + f"No vencimento: ≈ {rs(i['bruto1000'] * k, 0)} bruto · <b>{rs(i['liq1000'] * k, 0)}</b> depois do IR.\n<i>{(i.get('premissa', '') + ' Sem a taxa de custódia.').strip()}</i>")
+        if i.get("juros"):
+            cup = 0.10 if "Prefixado" in (i.get("nome") or "") else 0.06
+            return (f"💸 <b>{nome}</b> paga cupom a cada 6 meses: {br(((1 + cup) ** 0.5 - 1) * 100, 2)}% sobre o valor do título "
+                    + ("corrigido pelo IPCA" if cup == 0.06 else "(R$ 1.000 no vencimento)") + f" ({pp(cup * 100, 0)} ao ano).\n"
+                    + "<i>A conta exata de quanto investir depende do preço do dia; o cupom tem IR de 22,5% a 15%, conforme o tempo desde a compra.</i>")
+        return (f"💸 <b>{nome}</b> não paga renda no caminho: tudo vem no vencimento.\nPara renda todo semestre, olhe o <code>IPCA com juros</code> (mande <code>IPCA juros 2035</code>).")
+    p, s12, un, f, eua = i["p"], i.get("s12"), i["un"], i.get("f", rs), i.get("eua")
+    if not s12 or s12 <= 0:
+        return f"💸 <b>{nome}</b> não pagou proventos nos últimos 12 meses" + (" (ETF que não distribui: os dividendos ficam dentro do fundo e aparecem no preço)." if i.get("tipo") == "etf" else ".")
+    m = s12 / 12; r = s12 / p / 12; mensal = i.get("mensal", True)
+    plural = lambda n: pl_un(n, un)
+    base_txt = f"<i>Base: {f(s12)} por {un} nos últimos 12 meses (≈ {f(m)} por mês{'' if mensal else ' na média'}) · preço {f(p)}.</i>"
+    if cmd == "renda":
+        n = math.ceil(v / m)
+        t = f"🎯 <b>{nome} · para receber {f(v, 0)} por mês</b>" + ("" if mensal else " (na média)") + f"\nPrecisa de <b>{plural(n)}</b> ≈ <b>{f(n * p, 0)}</b> hoje.\n\n<b>Chegando lá com aportes</b> (reinvestindo):\n"
+        t += "\n".join(f"• {f(a, 0)}/mês → {tempo_txt(meses_ate(v, a, r))}" for a in ((100, 300, 1000) if eua else (500, 1000, 2000))) + "\n\n"
+    elif cmd == "investir":
+        n = int(v // p)
+        if n < 1:
+            return f"💸 Com {f(v, 0)} não dá para comprar 1 {un} de <b>{nome}</b> ({f(p)})."
+        t = f"💸 <b>{nome} · investindo {f(v, 0)}</b>\n{plural(n)} ≈ {f(n * p)}\n"
+        t += (f"Renda: <b>≈ {f(n * m)}/mês</b> ({f(n * s12)} no ano)\n\n" if mensal else f"Proventos de 12 meses: <b>≈ {f(n * s12)} no ano</b> (≈ {f(n * m)}/mês na média)\n<i>Não paga todo mês: paga em datas espaçadas, e o valor muda com o lucro.</i>\n\n")
+    else:  # aporte
+        t = f"🧮 <b>{nome} · aportando {f(v, 0)} por mês</b> (reinvestindo)\n"
+        t += "\n".join(f"• em {a} anos: renda de ≈ <b>{f(renda_em(v, a * 12, r), 0)}/mês</b>" for a in (5, 10, 20)) + "\n"
+        t += f"• até {f(1000 if not eua else 100, 0)}/mês: {tempo_txt(meses_ate(1000 if not eua else 100, v, r))}\n\n"
+    if i.get("hist"):
+        t += i["hist"] + "\n"
+    t += base_txt + "\n" + (IR_TXT.get(i.get("tipo")) or "") + "\n<i>Provento passado não é garantia. Para o estudo completo, mande só o código.</i>"
+    return t
 
 
 AJUDA = ("📚 <b>Estudo de qualquer investimento</b>\nMande só o código:\n"
          "• Ações: <code>PETR4</code> · FIIs: <code>HGLG11</code> · ETFs: <code>IVVB11</code>\n"
          "• EUA: <code>AAPL</code> · <code>VOO</code>\n• Cripto: <code>BTC</code> · <code>SOL</code>\n"
          "• Tesouro: <code>IPCA 2035</code> · <code>Selic 2029</code> · <code>Prefixado 2031</code>\n\n"
-         "Se o código existir em dois lugares: <code>cripto SOL</code> ou <code>eua SOL</code>.\n"
+         "Se o código existir em dois lugares: <code>cripto SOL</code> ou <code>eua SOL</code>.\n\n"
+         "💸 <b>Quanto rende</b>\n• <code>HGLG11 renda 500</code>: quanto investir para R$ 500 por mês\n"
+         "• <code>BBAS3 investir 10000</code>: quanto R$ 10 mil renderiam\n• <code>HGLG11 aporte 300</code>: aportando R$ 300 por mês\n"
+         "• <code>IPCA 2035 investir 5000</code>: quanto vira no vencimento\n\n"
          "Respondo em 1 a 2 minutos, a qualquer hora. Condições e hipóteses, não ordens.")
 
 
@@ -772,6 +918,16 @@ def responder(txt, D, S, M, pasta, cfg=None, cvm=None):
     raw = txt.strip(); q = sem_acento(raw.lower())
     if q in ("/start", "/ajuda", "ajuda", "?", "/help", "oi", "ola"):
         return AJUDA
+    mc = re.match(r"^(.*\S)\s+(renda|investir|investindo|aporte|aportar|aportando)\s+(?:de\s+)?([\d.,]+\s*(?:mil|k)?)\s*(?:(?:por|/)\s*m[eê]s|ao m[eê]s|mensais)?\s*$", raw, re.I)
+    if not mc and re.search(r"\s(renda|investir|investindo|aporte|aportar)(\s|$)", q) and not re.search(r"tesouro|ipca|selic|prefixad|renda\+|educa", q.split(" renda")[0] if " renda " in q or q.endswith(" renda") else q):
+        return "Não entendi o valor. Exemplos: <code>HGLG11 renda 500</code> · <code>BBAS3 investir 10000</code> · <code>HGLG11 aporte 300</code>"
+    if mc:
+        base, cmd, v = mc.group(1), sem_acento(mc.group(2).lower()), num_valor(mc.group(3))
+        cmd = "investir" if cmd.startswith("invest") else "aporte" if cmd.startswith("aport") else "renda"
+        if not v:
+            return "Não entendi o valor. Exemplos: <code>HGLG11 renda 500</code> · <code>BBAS3 investir 10000</code> · <code>HGLG11 aporte 300</code>"
+        RENDA.clear(); r = responder(base, D, S, M, pasta, cfg, cvm)
+        return resp_comando(cmd, v, base) or r
     if re.search(r"tesouro|ipca|selic|prefixad|renda\+|educa\+|\brenda\b|\beduca\b", q):
         return rel_tesouro(raw, D, pasta)
     forca = "cripto" if q.startswith("cripto ") else "eua" if q.startswith(("eua ", "us ")) else None
@@ -811,6 +967,8 @@ def responder(txt, D, S, M, pasta, cfg=None, cvm=None):
                     return rel_cripto(t, m, S, moedas)
         except Exception:
             pass
+    if t.isalpha() and len(t) >= 7:
+        return None  # palavra comum (ex.: OBRIGADO), não é código
     return f"Não achei <b>{E(t)}</b>. Confira o código.\n\n" + AJUDA
 
 
