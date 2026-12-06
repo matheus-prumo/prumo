@@ -501,13 +501,29 @@ def audios(est, idx, sentido):
 # ------------------------------------------------------------------ principal
 def main():
     modo = (sys.argv[1] if len(sys.argv) > 1 else "escuta").strip().lower()
+    print("Modo:", modo)
     est = estado()
     b, idx = banco()
+    if not LOCAL:
+        if not TOKEN:
+            print("ERRO: o segredo ESTUDO_TOKEN não existe ou está vazio no GitHub (Settings › Secrets › Actions).")
+            return 1
+        me = tg("getMe")
+        if not me.get("ok"):
+            print("ERRO: o Telegram recusou o ESTUDO_TOKEN. Confira se copiou o token inteiro do bot certo.", *FALHAS)
+            return 1
+        print(f"Bot conectado: @{me['result'].get('username')}")
+        if est.get("bot") != me["result"].get("id"):  # token de outro bot: começa do zero a leitura
+            est["bot"], est["off"], est["chat"], est["polls"] = me["result"].get("id"), 0, None, {}
+        wh = tg("getWebhookInfo")
+        if (wh.get("result") or {}).get("url"):
+            tg("deleteWebhook", {})  # o robô de estudo lê as mensagens direto; webhook impediria
+            print("Havia um webhook neste bot: removi.")
     cmds = ler_updates(est, idx)
     if not est["chat"]:
-        print("Ainda sem conversa: mande /start ao bot no Telegram e rode de novo.")
+        print("Ainda sem conversa: abra o bot certo no Telegram, mande /start e rode de novo.", *FALHAS)
         salvar("estado.json", est)
-        return 0
+        return 1 if modo == "inicio" else 0
     if modo == "inicio":
         cmds = [c for c in cmds if c.lower().lstrip("/") != "start"]
         enviar(est, "✅ <b>Robô de estudo conectado.</b>\n\n" + AJUDA)
