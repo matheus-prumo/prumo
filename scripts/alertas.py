@@ -11,7 +11,9 @@ nunca valores ou quantidades da carteira). Sem config, usa os critérios padrão
 import datetime, html, json, os, re, sys, time, urllib.parse, urllib.request
 
 PADRAO = {"fii": {"dy": 8, "pvp": 1, "vac": 10, "liq": 1, "seg": ""}, "acao": {"roe": 12, "pl": 15, "dy": 0, "div": 1.5, "liq": 2, "tend": "qualquer"},
-          "acompanhar": [], "tipos": {"fii_barato": True, "acao_criterio": False, "tendencia": True, "volume": True, "entrada": True, "espera": True, "datacom": True}, "max": 5, "cripto_sim_ate": None, "esperas": []}
+          "acompanhar": [], "tipos": {"fii_barato": True, "acao_criterio": False, "tendencia": True, "volume": True, "entrada": True, "espera": True, "datacom": True}, "max": 5, "cripto_sim_ate": None, "esperas": [],
+          "porteiro_vence": "2027-12-05"}
+NOMES_FONTE = {"acoes": "ações (Fundamentus)", "fiis": "FIIs (Fundamentus)", "tesouro": "Tesouro Direto", "etfus": "ETFs dos EUA", "indices": "índices", "cripto": "cripto (CoinGecko)"}
 
 
 def ler(p, padrao):
@@ -119,6 +121,22 @@ def montar(pasta, cfg, est):
                     quando = "Hoje" if pv["com"] == hoje else "Amanhã" if (prox - datetime.date.today()).days == 1 else "Segunda"
                     pag = f", paga em {pv['pag'][8:10]}/{pv['pag'][5:7]}" if pv.get("pag") else ""
                     itens.append((f"com-{t}-{pv['com']}", 2, f"📅 {quando} é a data-com de <b>{t}</b>: {pv['tipo'].lower()} de R$ " + valor_br(pv['v']) + f" por {'cota' if x.get('fii') else 'ação'}{pag}"))
+    # 7) o próprio robô: fonte falhando há mais de 2 dias (ele segue com o último dado bom, mas é bom saber)
+    agora = time.time() * 1000
+    for k, f in (D.get("fontes") or {}).items():
+        if f.get("ok") is False:
+            desde = f.get("em")
+            if not desde or agora - desde > 2 * 86400000:
+                quando = f"desde {datetime.datetime.fromtimestamp(desde / 1000):%d/%m}" if desde else "faz tempo"
+                itens.append((f"fonte-{k}", 0, f"🛠 <b>Robô:</b> a fonte de {NOMES_FONTE.get(k, k)} está falhando {quando}. Sigo com o último dado bom. Se continuar, me avise para corrigir."))
+    # 8) chave do porteiro (GitHub) perto de vencer
+    try:
+        venc = datetime.date.fromisoformat(cfg.get("porteiro_vence") or "")
+        falta = (venc - datetime.date.today()).days
+        if -7 <= falta <= 30:
+            itens.append((f"porteiro-{venc.isoformat()}", 0, f"🔑 <b>A chave do porteiro vence em {venc:%d/%m/%Y}</b>{' (já venceu)' if falta < 0 else f' (faltam {falta} dias)'}. Crie uma nova no GitHub (só Actions: leitura e escrita, no repositório prumo) e troque o GH_TOKEN na Cloudflare. Sem isso, o Telegram para de responder."))
+    except ValueError:
+        pass
     # não repetir em 7 dias
     lim = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
     env = {k: d for k, d in (est.get("enviados") or {}).items() if d >= lim}
