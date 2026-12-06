@@ -6,7 +6,7 @@ rode o fluxo na mão e ele lê a fila do Telegram. Só responde à SUA
 conversa (a mesma dos alertas). Usa só dados públicos: nada da sua carteira vai junto.
 Cenários são faixas de hipótese pelo quanto o preço costuma oscilar, nunca previsão.
 """
-import datetime, html, json, math, os, re, statistics, sys, time, urllib.parse, urllib.request
+import base64, datetime, html, json, math, os, re, statistics, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from robo import baixar, sem_acento  # noqa: E402
@@ -310,12 +310,69 @@ def pares_setor(setor_id):
         return []
 
 
+EVENTOS = {}
+
+
+def eventos_b3(t):
+    """Desdobramentos, grupamentos e bonificações da B3: [(última data-com antes do evento, multiplicador)].
+    None se a B3 não respondeu (aí o histórico sai sem ajuste e avisa)."""
+    k = t[:4].upper()
+    if k in EVENTOS:
+        return EVENTOS[k]
+    out = None
+    try:
+        par = base64.b64encode(json.dumps({"issuingCompany": k, "language": "pt-br"}).encode()).decode()
+        j = json.loads(baixar(f"https://sistemaswebb3-listados.b3.com.br/listedCompaniesProxy/CompanyCall/GetListedSupplementCompany/{par}", timeout=25, tentativas=2))
+        j = j[0] if isinstance(j, list) and j else j
+        out, vistos = [], set()
+        for e in (j or {}).get("stockDividends") or []:
+            lab = sem_acento(str(e.get("label") or "")).upper()
+            fr = e.get("factor")
+            f = float(fr) if isinstance(fr, (int, float)) else num_valor(str(fr or "").replace(".", "").replace(",", ".")) if fr else None
+            d = str(e.get("lastDatePrior") or e.get("approvedOn") or "")
+            m_ = re.match(r"(\d{2})/(\d{2})/(\d{4})", d)
+            if not f or not m_:
+                continue
+            iso = f"{m_.group(3)}-{m_.group(2)}-{m_.group(1)}"
+            if "DESDOBR" in lab or "BONIFIC" in lab:
+                mult = 1 + f / 100; tipo = "bonificação" if "BONIFIC" in lab else "desdobramento"
+            elif "GRUPAM" in lab:
+                mult = f if f < 1 else 1 / f; tipo = "grupamento"
+            else:
+                continue
+            if 0.001 < mult < 100 and (iso, round(mult, 6)) not in vistos:
+                vistos.add((iso, round(mult, 6))); out.append((iso, mult, tipo))
+    except Exception as e:
+        FALHAS.append(f"b3 eventos {k}: {str(e)[:90]}"); out = None
+    EVENTOS[k] = out
+    return out
+
+
+def ajustar_eventos(L, t):
+    """Põe os proventos antigos na mesma base da ação de hoje (ex.: BBAS3 desdobrou 1 para 2 em 2024)."""
+    ev = eventos_b3(t)
+    if ev is None:
+        return L, "falhou", []
+    usados = set()
+    for x in L:
+        mult = 1
+        for d, m_, tp in ev:
+            if x["com"] <= d:
+                mult *= m_; usados.add((d, m_, tp))
+        if mult != 1:
+            x["v"] = x["v"] / mult
+    return L, "ok", sorted(usados)
+
+
 def prov_hist(t, fii, anos=5):
     try:
         import proventos as PV
         L = PV.proventos(t, fii, dias=anos * 366 + 30, n=400)
     except Exception:
         return None
+    ajuste, eventos = None, []
+    if not fii:
+        L, ajuste, eventos = ajustar_eventos(L, t)
     hj = HOJE.isoformat(); lim = (HOJE - datetime.timedelta(days=365)).isoformat()
     por_ano = {}
     for x in L:
@@ -326,7 +383,7 @@ def prov_hist(t, fii, anos=5):
     for x in L:
         if x["com"] <= hj:
             meses[x["com"][:7]] = meses.get(x["com"][:7], 0) + x["v"]
-    return {"L": L, "s12": sum(x["v"] for x in L if lim <= x["com"] <= hj), "fut": [x for x in L if x["com"] >= hj or (x.get("pag") or "") >= hj],
+    return {"ajuste": ajuste, "eventos": eventos, "L": L, "s12": sum(x["v"] for x in L if lim <= x["com"] <= hj), "fut": [x for x in L if x["com"] >= hj or (x.get("pag") or "") >= hj],
             "ano": [(a, por_ano.get(a, 0)) for a in anos_l], "meses": sorted(meses.items())[-24:]}
 
 
@@ -438,7 +495,7 @@ def rel_acao(t, d, D, M_robo, cfg):
     r += "\n" + bloco_cenarios(p, M, renda12=s12, unidade="ação")
     r += bloco_renda(p, s12, "ação", mensal=False)
     RENDA.update({"tipo": "acao", "nome": t, "p": p, "s12": s12, "un": "ação", "mensal": False,
-                  "hist": ("<i>Proventos por ação, ano a ano: " + " · ".join(f"{a} {br(v)}" for a, v in H.get("ano", []) if v) + "</i>") if any(v for _, v in H.get("ano", [])) else ""})
+                  "hist": ("<i>Proventos por ação, ano a ano" + nota_eventos(H) + ": " + " · ".join(f"{a} {br(v)}" for a, v in H.get("ano", []) if v) + "</i>") if any(v for _, v in H.get("ano", [])) else ""})
     # estudo completo
     x = bloco_bola(p, s12)
     if rec12 or luc12:
@@ -462,7 +519,7 @@ def rel_acao(t, d, D, M_robo, cfg):
         lo, hi, pos = M["faixa"]; x += f"Preço na faixa de 3 anos: {br(pos, 0)}% (0% = mínima {rs(lo)}, 100% = máxima {rs(hi)})\n"
     x += "\n"
     if H.get("ano"):
-        x += "<b>💵 Proventos por ação</b>\n" + anos_txt(H["ano"], lambda v: rs(v)) + "\n"
+        x += "<b>💵 Proventos por ação</b>" + E(nota_eventos(H)) + "\n" + anos_txt(H["ano"], lambda v: rs(v)) + "\n"
         if s12 and lpa and lpa > 0:
             x += f"Payout: {pp(s12 / lpa * 100, 0)} do lucro vira provento\n"
         for f_ in H.get("fut", [])[:2]:
@@ -826,6 +883,22 @@ def pl_un(n, un):
     return f"{br(n, 0)} {un if n == 1 else {'ação': 'ações', 'cota': 'cotas'}.get(un, un + 's')}"
 
 
+def nota_eventos(H):
+    """Explica se o histórico de proventos foi ajustado por desdobramento/grupamento."""
+    if not H or H.get("ajuste") is None:
+        return ""
+    if H["ajuste"] == "falhou":
+        return " (valores da época: não consegui conferir desdobramentos na B3)"
+    if H.get("eventos"):
+        return " (ajustado: " + ", ".join(f"{tp} de {d[:4]}" for d, m_, tp in H["eventos"]) + ")"
+    return ""
+
+
+def patrimonio(aporte, meses, r, inicial=0):
+    g = (1 + r) ** meses
+    return inicial * g + (aporte * (g - 1) / r if r > 0 else aporte * meses)
+
+
 def bloco_renda(p, s12, un, f=rs, mensal=True, eua=False):
     """Seção do resumo: quanto rende um valor e quanto investir para receber tanto por mês."""
     if not p or not s12 or s12 <= 0:
@@ -851,8 +924,9 @@ def bloco_bola(p, s12, f=rs, eua=False):
         return ""
     r = s12 / p / 12; alvo = 100 if eua else 1000; aps = (100, 300, 1000) if eua else (500, 1000, 2000)
     x = f"<b>🧮 Bola de neve</b>\nAportando todo mês e reinvestindo, até {f(alvo, 0)}/mês de renda:\n"
-    x += "\n".join(f"• {f(a, 0)}/mês → {tempo_txt(meses_ate(alvo, a, r))}" for a in aps) + "\n"
-    x += f"Com {f(aps[0], 0)}/mês por 10 anos: renda de ≈ {f(renda_em(aps[0], 120, r), 0)}/mês.\n"
+    x += "\n".join(f"• {f(a, 0)}/mês → {tempo_txt(meses_ate(alvo, a, r))}" for a in aps) + f"\n<i>Nessa hora o patrimônio é ≈ {f(alvo / r, 0)}.</i>\n"
+    pt = patrimonio(aps[0], 120, r)
+    x += f"Com {f(aps[0], 0)}/mês por 10 anos: patrimônio ≈ <b>{f(pt, 0)}</b> (do seu bolso {f(aps[0] * 120, 0)}) e renda de ≈ {f(pt * r, 0)}/mês.\n"
     x += "<i>Conta simplificada: preço e rendimento iguais aos de hoje; sem IR, corretagem nem inflação.</i>\n\n"
     return x
 
@@ -885,16 +959,20 @@ def resp_comando(cmd, v, base):
     if cmd == "renda":
         n = math.ceil(v / m)
         t = f"🎯 <b>{nome} · para receber {f(v, 0)} por mês</b>" + ("" if mensal else " (na média)") + f"\nPrecisa de <b>{plural(n)}</b> ≈ <b>{f(n * p, 0)}</b> hoje.\n\n<b>Chegando lá com aportes</b> (reinvestindo):\n"
-        t += "\n".join(f"• {f(a, 0)}/mês → {tempo_txt(meses_ate(v, a, r))}" for a in ((100, 300, 1000) if eua else (500, 1000, 2000))) + "\n\n"
+        for a in ((100, 300, 1000) if eua else (500, 1000, 2000)):
+            mm = meses_ate(v, a, r)
+            t += f"• {f(a, 0)}/mês → {tempo_txt(mm)}" + (f" · do seu bolso ≈ {f(a * round(mm), 0)}" if mm else "") + "\n"
+        t += f"<i>No fim, o patrimônio é ≈ {f(n * p, 0)}; o resto vem dos rendimentos reinvestidos.</i>\n\n"
     elif cmd == "investir":
         n = int(v // p)
         if n < 1:
             return f"💸 Com {f(v, 0)} não dá para comprar 1 {un} de <b>{nome}</b> ({f(p)})."
         t = f"💸 <b>{nome} · investindo {f(v, 0)}</b>\n{plural(n)} ≈ {f(n * p)}\n"
-        t += (f"Renda: <b>≈ {f(n * m)}/mês</b> ({f(n * s12)} no ano)\n\n" if mensal else f"Proventos de 12 meses: <b>≈ {f(n * s12)} no ano</b> (≈ {f(n * m)}/mês na média)\n<i>Não paga todo mês: paga em datas espaçadas, e o valor muda com o lucro.</i>\n\n")
+        t += (f"Renda: <b>≈ {f(n * m)}/mês</b> ({f(n * s12)} no ano)\n" if mensal else f"Proventos de 12 meses: <b>≈ {f(n * s12)} no ano</b> (≈ {f(n * m)}/mês na média)\n<i>Não paga todo mês: paga em datas espaçadas, e o valor muda com o lucro.</i>\n")
+        t += "<b>Sem aportar mais, reinvestindo:</b>\n" + "\n".join(f"• em {a} anos: patrimônio ≈ {f(patrimonio(0, a * 12, r, n * p), 0)} · renda ≈ {f(patrimonio(0, a * 12, r, n * p) * r, 0)}/mês" for a in (5, 10, 20)) + "\n\n"
     else:  # aporte
         t = f"🧮 <b>{nome} · aportando {f(v, 0)} por mês</b> (reinvestindo)\n"
-        t += "\n".join(f"• em {a} anos: renda de ≈ <b>{f(renda_em(v, a * 12, r), 0)}/mês</b>" for a in (5, 10, 20)) + "\n"
+        t += "\n".join(f"• em {a} anos: patrimônio ≈ <b>{f(patrimonio(v, a * 12, r), 0)}</b> (do seu bolso {f(v * a * 12, 0)}) · renda ≈ <b>{f(renda_em(v, a * 12, r), 0)}/mês</b>" for a in (5, 10, 20)) + "\n"
         t += f"• até {f(1000 if not eua else 100, 0)}/mês: {tempo_txt(meses_ate(1000 if not eua else 100, v, r))}\n\n"
     if i.get("hist"):
         t += i["hist"] + "\n"
