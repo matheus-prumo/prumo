@@ -1,5 +1,5 @@
 {
- "versao": 1,
+ "versao": 2,
  "textos": {
   "T1": {
    "titulo": "Prevenção e estatística",
@@ -16,6 +16,353 @@
   "T4": {
    "titulo": "Tecnologia e privacidade",
    "texto": "Câmeras espalhadas pelas cidades, leitores de placas nas rodovias e bancos de dados integrados ampliaram a capacidade do Estado de identificar infratores. A tecnologia, porém, não decide sozinha. Um alerta emitido por um sistema automático precisa ser confirmado por alguém capaz de avaliar o contexto, pois dados desatualizados ou registros incorretos podem levar à abordagem de um inocente. Além disso, quanto maior o volume de informações reunidas sobre cada cidadão, maior a responsabilidade de quem as guarda. O desafio, portanto, não é escolher entre segurança e privacidade, mas encontrar o ponto em que uma não anule a outra."
+  }
+ },
+ "leituras": {
+  "L1": {
+   "titulo": "Rodovias e fadiga",
+   "frases": [
+    "Estudos sobre segurança viária indicam que a fadiga do motorista responde por parte relevante dos acidentes graves em rodovias.",
+    "Ainda assim, a pausa durante a viagem costuma ser vista como perda de tempo, sobretudo por quem dirige profissionalmente e é pago por entrega.",
+    "O problema é que o cansaço não se anuncia de forma clara: o condutor raramente percebe o momento em que seus reflexos começam a falhar.",
+    "Os chamados microssonos, cochilos de poucos segundos, podem ocorrer de olhos abertos e bastam para que um veículo a cem quilômetros por hora percorra dezenas de metros sem controle.",
+    "Por isso, especialistas recomendam paradas regulares, mesmo quando o motorista se sente bem.",
+    "Café, janela aberta e música alta, estratégias populares, apenas mascaram o sintoma por alguns minutos.",
+    "A única solução efetiva para o sono é dormir.",
+    "Nesse cenário, a fiscalização do tempo de direção não deve ser entendida como burocracia, mas como medida de proteção, tanto para quem dirige quanto para quem divide a estrada com ele."
+   ]
+  },
+  "L2": {
+   "titulo": "Prevenção de incêndios",
+   "frases": [
+    "Quando se pensa no trabalho do bombeiro, a imagem mais comum é a do combate às chamas.",
+    "No entanto, boa parte da atuação dessas corporações ocorre antes do fogo: na vistoria de edificações, na análise de projetos e na orientação da população.",
+    "Uma saída de emergência desobstruída, um extintor dentro da validade e uma porta corta-fogo mantida fechada podem decidir quantas pessoas sairão com vida de um prédio em chamas.",
+    "Esses itens, porém, só funcionam se forem cuidados no dia a dia, quando ninguém imagina que haverá um incêndio.",
+    "Muitas tragédias registradas no país tiveram em comum justamente o descuido com medidas simples, como portas trancadas e materiais inflamáveis no revestimento.",
+    "Por essa razão, a prevenção não é um complemento do combate, e sim sua primeira etapa.",
+    "Cada vistoria bem feita representa um incêndio que talvez nunca aconteça, ou que, se acontecer, encontrará o prédio preparado."
+   ]
+  },
+  "L3": {
+   "titulo": "Ética no serviço público",
+   "frases": [
+    "A ética no serviço público costuma ser lembrada apenas nos grandes escândalos de corrupção.",
+    "Contudo, ela se manifesta sobretudo em atitudes pequenas e cotidianas.",
+    "O servidor que atende com cortesia, que cumpre o horário e que trata o cidadão sem favorecimentos pratica a ética tanto quanto aquele que recusa uma propina.",
+    "Isso porque o patrimônio mais valioso de uma instituição pública é a confiança da população.",
+    "Quando um agente usa o cargo para obter vantagens, ainda que mínimas, ele não prejudica apenas a si mesmo: abala a credibilidade de todos os colegas que agem corretamente.",
+    "Não por acaso, os códigos de ética do serviço público tratam tanto de condutas graves quanto de comportamentos aparentemente banais.",
+    "A integridade, afinal, não é um ato isolado, mas um hábito construído diariamente."
+   ]
+  },
+  "L4": {
+   "titulo": "Golpes digitais",
+   "frases": [
+    "Os golpes aplicados pela internet e pelo telefone deixaram de depender de grande conhecimento técnico.",
+    "Hoje, a principal ferramenta dos criminosos é a persuasão: eles criam urgência, imitam empresas conhecidas e exploram o medo ou a pressa da vítima.",
+    "Uma mensagem que anuncia um bloqueio de conta, por exemplo, leva a pessoa a agir antes de pensar.",
+    "Por isso, especialistas afirmam que a defesa mais eficaz não é um programa de computador, mas um hábito: desconfiar de qualquer pedido urgente de dados ou de dinheiro.",
+    "Ligar diretamente para a instituição, por um número oficial, costuma ser suficiente para desfazer a farsa.",
+    "Ainda que os bancos invistam em segurança, nenhum sistema protege totalmente quem entrega a senha por vontade própria.",
+    "A investigação desses crimes também enfrenta obstáculos, já que os valores costumam ser transferidos rapidamente para várias contas.",
+    "Prevenir, nesse caso, é muito mais simples do que recuperar o prejuízo."
+   ]
+  },
+  "L5": {
+   "titulo": "Motociclistas no trânsito",
+   "frases": [
+    "Os motociclistas representam uma parcela cada vez maior das vítimas de trânsito no Brasil.",
+    "O crescimento da frota de motos, impulsionado pelo trabalho de entregas e pelo custo menor do veículo, explica parte desse aumento.",
+    "Mas não explica tudo.",
+    "A pressa imposta por metas de entrega, a circulação entre os carros e o uso de equipamentos de proteção inadequados agravam o risco.",
+    "Além disso, o motociclista está mais exposto: em um choque, não há carroceria que absorva o impacto.",
+    "Campanhas educativas são necessárias, mas, sozinhas, têm efeito limitado.",
+    "Reduzir as mortes exige também fiscalização, vias mais seguras e condições de trabalho que não premiem a imprudência."
+   ]
+  }
+ },
+ "orais": [
+  [
+   "OR01",
+   "Português",
+   "Conectivos",
+   "Embora é um conectivo de quê?",
+   "Concessão. Do mesmo grupo: ainda que, mesmo que, apesar de."
+  ],
+  [
+   "OR02",
+   "Português",
+   "Conectivos",
+   "Contudo, todavia e entretanto indicam o quê?",
+   "Oposição, ou adversidade. Funcionam como o mas."
+  ],
+  [
+   "OR03",
+   "Português",
+   "Conectivos",
+   "Portanto, logo e por isso indicam o quê?",
+   "Conclusão."
+  ],
+  [
+   "OR04",
+   "Português",
+   "Conectivos",
+   "Já que, visto que e uma vez que indicam o quê?",
+   "Causa."
+  ],
+  [
+   "OR05",
+   "Português",
+   "Conectivos",
+   "Caso e desde que indicam o quê?",
+   "Condição."
+  ],
+  [
+   "OR06",
+   "Português",
+   "Conectivos",
+   "A fim de que indica o quê?",
+   "Finalidade."
+  ],
+  [
+   "OR07",
+   "Português",
+   "Semântica",
+   "O que é ratificar? E retificar?",
+   "Ratificar é confirmar. Retificar é corrigir."
+  ],
+  [
+   "OR08",
+   "Português",
+   "Semântica",
+   "O que é deferir? E indeferir?",
+   "Deferir é aceitar. Indeferir é negar."
+  ],
+  [
+   "OR09",
+   "Português",
+   "Crase",
+   "Vou a pé: tem crase?",
+   "Não. Antes de palavra masculina não há crase."
+  ],
+  [
+   "OR10",
+   "Português",
+   "Crase",
+   "Começou a chover: tem crase?",
+   "Não. Antes de verbo não há crase."
+  ],
+  [
+   "OR11",
+   "Português",
+   "Crase",
+   "Às oito horas: tem crase?",
+   "Sim. Na indicação de horas há crase."
+  ],
+  [
+   "OR12",
+   "Português",
+   "Crase",
+   "Vou à Bahia ou vou a Bahia?",
+   "Vou à Bahia, porque volto da Bahia. Vou a, volto da, crase há."
+  ],
+  [
+   "OR13",
+   "Português",
+   "Concordância",
+   "Houveram problemas ou houve problemas?",
+   "Houve problemas. Haver, no sentido de existir, fica no singular."
+  ],
+  [
+   "OR14",
+   "Português",
+   "Concordância",
+   "Fazem dois anos ou faz dois anos?",
+   "Faz dois anos. Fazer, indicando tempo, fica no singular."
+  ],
+  [
+   "OR15",
+   "Português",
+   "Pontuação",
+   "Pode haver vírgula entre o sujeito e o verbo?",
+   "Não. Nunca se separa o sujeito do verbo com vírgula."
+  ],
+  [
+   "OR16",
+   "Português",
+   "Pontuação",
+   "Oração com que entre vírgulas é explicativa ou restritiva?",
+   "Explicativa. Sem as vírgulas, ela fica restritiva."
+  ],
+  [
+   "OR17",
+   "Português",
+   "Semântica",
+   "Pela norma culta, onde pode indicar tempo?",
+   "Não. Onde é só para lugar. Para tempo, use em que."
+  ],
+  [
+   "OR18",
+   "Português",
+   "Ortografia",
+   "Exceção se escreve com cê cedilha ou com dois esses?",
+   "Com cê cedilha. Excesso é que tem dois esses."
+  ],
+  [
+   "OR19",
+   "Constitucional",
+   "Remédios",
+   "Habeas corpus protege qual direito?",
+   "A liberdade de locomoção, o direito de ir e vir."
+  ],
+  [
+   "OR20",
+   "Constitucional",
+   "Remédios",
+   "Qual remédio dá acesso a informações sobre a própria pessoa?",
+   "Habeas data."
+  ],
+  [
+   "OR21",
+   "Constitucional",
+   "Remédios",
+   "Mandado de injunção serve para quê?",
+   "Para quando falta a norma que regulamenta um direito da Constituição."
+  ],
+  [
+   "OR22",
+   "Constitucional",
+   "Crimes inafiançáveis",
+   "Quais crimes são imprescritíveis?",
+   "Racismo, e ação de grupos armados contra a ordem constitucional e o Estado Democrático."
+  ],
+  [
+   "OR23",
+   "Constitucional",
+   "Crimes inafiançáveis",
+   "Tortura, tráfico, terrorismo e hediondos prescrevem?",
+   "Prescrevem. São inafiançáveis e sem graça ou anistia, mas não são imprescritíveis."
+  ],
+  [
+   "OR24",
+   "Constitucional",
+   "Penas",
+   "Em que caso a Constituição admite pena de morte?",
+   "Só em caso de guerra declarada."
+  ],
+  [
+   "OR25",
+   "Constitucional",
+   "Extradição",
+   "Brasileiro nato pode ser extraditado?",
+   "Nunca."
+  ],
+  [
+   "OR26",
+   "Constitucional",
+   "Reunião e associação",
+   "Reunião em local público precisa de autorização?",
+   "Não. Basta aviso prévio à autoridade."
+  ],
+  [
+   "OR27",
+   "Constitucional",
+   "Reunião e associação",
+   "O que é preciso para dissolver uma associação à força?",
+   "Decisão judicial transitada em julgado."
+  ],
+  [
+   "OR28",
+   "Constitucional",
+   "Segurança pública (art. 144)",
+   "Qual polícia faz o patrulhamento ostensivo das rodovias federais?",
+   "A Polícia Rodoviária Federal. Artigo 144, parágrafo segundo."
+  ],
+  [
+   "OR29",
+   "Trânsito",
+   "Pontuação",
+   "Quantos pontos vale a infração gravíssima?",
+   "Sete. Grave, cinco. Média, quatro. Leve, três."
+  ],
+  [
+   "OR30",
+   "Trânsito",
+   "Velocidades",
+   "Velocidade máxima em via urbana local, sem placa?",
+   "Trinta quilômetros por hora."
+  ],
+  [
+   "OR31",
+   "Trânsito",
+   "Velocidades",
+   "Velocidade máxima de automóvel em rodovia de pista dupla, sem placa?",
+   "Cento e dez quilômetros por hora."
+  ],
+  [
+   "OR32",
+   "Trânsito",
+   "Álcool",
+   "Recusar o bafômetro é infração de que gravidade?",
+   "Gravíssima, com multa multiplicada por dez e suspensão por doze meses."
+  ],
+  [
+   "OR33",
+   "Trânsito",
+   "Habilitação",
+   "Qual a validade da carteira para quem tem menos de cinquenta anos?",
+   "Dez anos."
+  ],
+  [
+   "OR34",
+   "Trânsito",
+   "Suspensão",
+   "Sem nenhuma infração gravíssima, a suspensão vem com quantos pontos?",
+   "Quarenta pontos."
+  ],
+  [
+   "OR35",
+   "Matemática",
+   "Porcentagem",
+   "Quanto é dez por cento de trezentos e quarenta?",
+   "Trinta e quatro."
+  ],
+  [
+   "OR36",
+   "Matemática",
+   "Porcentagem",
+   "Aumento de vinte por cento: multiplica por quanto?",
+   "Por um vírgula dois."
+  ],
+  [
+   "OR37",
+   "Matemática",
+   "Porcentagem",
+   "Desconto de quinze por cento: multiplica por quanto?",
+   "Por zero vírgula oitenta e cinco."
+  ],
+  [
+   "OR38",
+   "Matemática",
+   "Regra de três",
+   "Seis operários fazem um serviço em dez dias. Três operários fazem em quantos dias?",
+   "Vinte dias. É regra de três inversa: menos gente, mais tempo."
+  ]
+ ],
+ "aulas": {
+  "canal": "https://www.youtube.com/@profalexandresoares/search?query=",
+  "professor": "Prof. Alexandre Soares",
+  "assuntos": {
+   "Interpretação": "interpretação de texto",
+   "Conectivos": "conectivos",
+   "Semântica": "semântica",
+   "Coesão": "coesão",
+   "Pontuação": "vírgula",
+   "Crase": "crase",
+   "Concordância": "concordância",
+   "Reescrita": "reescrita",
+   "Ortografia": "ortografia"
   }
  },
  "q": [
@@ -520,7 +867,7 @@
   {
    "id": "DC001",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Casa e sigilo",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A casa é asilo inviolável do indivíduo, e nela se pode entrar, por determinação judicial, a qualquer hora do dia ou da noite.",
@@ -535,7 +882,7 @@
   {
    "id": "DC002",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Casa e sigilo",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Em caso de flagrante delito, é permitido entrar na casa sem consentimento do morador, mesmo durante a noite.",
@@ -550,7 +897,7 @@
   {
    "id": "DC003",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Reunião e associação",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Todos podem reunir-se pacificamente, sem armas, em locais abertos ao público, desde que obtenham autorização prévia da autoridade competente.",
@@ -565,7 +912,7 @@
   {
    "id": "DC004",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Reunião e associação",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A criação de associações e, na forma da lei, a de cooperativas independem de autorização, vedada a interferência estatal em seu funcionamento.",
@@ -580,7 +927,7 @@
   {
    "id": "DC005",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Reunião e associação",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "As associações só podem ser compulsoriamente dissolvidas por decisão judicial; para suspender suas atividades, basta decisão administrativa.",
@@ -595,7 +942,7 @@
   {
    "id": "DC006",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Crimes inafiançáveis",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A prática do racismo constitui crime inafiançável e imprescritível, sujeito à pena de reclusão.",
@@ -610,7 +957,7 @@
   {
    "id": "DC007",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Crimes inafiançáveis",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A tortura, o tráfico ilícito de entorpecentes, o terrorismo e os crimes hediondos são inafiançáveis e imprescritíveis.",
@@ -625,7 +972,7 @@
   {
    "id": "DC008",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Crimes inafiançáveis",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Constitui crime inafiançável e imprescritível a ação de grupos armados, civis ou militares, contra a ordem constitucional e o Estado Democrático.",
@@ -640,7 +987,7 @@
   {
    "id": "DC009",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Extradição",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Nenhum brasileiro será extraditado, salvo o naturalizado, por crime comum praticado antes da naturalização ou por comprovado envolvimento em tráfico de drogas.",
@@ -655,7 +1002,7 @@
   {
    "id": "DC010",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Extradição",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "O brasileiro nato poderá ser extraditado em caso de comprovado envolvimento em tráfico ilícito de entorpecentes.",
@@ -670,7 +1017,7 @@
   {
    "id": "DC011",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Penas",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A Constituição admite a pena de morte em caso de guerra declarada.",
@@ -685,7 +1032,7 @@
   {
    "id": "DC012",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Penas",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A Constituição admite pena de caráter perpétuo para crimes hediondos.",
@@ -700,7 +1047,7 @@
   {
    "id": "DC013",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Prisão",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A Constituição prevê prisão civil do devedor de alimentos e do depositário infiel, mas o STF considera ilícita a prisão do depositário infiel.",
@@ -715,7 +1062,7 @@
   {
    "id": "DC014",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Remédios",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Conceder-se-á habeas data para assegurar o conhecimento de informações relativas à pessoa do impetrante, constantes de registros de entidades governamentais ou de caráter público.",
@@ -730,7 +1077,7 @@
   {
    "id": "DC015",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Remédios",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "O habeas corpus é o remédio adequado para garantir o direito de obter certidões em repartições públicas.",
@@ -745,7 +1092,7 @@
   {
    "id": "DC016",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Remédios",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "São gratuitas as ações de habeas corpus e habeas data e, na forma da lei, os atos necessários ao exercício da cidadania.",
@@ -760,7 +1107,7 @@
   {
    "id": "DC017",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Remédios",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "O registro civil de nascimento e a certidão de óbito são gratuitos para todos os brasileiros, independentemente da renda.",
@@ -775,7 +1122,7 @@
   {
    "id": "DC018",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Prisão",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Ninguém será preso senão em flagrante ou por ordem escrita e fundamentada de juiz competente, salvo transgressão militar ou crime propriamente militar.",
@@ -790,7 +1137,7 @@
   {
    "id": "DC019",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Penas",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A lei penal não retroagirá, nem mesmo para beneficiar o réu.",
@@ -805,7 +1152,7 @@
   {
    "id": "DC020",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Júri",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "É reconhecida a instituição do júri, com competência para o julgamento dos crimes dolosos contra a vida.",
@@ -820,7 +1167,7 @@
   {
    "id": "DC021",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Liberdades",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "É livre a manifestação do pensamento, sendo permitido o anonimato.",
@@ -835,7 +1182,7 @@
   {
    "id": "DC022",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Casa e sigilo",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "O sigilo das comunicações telefônicas pode ser quebrado por ordem judicial, para fins de investigação criminal ou instrução processual penal.",
@@ -850,7 +1197,7 @@
   {
    "id": "DC023",
    "materia": "Constitucional",
-   "assunto": "Art. 5º",
+   "assunto": "Penas",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Nenhuma pena passará da pessoa do condenado, mas a obrigação de reparar o dano pode ser estendida aos sucessores, até o limite do patrimônio transferido.",
@@ -865,7 +1212,7 @@
   {
    "id": "DC024",
    "materia": "Constitucional",
-   "assunto": "Art. 144",
+   "assunto": "Segurança pública (art. 144)",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A polícia rodoviária federal, órgão permanente, organizado e mantido pela União, destina-se, na forma da lei, ao patrulhamento ostensivo das rodovias federais.",
@@ -880,7 +1227,7 @@
   {
    "id": "DC025",
    "materia": "Constitucional",
-   "assunto": "Art. 144",
+   "assunto": "Segurança pública (art. 144)",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem as funções de polícia judiciária e a apuração de infrações penais, inclusive as militares.",
@@ -895,7 +1242,7 @@
   {
    "id": "DC026",
    "materia": "Constitucional",
-   "assunto": "Art. 144",
+   "assunto": "Segurança pública (art. 144)",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Aos corpos de bombeiros militares, além das atribuições definidas em lei, incumbe a execução de atividades de defesa civil.",
@@ -1329,6 +1676,436 @@
    "c": 0,
    "exp": "Certo. Art. 302 do CTB (culposo: sem intenção).",
    "fonte": "CTB, art. 302"
+  },
+  {
+   "id": "L1A",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L1",
+   "enunciado": "O texto afirma que a fadiga é a principal causa dos acidentes graves em rodovias.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 1: 'parte relevante', não 'principal'. O item extrapolou.",
+   "fonte": ""
+  },
+  {
+   "id": "L1B",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L1",
+   "enunciado": "Infere-se do texto que o motorista pode estar em risco mesmo sem perceber sinais de cansaço.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "📍 Frases 3 e 4: o cansaço não se anuncia, e o microssono ocorre de olhos abertos.",
+   "fonte": ""
+  },
+  {
+   "id": "L1C",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L1",
+   "enunciado": "Segundo o texto, café e música alta são formas eficazes de combater o sono ao volante.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 6: essas estratégias 'apenas mascaram o sintoma'.",
+   "fonte": ""
+  },
+  {
+   "id": "L1D",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": null,
+   "leitura": "L1",
+   "enunciado": "Na frase 8, 'não deve ser entendida como burocracia, mas como medida de proteção' estabelece:",
+   "op": [
+    "adição",
+    "contraste entre duas formas de ver a fiscalização",
+    "causa",
+    "condição",
+    "tempo"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 8: 'não... mas...' nega uma visão e afirma outra.",
+   "fonte": ""
+  },
+  {
+   "id": "L1E",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": null,
+   "leitura": "L1",
+   "enunciado": "'Ainda assim' (frase 2) pode ser trocado, sem mudar o sentido, por:",
+   "op": [
+    "Por isso",
+    "Mesmo assim",
+    "Assim que",
+    "Portanto",
+    "Porque"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 2: 'ainda assim' = mesmo assim (oposição). Os outros mudam o sentido.",
+   "fonte": ""
+  },
+  {
+   "id": "L2A",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L2",
+   "enunciado": "De acordo com o texto, a maior parte do trabalho dos bombeiros consiste no combate às chamas.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frases 1 e 2: o combate é a 'imagem comum'; boa parte do trabalho ocorre antes do fogo.",
+   "fonte": ""
+  },
+  {
+   "id": "L2B",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L2",
+   "enunciado": "O texto apresenta a prevenção como a primeira etapa do combate a incêndios.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "📍 Frase 6: 'não é um complemento do combate, e sim sua primeira etapa'.",
+   "fonte": ""
+  },
+  {
+   "id": "L2C",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L2",
+   "enunciado": "Na frase 4, o pronome 'Esses' retoma os itens citados na frase 3.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "📍 Frases 3 e 4: saída desobstruída, extintor e porta corta-fogo.",
+   "fonte": ""
+  },
+  {
+   "id": "L2D",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Idecan",
+   "texto": null,
+   "leitura": "L2",
+   "enunciado": "Segundo o texto, o que muitas tragédias tiveram em comum?",
+   "op": [
+    "falta de bombeiros",
+    "descuido com medidas simples",
+    "prédios antigos",
+    "demora no socorro",
+    "falta de extintores novos"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 5: 'descuido com medidas simples'.",
+   "fonte": ""
+  },
+  {
+   "id": "L2E",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": null,
+   "leitura": "L2",
+   "enunciado": "Na frase 6, 'não é um complemento do combate, e sim sua primeira etapa' serve para:",
+   "op": [
+    "negar uma visão e afirmar outra",
+    "apresentar uma causa",
+    "dar um exemplo",
+    "indicar tempo",
+    "fazer uma concessão"
+   ],
+   "c": 0,
+   "exp": "📍 Frase 6: 'não é X, e sim Y' corrige uma visão comum.",
+   "fonte": ""
+  },
+  {
+   "id": "L3A",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L3",
+   "enunciado": "Para o autor, a ética no serviço público se resume à recusa de propinas.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frases 2 e 3: a ética aparece sobretudo em atitudes pequenas, como cortesia e pontualidade.",
+   "fonte": ""
+  },
+  {
+   "id": "L3B",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L3",
+   "enunciado": "O conectivo 'Contudo' (frase 2) introduz uma ideia que se opõe à da frase 1.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "📍 Frase 1 diz 'só nos escândalos'; a frase 2 se opõe: 'sobretudo em atitudes pequenas'.",
+   "fonte": ""
+  },
+  {
+   "id": "L3C",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L3",
+   "enunciado": "Segundo o texto, o agente que obtém pequenas vantagens prejudica também os colegas honestos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "📍 Frase 5: 'abala a credibilidade de todos os colegas que agem corretamente'.",
+   "fonte": ""
+  },
+  {
+   "id": "L3D",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": null,
+   "leitura": "L3",
+   "enunciado": "Na frase 4, 'Isso porque' introduz:",
+   "op": [
+    "uma conclusão",
+    "uma explicação do que foi dito antes",
+    "uma condição",
+    "uma oposição",
+    "uma finalidade"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 4 explica por que atitudes pequenas importam: a confiança da população.",
+   "fonte": ""
+  },
+  {
+   "id": "L3E",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Idecan",
+   "texto": null,
+   "leitura": "L3",
+   "enunciado": "A ideia central do texto é que a ética:",
+   "op": [
+    "depende de leis mais duras",
+    "aparece só em grandes escândalos",
+    "se constrói em atitudes diárias",
+    "é responsabilidade das chefias",
+    "é um ato isolado"
+   ],
+   "c": 2,
+   "exp": "📍 Frase 7: 'um hábito construído diariamente'.",
+   "fonte": ""
+  },
+  {
+   "id": "L4A",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L4",
+   "enunciado": "O texto afirma que os golpistas atuais precisam de grande conhecimento técnico.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 1: os golpes 'deixaram de depender' de conhecimento técnico.",
+   "fonte": ""
+  },
+  {
+   "id": "L4B",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L4",
+   "enunciado": "De acordo com o texto, programas de computador são a defesa mais eficaz contra golpes.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 4: a defesa mais eficaz 'não é um programa', mas um hábito.",
+   "fonte": ""
+  },
+  {
+   "id": "L4C",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L4",
+   "enunciado": "Na frase 6, 'Ainda que' introduz uma concessão.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "📍 Frase 6: 'ainda que' = embora. Os bancos investem, e mesmo assim não protegem tudo.",
+   "fonte": ""
+  },
+  {
+   "id": "L4D",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Idecan",
+   "texto": null,
+   "leitura": "L4",
+   "enunciado": "Segundo o texto, por que a investigação desses crimes é difícil?",
+   "op": [
+    "faltam leis",
+    "as vítimas não denunciam",
+    "o dinheiro é transferido rápido para várias contas",
+    "os bancos não colaboram",
+    "os criminosos estão no exterior"
+   ],
+   "c": 2,
+   "exp": "📍 Frase 7: 'os valores costumam ser transferidos rapidamente para várias contas'.",
+   "fonte": ""
+  },
+  {
+   "id": "L4E",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": null,
+   "leitura": "L4",
+   "enunciado": "Na frase 2, os dois-pontos introduzem:",
+   "op": [
+    "uma citação",
+    "o detalhamento de como a persuasão é usada",
+    "uma conclusão",
+    "uma oposição",
+    "um vocativo"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 2: depois dos dois-pontos vêm os modos de persuadir: urgência, imitação, medo.",
+   "fonte": ""
+  },
+  {
+   "id": "L5A",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L5",
+   "enunciado": "Segundo o texto, o aumento da frota de motos explica totalmente o crescimento do número de vítimas.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frases 2 e 3: explica 'parte'. 'Mas não explica tudo.'",
+   "fonte": ""
+  },
+  {
+   "id": "L5B",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L5",
+   "enunciado": "A frase 3, 'Mas não explica tudo.', limita o alcance da explicação dada na frase 2.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "📍 Frase 3 avisa que a frota é só parte da explicação.",
+   "fonte": ""
+  },
+  {
+   "id": "L5C",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "leitura": "L5",
+   "enunciado": "O texto defende que campanhas educativas são desnecessárias.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 6: 'são necessárias, mas, sozinhas, têm efeito limitado'.",
+   "fonte": ""
+  },
+  {
+   "id": "L5D",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "FGV",
+   "texto": null,
+   "leitura": "L5",
+   "enunciado": "A expressão 'Além disso' (frase 5) indica:",
+   "op": [
+    "oposição",
+    "acréscimo de um argumento",
+    "conclusão",
+    "causa",
+    "tempo"
+   ],
+   "c": 1,
+   "exp": "📍 Frase 5 soma mais um fator de risco: a exposição do corpo.",
+   "fonte": ""
+  },
+  {
+   "id": "L5E",
+   "materia": "Português",
+   "assunto": "Interpretação",
+   "banca": "Idecan",
+   "texto": null,
+   "leitura": "L5",
+   "enunciado": "Para o autor, reduzir as mortes de motociclistas exige:",
+   "op": [
+    "apenas campanhas educativas",
+    "proibir motos nas rodovias",
+    "várias medidas combinadas",
+    "acabar com as entregas",
+    "aumentar as multas"
+   ],
+   "c": 2,
+   "exp": "📍 Frase 7: fiscalização, vias seguras e condições de trabalho.",
+   "fonte": ""
   }
  ]
 }

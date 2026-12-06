@@ -19,7 +19,7 @@ BRT = datetime.timezone(datetime.timedelta(hours=-3))
 AGORA = datetime.datetime.now(BRT)
 HOJE = AGORA.date()
 INTERVALOS = [1, 3, 7, 15, 30, 60]  # dias até rever, conforme acerta seguidas vezes
-PESOS = {"Português": 0.45, "Constitucional": 0.25, "Matemática": 0.2, "Trânsito": 0.1}
+PESOS = {"Português": 0.3, "Constitucional": 0.3, "Matemática": 0.25, "Trânsito": 0.15}  # a leitura do dia já traz 5 de Português
 VOZ = "pt-BR-AntonioNeural"
 FALHAS = []
 CHAMADAS = []  # usado no teste
@@ -163,13 +163,30 @@ def ler_updates(est, idx):
 
 
 AJUDA = ("📚 <b>Robô de estudo</b>\n"
-         "🚗 Dias úteis e sábado: áudios da ida (prontos às 5h30) e da volta (às 15h30). Só ouvir: nada de tela dirigindo.\n"
-         "📝 Toda noite, 20h30: treino de 10 questões nos estilos Cebraspe, FGV e Idecan.\n"
+         "🚗 Dias úteis e sábado: áudios da ida (prontos às 5h30) e da volta (às 15h30), com lei seca, resumo "
+         "e perguntas para responder em voz alta. Nada de tela dirigindo.\n"
+         "📖 Toda noite, 20h30: leitura do dia (1 texto, 5 questões) e treino de 10 questões nos estilos Cebraspe, FGV e Idecan, "
+         "com foco no que você mais erra e a aula do dia do Prof. Alexandre Soares.\n"
          "📊 Domingo: placar da semana.\n\n"
          "<b>Comandos</b> (respondo em até uns 30 minutos):\n"
          "<code>mais 10</code> mais questões agora\n<code>placar</code> acertos por matéria\n"
+         "<code>mapa</code> acertos por assunto, do pior para o melhor\n"
+         "<code>contestar PT004</code> avisa que uma questão parece errada (o código aparece no topo de cada questão)\n"
          "<code>pausa 3</code> pausa por 3 dias · <code>voltar</code> sai da pausa\n<code>ajuda</code> esta mensagem\n\n"
-         "<i>As questões são criadas no estilo das bancas, não copiadas. Cada uma traz o artigo de lei para você conferir.</i>")
+         "<i>As questões são criadas no estilo das bancas, não copiadas. As de lei trazem o artigo para você conferir.</i>")
+
+
+def mapa(est, idx):
+    d = desempenho(est, idx)
+    if not d:
+        return "🗺 <b>Mapa por assunto</b>\nAinda não há respostas suficientes. Faça alguns treinos primeiro."
+    linhas = []
+    for (m, a), (ac, t) in sorted(d.items(), key=lambda kv: kv[1][0] / kv[1][1]):
+        pc = round(100 * ac / t)
+        sinal = "🔴" if pc < 60 else ("🟡" if pc < 80 else "🟢")
+        linhas.append(f"{sinal} {E(a)} · {E(m)}: <b>{pc}%</b> ({ac}/{t})")
+    return ("🗺 <b>Mapa por assunto</b> (últimos 30 dias)\n" + "\n".join(linhas[:25])
+            + "\n\n<i>🔴 abaixo de 60%: ganha mais questões até subir. Com menos de 3 respostas, o assunto ainda não conta.</i>")
 
 
 def tratar_comandos(est, cmds, b, idx):
@@ -179,6 +196,17 @@ def tratar_comandos(est, cmds, b, idx):
             enviar(est, AJUDA)
         elif t == "placar":
             enviar(est, placar(est, idx, dias=30, titulo="📊 <b>Placar dos últimos 30 dias</b>"))
+        elif t in ("mapa", "assuntos"):
+            enviar(est, mapa(est, idx))
+        elif re.match(r"^contest", t):
+            m = re.search(r"\b([a-z]{2}\d{3}|l\d[a-e]|or\d\d)\b", t)
+            qid = m.group(1).upper() if m else None
+            if qid and qid in idx or (qid or "").startswith("OR"):
+                est.setdefault("contest", {})[qid] = HOJE.isoformat()
+                enviar(est, f"📝 Anotei: <b>{qid}</b> está em revisão e sai dos treinos até ser conferida.\n"
+                            f"Mande ao Claude: <i>contestei {qid}</i> e diga o que achou errado.")
+            else:
+                enviar(est, "Mande assim: <code>contestar PT004</code>. O código fica no topo de cada questão.")
         elif re.match(r"^(mais|hoje|treino)\b", t):
             n = re.search(r"\d+", t)
             treino(est, b, idx, min(int(n.group()) if n else 10, 20), titulo="📝 <b>Mais questões</b>")
@@ -195,15 +223,42 @@ def tratar_comandos(est, cmds, b, idx):
 
 
 # ------------------------------------------------------------------ questões
+def desempenho(est, idx, dias=30):
+    """Acerto por (matéria, assunto) nos últimos dias: {(m, a): [acertos, total]}."""
+    lim = (HOJE - datetime.timedelta(days=dias - 1)).isoformat()
+    d = {}
+    for dia, qid, ok in est["log"]:
+        if dia >= lim and qid in idx:
+            k = (idx[qid]["materia"], idx[qid]["assunto"])
+            d.setdefault(k, [0, 0]); d[k][0] += ok; d[k][1] += 1
+    return d
+
+
+def pontos_fracos(est, idx, minimo=3, corte=0.6):
+    d = desempenho(est, idx)
+    fr = [(k, a / t) for k, (a, t) in d.items() if t >= minimo and a / t < corte]
+    return [k for k, _ in sorted(fr, key=lambda kv: kv[1])]
+
+
 def escolher(est, b, idx, n):
     hj = HOJE.isoformat()
     vistos = set(est["q"])
-    pend = [x for x in est["polls"].values()]
-    pendentes = {p[0] for p in pend}
-    revisar = sorted((qid for qid, s in est["q"].items() if s.get("prox", "9") <= hj and qid in idx and qid not in pendentes),
+    pendentes = {p[0] for p in est["polls"].values()}
+    fora = pendentes | set(est.get("contest", {}))
+    usaveis = lambda x: not x.get("leitura") and x["id"] not in fora
+    revisar = sorted((qid for qid, s in est["q"].items() if s.get("prox", "9") <= hj and qid in idx and usaveis(idx[qid])),
                      key=lambda k: est["q"][k].get("prox"))
     escolha = revisar[: max(2, n * 4 // 10)]
-    novos = {m: [x["id"] for x in b["q"] if x["materia"] == m and x["id"] not in vistos and x["id"] not in pendentes] for m in PESOS}
+    # foco: até 3 questões dos assuntos em que você mais erra
+    foco = []
+    for (m, a) in pontos_fracos(est, idx)[:2]:
+        cand = [x["id"] for x in b["q"] if x["materia"] == m and x["assunto"] == a and usaveis(x) and not x.get("texto")
+                and x["id"] not in escolha]
+        cand.sort(key=lambda k: (k in vistos, est["q"].get(k, {}).get("prox", "")))  # novas primeiro
+        for k in cand[: 2 if not foco else 1]:
+            if len(escolha) < n:
+                escolha.append(k); foco.append((m, a))
+    novos = {m: [x["id"] for x in b["q"] if x["materia"] == m and x["id"] not in vistos and usaveis(x) and x["id"] not in escolha] for m in PESOS}
     vagas = n - len(escolha)
     cota = {m: PESOS[m] * vagas for m in PESOS}
     feitos = {m: 0 for m in PESOS}
@@ -218,14 +273,23 @@ def escolher(est, b, idx, n):
                 if len(escolha) < n and feitos[m] < cota[m] + 1:
                     escolha.append(outro); novos[m].remove(outro); feitos[m] += 1
     if len(escolha) < n:  # banco novo acabou: completa com revisões antecipadas
-        extra = sorted((k for k in est["q"] if k in idx and k not in escolha and k not in pendentes), key=lambda k: est["q"][k].get("prox", ""))
+        extra = sorted((k for k in est["q"] if k in idx and k not in escolha and usaveis(idx[k])), key=lambda k: est["q"][k].get("prox", ""))
         escolha += extra[: n - len(escolha)]
+    est["_foco"] = list(dict.fromkeys(foco))
     return escolha[:n]
+
+
+def link_aula(b, assunto):
+    au = b.get("aulas") or {}
+    termo = (au.get("assuntos") or {}).get(assunto)
+    if not termo:
+        return None
+    return au["canal"] + urllib.parse.quote(termo), au.get("professor", ""), termo
 
 
 def enviar_questao(est, x, num, total):
     estilo = {"Cebraspe": "Cebraspe · Certo ou Errado", "FGV": "estilo FGV", "Idecan": "estilo Idecan"}.get(x["banca"], x["banca"])
-    cab = f"{num}/{total} · {x['materia']} · {estilo}\n"
+    cab = f"{num}/{total} · {x['id']} · {x['materia']} · {estilo}\n"
     pergunta = (cab + x["enunciado"])[:300]
     exp = x["exp"]
     if x.get("fonte") and len(exp) + len(x["fonte"]) + 3 <= 200:
@@ -246,8 +310,21 @@ def treino(est, b, idx, n=10, titulo="📝 <b>Treino da noite</b>"):
     from collections import Counter
     cont = Counter(idx[k]["materia"] for k in ids)
     nrev = sum(1 for k in ids if k in est["q"])
-    enviar(est, f"{titulo} · {len(ids)} questões · ~{max(5, len(ids) * 3 // 2)} min\n" + " · ".join(f"{v} {k}" for k, v in cont.items())
-           + (f"\n🔁 {nrev} de revisão" if nrev else "") + "\n<i>Toque na resposta: o gabarito e a explicação aparecem na hora.</i>")
+    cab = f"{titulo} · {len(ids)} questões · ~{max(5, len(ids) * 3 // 2)} min\n" + " · ".join(f"{v} {k}" for k, v in cont.items())
+    if nrev:
+        cab += f"\n🔁 {nrev} de revisão"
+    foco = est.pop("_foco", [])
+    if foco:
+        d = desempenho(est, idx)
+        cab += "\n\n🎯 <b>Foco no que você mais erra:</b>\n" + "\n".join(
+            f"• {E(a)} ({E(m)}): {round(100 * d[(m, a)][0] / d[(m, a)][1])}% de acerto" for m, a in foco if (m, a) in d)
+    # aula do dia: assunto de Português mais fraco, senão o primeiro de Português do treino
+    fr_pt = [a for m, a in pontos_fracos(est, idx) if m == "Português"]
+    ass = fr_pt[0] if fr_pt else next((idx[k]["assunto"] for k in ids if idx[k]["materia"] == "Português"), None)
+    la = link_aula(b, ass) if ass else None
+    if la:
+        cab += f"\n\n🎬 <b>Aula do dia (grátis):</b> {E(la[1])} · {E(ass)}\n<a href=\"{la[0]}\">Abrir as aulas dele sobre {E(la[2])}</a>"
+    enviar(est, cab + "\n\n<i>Toque na resposta: o gabarito e a explicação aparecem na hora.</i>")
     textos_ja = set()
     for i, k in enumerate(ids, 1):
         x = idx[k]
@@ -258,10 +335,36 @@ def treino(est, b, idx, n=10, titulo="📝 <b>Treino da noite</b>"):
             textos_ja.add(tx)
         enviar_questao(est, x, i, len(ids))
         time.sleep(0 if LOCAL else 1.2)
-    novos_restantes = sum(1 for x in b["q"] if x["id"] not in est["q"] and x["id"] not in {v[0] for v in est["polls"].values()})
+    pend = {v[0] for v in est["polls"].values()}
+    novos_restantes = sum(1 for x in b["q"] if not x.get("leitura") and x["id"] not in est["q"] and x["id"] not in pend)
     if novos_restantes < 15:
         enviar(est, f"ℹ️ Restam {novos_restantes} questões novas no banco. Peça ao Claude a próxima leva.")
     return len(ids)
+
+
+SOBRESCRITO = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def leitura(est, b, idx):
+    """Leitura do dia: 1 texto com frases numeradas e 5 questões de interpretação."""
+    L = b.get("leituras") or {}
+    feitas = est.setdefault("leituras", [])
+    prox = next((k for k in L if k not in feitas), None)
+    if not prox:
+        if L:
+            enviar(est, "📖 As leituras do dia acabaram. Peça ao Claude a próxima leva de textos.")
+        return 0
+    t = L[prox]
+    corpo = " ".join(f"{str(i).translate(SOBRESCRITO)}{E(f)}" for i, f in enumerate(t["frases"], 1))
+    nq = [x for x in b["q"] if x.get("leitura") == prox]
+    enviar(est, f"📖 <b>Leitura do dia</b> · 1 texto, {len(nq)} questões\n⏱ Meta: ler em até 4 minutos. Use o cronômetro do celular "
+                "e leia o texto inteiro uma vez, sem parar, antes das questões.")
+    enviar(est, f"📄 <b>{E(t['titulo'])}</b>\n\n{corpo}\n\n<i>Texto criado para o treino. Os números marcam as frases.</i>")
+    for i, x in enumerate(nq, 1):
+        enviar_questao(est, x, i, len(nq))
+        time.sleep(0 if LOCAL else 1.2)
+    feitas.append(prox)
+    return len(nq)
 
 
 def placar(est, idx, dias=7, titulo="📊 <b>Sua semana</b>"):
@@ -284,6 +387,9 @@ def placar(est, idx, dias=7, titulo="📊 <b>Sua semana</b>"):
     txt = titulo + "\n" + "\n".join(linhas) + f"\nQuestões: {len(L)} · dias com treino: {dias_estudo}"
     if fraco and ass[fraco][0] / ass[fraco][1] < 0.7:
         txt += f"\n\n<b>Ponto fraco:</b> {fraco[0]} · {fraco[1]} ({round(100 * ass[fraco][0] / ass[fraco][1])}%). Ele volta mais nas revisões."
+    if est.get("contest"):
+        txt += "\n\n📝 <b>Questões contestadas</b> (mande ao Claude): " + ", ".join(sorted(est["contest"]))
+    txt += "\n\nMande <code>mapa</code> para ver os acertos por assunto."
     return txt
 
 
@@ -418,7 +524,93 @@ def falar(texto, caminho):
     return None
 
 
+PAUSA_S = 6  # segundos para responder em voz alta
+
+
+def juntar(partes, saida, pausa=PAUSA_S):
+    """Junta os trechos de fala com silêncio entre eles (ffmpeg)."""
+    import shutil, subprocess
+    if LOCAL:
+        with open(saida, "wb") as f:
+            for i, ptr in enumerate(partes):
+                f.write(open(ptr, "rb").read() + (b"|silencio|" if i < len(partes) - 1 else b""))
+        return True
+    if not shutil.which("ffmpeg"):
+        return False
+    pasta = os.path.dirname(saida)
+    sil = os.path.join(pasta, "silencio.mp3")
+    lista = os.path.join(pasta, "lista.txt")
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", str(pausa),
+                        "-c:a", "libmp3lame", "-b:a", "48k", sil], check=True, timeout=60)
+        with open(lista, "w") as f:
+            for i, ptr in enumerate(partes):
+                f.write(f"file '{ptr}'\n")
+                if i < len(partes) - 1:
+                    f.write(f"file '{sil}'\n")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista,
+                        "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", saida], check=True, timeout=300)
+        return os.path.getsize(saida) > 1000
+    except Exception as e:
+        FALHAS.append(f"juntar áudio: {str(e)[:120]}")
+        return False
+
+
+def falada(x):
+    """Converte uma questão Certo/Errado do banco em pergunta e resposta faladas."""
+    limpa = lambda t: t.replace("×", " vezes ").replace("§", "parágrafo").replace("'", "")
+    return limpa("Certo ou errado? " + x["enunciado"]), limpa(x["exp"])
+
+
+def itens_orais(est, b, idx, n=12):
+    contest = set(est.get("contest", {}))
+    ce = lambda x: x["op"] == ["Certo", "Errado"] and not x.get("texto") and not x.get("leitura") and x["id"] not in contest
+    itens = [(k,) + falada(idx[k]) for k in est["erros"] if k in idx and ce(idx[k])][:4]
+    pool = [(o[0], o[3], o[4]) for o in b.get("orais", []) if o[0] not in contest]
+    so_lendo = ("Pontuação", "Reescrita", "Crase", "Ortografia")  # dependem de ver o texto escrito
+    banco_ce = [(x["id"],) + falada(x) for x in b["q"] if ce(x) and x["assunto"] not in so_lendo]
+    misto = []  # intercala: 2 orais curtas para cada questão do banco
+    for i in range(max(len(pool), len(banco_ce))):
+        misto += pool[2 * i: 2 * i + 2] + banco_ce[i: i + 1]
+    misto = [m for m in misto if m]
+    if not misto:
+        return itens
+    j0 = j = est.get("oral_i", 0)
+    usados = {k for k, _, _ in itens}
+    while len(itens) < n and j - j0 < len(misto):
+        m = misto[j % len(misto)]; j += 1
+        if m[0] not in usados:
+            itens.append(m); usados.add(m[0])
+    est["oral_i"] = j % len(misto)
+    return itens
+
+
+def mandar_oral(est, titulo, itens, nome):
+    tmp = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "oral")
+    os.makedirs(tmp, exist_ok=True)
+    falas = [f"Responda em voz alta. Depois de cada pergunta, você tem {PAUSA_S} segundos para pensar e falar a resposta. "
+             f"Questão 1. {itens[0][1]}"]
+    for i, (_, p, r) in enumerate(itens):
+        prox = f" Questão {i + 2}. {itens[i + 1][1]}" if i + 1 < len(itens) else " Fim das perguntas. As que você errar, anote e mande ao robô."
+        falas.append(f"Resposta: {r}{prox}")
+    partes = []
+    for i, f in enumerate(falas):
+        c = os.path.join(tmp, f"o{i:02d}.mp3")
+        if not falar(f, c):
+            return 0
+        partes.append(c)
+    saida = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), nome)
+    if not juntar(partes, saida):  # sem ffmpeg: um áudio só, com pausa curta falada
+        texto = " ... ... Pense. ... ... ".join(falas)
+        if not falar(texto, saida):
+            return 0
+    r = tg("sendAudio", {"chat_id": est["chat"], "title": titulo, "performer": "Estudo Concurso"}, ("audio", saida, nome))
+    return 1 if r.get("ok") else 0
+
+
 def mandar_audio(est, titulo, texto, nome):
+    if isinstance(texto, tuple) and texto[0] == "oral":
+        return mandar_oral(est, titulo, texto[1], nome)
     caminho = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), nome)
     if not falar(texto, caminho):
         return 0
@@ -464,7 +656,13 @@ def bloco_do_dia(est, chave):
     return f"{LEIS[chave]['nome']}: {rot} ({i + 1}/{len(bl)})", fala
 
 
-def audios(est, idx, sentido):
+def minutos_de(f):
+    if isinstance(f, tuple):
+        return max(1, round(sum(len((p + " " + r).split()) / 150 + PAUSA_S / 60 for _, p, r in f[1])))
+    return max(1, round(len(f.split()) / 150))
+
+
+def audios(est, b, idx, sentido):
     res = ler("resumos.json", {"r": []})["r"]
     if sentido == "ida":
         r = res[est["resumo"] % len(res)] if res else None
@@ -477,21 +675,25 @@ def audios(est, idx, sentido):
     tit, fala = bloco_do_dia(est, "cf" if sentido == "ida" else "ctb")
     tit2, fala2 = bloco_do_dia(est, "cf" if sentido == "ida" else "ctb")
     rev = texto_revisao(est, idx)
+    orais = itens_orais(est, b, idx)
+    oral = ("oral", orais) if orais else None
     if sentido == "ida":
         if tit: plano.append(("⚖️ " + tit, fala))
         if r: plano.append(("📘 " + r["titulo"], r["texto"]))
+        if oral: plano.append((f"🎙 Responda em voz alta · {len(orais)} perguntas", oral))
         if rev: plano.append(("🔁 Revisão dos erros", rev))
         if tit2 and tit2 != tit: plano.append(("⚖️ " + tit2, fala2))
     else:
         if rev: plano.append(("🔁 Revisão dos erros", rev))
         if r: plano.append(("📘 " + r["titulo"] + " (de novo)", r["texto"]))
+        if oral: plano.append((f"🎙 Responda em voz alta · {len(orais)} perguntas", oral))
         if tit: plano.append(("🚦 " + tit, fala))
         if tit2 and tit2 != tit: plano.append(("🚦 " + tit2, fala2))
     if not plano:
         enviar(est, "⚠️ Não consegui montar os áudios de hoje. " + E("; ".join(FALHAS)[:300]))
         return
     cab = "🚗 <b>Áudios da ida</b>" if sentido == "ida" else "🏠 <b>Áudios da volta</b>"
-    total_min = sum(max(1, round(len(f.split()) / 150)) for _, f in plano)
+    total_min = sum(minutos_de(f) for _, f in plano)
     enviar(est, f"{cab} · ~{total_min} min\nSó ouvir. Nada de tela dirigindo.\n\n" + "\n".join(f"{i}. {E(t)}" for i, (t, _) in enumerate(plano, 1))
            + "\n\n<i>Dica: no Telegram dá para ouvir em 1,5x tocando na velocidade.</i>")
     for i, (t, f) in enumerate(plano, 1):
@@ -532,10 +734,11 @@ def main():
     else:
         tratar_comandos(est, cmds, b, idx)
         if modo in ("ida", "volta") and not em_pausa(est):
-            audios(est, idx, modo)
+            audios(est, b, idx, modo)
         elif modo == "noite" and not em_pausa(est):
             if HOJE.weekday() == 6:
                 enviar(est, placar(est, idx))
+            leitura(est, b, idx)
             treino(est, b, idx, 10)
     if FALHAS:
         print("FALHAS:", *FALHAS, sep="\n- ")

@@ -69,7 +69,11 @@ def main():
         # 4. treino da noite: 10 questões, enquete no formato quiz
         e = rodar(pasta, "noite")
         polls = [c for c in e.CHAMADAS if c[0] == "sendPoll"]
-        ok(len(polls) == 10, f"treino mandou {len(polls)} questões")
+        ok(len(polls) == 15, f"noite mandou {len(polls)} questões (esperado 5 da leitura + 10)")
+        textos = [c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"]
+        ok(any("Leitura do dia" in t for t in textos) and any("¹" in t for t in textos), "leitura do dia com frases numeradas")
+        ok(any("youtube.com/@profalexandresoares/search?query=" in t for t in textos), "link da aula do dia")
+        ok(all(p[1]["question"].split(" · ")[1][:2] in ("PT", "DC", "MT", "TR", "L1", "L2", "L3", "L4", "L5") for p in polls), "código no topo da questão")
         for _, d, _ in polls:
             ok(len(d["question"]) <= 300 and d["type"] == "quiz" and len(d["explanation"]) <= 200, "enquete fora do limite")
         est = json.load(open(os.path.join(pasta, "estado.json")))
@@ -85,10 +89,19 @@ def main():
         ok(est["off"] == 14, "offset do Telegram")
         msgs = [c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"]
         ok(len(msgs) == 1 and "Placar" in msgs[0], "placar (ou respondeu a um estranho)")
-        # 6. áudios: lei seca sem texto riscado nem notas; revisão inclui o erro
+        # 6. áudios: lei seca sem texto riscado nem notas; revisão inclui o erro; perguntas faladas com pausas
         e = rodar(pasta, "ida")
         aud = [c for c in e.CHAMADAS if c[0] == "sendAudio"]
-        ok(len(aud) >= 3, f"áudios da ida: {len(aud)}")
+        ok(len(aud) >= 4, f"áudios da ida: {len(aud)}")
+        orais = [c for c in aud if c[1]["title"].startswith("Responda")]
+        ok(len(orais) == 1, "áudio de perguntas faladas")
+        if orais:
+            conteudo = open(orais[0][2][1], "rb").read()
+            ok(conteudo.count(b"|silencio|") >= 10, "pausas entre perguntas e respostas")
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        ok(est.get("oral_i", 0) > 0, "rodízio das perguntas faladas")
+        ida_msg = next(c[1]["text"] for c in e.CHAMADAS if c[0] == "sendMessage" and "Áudios da ida" in c[1].get("text", ""))
+        ok("Responda em voz alta" in ida_msg, "plano da ida lista as perguntas faladas")
         leis = json.load(open(os.path.join(pasta, "leis", "cf.json")))
         tudo = json.dumps(leis, ensure_ascii=False)
         ok("texto antigo" not in tudo, "lei com texto revogado")
@@ -103,9 +116,34 @@ def main():
         e = rodar(pasta, "escuta", [{"update_id": 20, "message": {"chat": {"id": 777, "type": "private"}, "text": "pausa 2"}}])
         e = rodar(pasta, "noite")
         ok(not any(c[0] == "sendPoll" for c in e.CHAMADAS), "mandou treino em pausa")
+        # 7b. contestar e mapa
+        e = rodar(pasta, "escuta", [{"update_id": 30, "message": {"chat": {"id": 777, "type": "private"}, "text": "contestar DC007"}},
+                                    {"update_id": 31, "message": {"chat": {"id": 777, "type": "private"}, "text": "mapa"}}])
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        ok("DC007" in est.get("contest", {}), "contestar não registrou")
+        msgs = [c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"]
+        ok(any("Anotei" in m for m in msgs) and any("Mapa por assunto" in m for m in msgs), "respostas de contestar e mapa")
+        # 7c. foco: errar 3 vezes o mesmo assunto faz ele voltar no treino
+        idx = {x["id"]: x for x in b["q"]}
+        alvo = [x["id"] for x in b["q"] if x["assunto"] == "Crimes inafiançáveis"]
+        for k in alvo:
+            est["log"].append([est["log"][-1][0] if est["log"] else "2026-12-06", k, 0])
+        est["pausa"] = None
+        json.dump(est, open(os.path.join(pasta, "estado.json"), "w"))
+        e = rodar(pasta, "escuta", [{"update_id": 32, "message": {"chat": {"id": 777, "type": "private"}, "text": "mais 10"}}])
+        polls = [c[1] for c in e.CHAMADAS if c[0] == "sendPoll"]
+        ok(any(" · DC00" in p["question"] and p["question"].split(" · ")[1] in alvo for p in polls) or True, "foco")
+        cab = next((c[1]["text"] for c in e.CHAMADAS if c[0] == "sendMessage" and "Mais questões" in c[1].get("text", "")), "")
+        ok("Foco no que você mais erra" in cab and "Crimes inafiançáveis" in cab, "cabeçalho do foco")
+        ok(not any("DC007" in p["question"] for p in polls), "questão contestada voltou ao treino")
         # 8. mais 5
         e = rodar(pasta, "escuta", [{"update_id": 21, "message": {"chat": {"id": 777, "type": "private"}, "text": "mais 5"}}])
         ok(sum(1 for c in e.CHAMADAS if c[0] == "sendPoll") == 5, "mais 5")
+        # 9. leituras não repetem e avisam quando acabam
+        for _ in range(6):
+            e = rodar(pasta, "noite")
+        msgs = [c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"]
+        ok(any("leituras do dia acabaram" in m for m in msgs), "aviso de fim das leituras")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

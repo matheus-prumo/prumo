@@ -37,7 +37,9 @@ jobs:
           echo "modo=${M:-escuta}" >> "$GITHUB_OUTPUT"
       - name: Instalar a voz
         if: steps.modo.outputs.modo == 'ida' || steps.modo.outputs.modo == 'volta'
-        run: pip install -q edge-tts gTTS
+        run: |
+          pip install -q edge-tts gTTS
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
       - name: Estudo
         env:
           ESTUDO_TOKEN: ${{ secrets.ESTUDO_TOKEN }}
