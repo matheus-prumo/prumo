@@ -4,12 +4,18 @@ on:
     - cron: "30 8 * * 1-6"            # 5h30 (Brasília): áudios da ida
     - cron: "30 18 * * 1-6"           # 15h30: áudios da volta
     - cron: "30 23 * * *"             # 20h30: treino da noite
-    - cron: "15,45 9-23,0-1 * * *"    # de 6h15 a 22h45, a cada 30 min: respostas e comandos
+    - cron: "15 9-23,0-1 * * *"       # de hora em hora (6h15 a 22h15): respostas e comandos (sem o porteiro)
   workflow_dispatch:
     inputs:
       modo:
-        description: "inicio, ida, volta, noite ou escuta"
+        description: "inicio, ida, volta, noite, escuta ou pedido"
         default: "inicio"
+      pedido:
+        description: "mensagem do Telegram (o porteiro preenche)"
+        default: ""
+      chat:
+        description: "conversa (o porteiro preenche)"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -36,13 +42,15 @@ jobs:
           esac
           echo "modo=${M:-escuta}" >> "$GITHUB_OUTPUT"
       - name: Instalar a voz
-        if: steps.modo.outputs.modo == 'ida' || steps.modo.outputs.modo == 'volta'
+        if: steps.modo.outputs.modo == 'ida' || steps.modo.outputs.modo == 'volta' || steps.modo.outputs.modo == 'pedido'
         run: |
           pip install -q edge-tts gTTS
           command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
       - name: Estudo
         env:
           ESTUDO_TOKEN: ${{ secrets.ESTUDO_TOKEN }}
+          PEDIDO: ${{ github.event.inputs.pedido }}
+          PEDIDO_CHAT: ${{ github.event.inputs.chat }}
         run: python scripts/estudo.py "${{ steps.modo.outputs.modo }}"
       - name: Salvar o progresso
         run: |

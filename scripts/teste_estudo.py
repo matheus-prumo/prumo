@@ -25,8 +25,16 @@ HTML = """<html><head><meta charset="utf-8"></head><body>
 </body></html>"""
 
 
-def rodar(pasta, modo, updates=None):
+def rodar(pasta, modo, updates=None, pedido=None, votos=None):
     os.environ["ESTUDO_PASTA"] = pasta
+    for k in ("PEDIDO", "ESTUDO_WEBHOOK", "ESTUDO_VOTOS"):
+        os.environ.pop(k, None)
+    if pedido is not None:
+        os.environ["PEDIDO"] = pedido
+        os.environ["ESTUDO_WEBHOOK"] = "https://porteiro.exemplo.dev/estudo"
+    if votos is not None:
+        os.environ["ESTUDO_WEBHOOK"] = "https://porteiro.exemplo.dev/estudo"
+        os.environ["ESTUDO_VOTOS"] = json.dumps(votos)
     os.environ["ESTUDO_LOCAL"] = "1"
     os.environ["ESTUDO_UPDATES"] = json.dumps(updates or [])
     os.environ["ESTUDO_LEI_HTML"] = HTML
@@ -39,8 +47,10 @@ def rodar(pasta, modo, updates=None):
 
 
 def main():
+    idx = {}
     # 1. banco de questões e resumos
     b = json.load(open(os.path.join(RAIZ, "estudo", "questoes.json"), encoding="utf-8"))
+    idx.update({x["id"]: x for x in b["q"]})
     ids = set()
     for x in b["q"]:
         ok(x["id"] not in ids, f"id repetido {x['id']}"); ids.add(x["id"])
@@ -77,7 +87,8 @@ def main():
         for _, d, _ in polls:
             ok(len(d["question"]) <= 300 and d["type"] == "quiz" and len(d["explanation"]) <= 200, "enquete fora do limite")
         est = json.load(open(os.path.join(pasta, "estado.json")))
-        pid, (qid, _) = next(iter(est["polls"].items()))
+        pid, info = next(iter(est["polls"].items()))
+        qid = info[0]
         # 5. resposta errada vai para revisão; comando placar responde
         q = {x["id"]: x for x in b["q"]}[qid]
         errada = (q["c"] + 1) % len(q["op"])
@@ -139,6 +150,42 @@ def main():
         # 8. mais 5
         e = rodar(pasta, "escuta", [{"update_id": 21, "message": {"chat": {"id": 777, "type": "private"}, "text": "mais 5"}}])
         ok(sum(1 for c in e.CHAMADAS if c[0] == "sendPoll") == 5, "mais 5")
+        # 8b. porteiro: pedido chega pelo fluxo; respostas lidas fechando enquetes antigas
+        e = rodar(pasta, "pedido", pedido="estudar constitucional remédios")
+        msgs = [c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"]
+        ok(not any(c[0] == "getUpdates" for c in e.CHAMADAS), "não pode ler getUpdates com o porteiro ligado")
+        ok(any("Resumo: Artigo 5º" in m or "Resumo:" in m for m in msgs), "estudar assunto manda o resumo")
+        pr = [c[1] for c in e.CHAMADAS if c[0] == "sendPoll"]
+        ok(pr and all(idx[p["question"].split(" · ")[1]]["assunto"] == "Remédios" for p in pr), "estudar assunto manda só questões do assunto")
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        alvo_p = [(pid, inf) for pid, inf in est["polls"].items() if len(inf) > 2][:2]
+        for pid, inf in alvo_p:
+            inf[3] = 0  # finge que foram enviadas há muito tempo
+        json.dump(est, open(os.path.join(pasta, "estado.json"), "w"))
+        certo = idx[alvo_p[0][1][0]]["c"]
+        n_antes = len(est["log"])
+        e = rodar(pasta, "pedido", pedido="mapa", votos={str(alvo_p[0][1][2]): certo})
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        ok(len(est["log"]) == n_antes + 1 and est["log"][-1][2] == 1, "resposta lida pelo fechamento da enquete")
+        ok(all(pid not in est["polls"] for pid, _ in alvo_p), "enquetes antigas fechadas")
+        ok(sum(1 for c in e.CHAMADAS if c[0] == "stopPoll") == 2, "fechou só as antigas")
+        est = json.load(open(os.path.join(pasta, "estado.json")))
+        est["polls"]["velha"] = ["PT001", "2026-01-01"]
+        json.dump(est, open(os.path.join(pasta, "estado.json"), "w"))
+        rodar(pasta, "pedido", pedido="placar")
+        ok("velha" not in json.load(open(os.path.join(pasta, "estado.json")))["polls"], "enquete antiga sem número fica presa")
+        e = rodar(pasta, "pedido", pedido="estudar física")
+        ok(any("Ainda não tenho" in c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"), "matéria que não existe")
+        e = rodar(pasta, "pedido", pedido="estudar")
+        ok(any("O que você quer estudar" in c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"), "menu de matérias")
+        e = rodar(pasta, "pedido", pedido="estudar constitucional")
+        ok(any("Constitucional: assuntos" in c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage"), "menu de assuntos")
+        e = rodar(pasta, "pedido", pedido="mais 5 matemática")
+        pm = [c[1]["question"] for c in e.CHAMADAS if c[0] == "sendPoll"]
+        ok(len(pm) == 5 and all(" · Matemática · " in q for q in pm), "mais 5 matemática")
+        e = rodar(pasta, "pedido", pedido="resumo crase")
+        ok(any("Crase sem decoreba" in c[1].get("text", "") for c in e.CHAMADAS if c[0] == "sendMessage")
+           and any(c[0] == "sendAudio" for c in e.CHAMADAS), "resumo em texto e áudio")
         # 9. leituras não repetem e avisam quando acabam
         for _ in range(6):
             e = rodar(pasta, "noite")

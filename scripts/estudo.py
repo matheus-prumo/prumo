@@ -60,7 +60,12 @@ def tg(metodo, dados=None, arquivo=None):
         if metodo == "getUpdates":
             return {"ok": True, "result": json.loads(os.environ.get("ESTUDO_UPDATES", "[]"))}
         if metodo == "sendPoll":
-            return {"ok": True, "result": {"poll": {"id": "p" + str(len(CHAMADAS))}}}
+            return {"ok": True, "result": {"poll": {"id": "p" + str(len(CHAMADAS))}, "message_id": 1000 + len(CHAMADAS)}}
+        if metodo == "stopPoll":
+            votos = json.loads(os.environ.get("ESTUDO_VOTOS", "{}"))
+            v = votos.get(str(dados.get("message_id")))
+            ops = [{"voter_count": 1 if i == v else 0} for i in range(5)]
+            return {"ok": True, "result": {"total_voter_count": 1 if v is not None else 0, "options": ops}}
         return {"ok": True, "result": {}}
     url = f"https://api.telegram.org/bot{TOKEN}/{metodo}"
     for tentativa in range(3):
@@ -162,14 +167,45 @@ def ler_updates(est, idx):
     return cmds
 
 
+def colher_respostas(est, idx, horas):
+    """Com o porteiro ligado o Telegram não entrega as respostas ao robô. Então ele fecha as enquetes
+    com mais de N horas e lê qual opção recebeu o voto (numa conversa privada só há o seu voto)."""
+    agora = time.time()
+    lidas = 0
+    for pid, info in list(est["polls"].items()):
+        qid, dia = info[0], info[1]
+        mid = info[2] if len(info) > 2 else None
+        ts = info[3] if len(info) > 3 else 0
+        if not mid:  # enviada por versão antiga: não dá para ler; libera a questão depois de 1 dia
+            if dia < HOJE.isoformat():
+                est["polls"].pop(pid, None)
+            continue
+        if agora - ts < horas * 3600:
+            continue
+        r = tg("stopPoll", {"chat_id": est["chat"], "message_id": mid})
+        est["polls"].pop(pid, None)
+        poll = r.get("result") or {}
+        if not r.get("ok") or qid not in idx:
+            continue
+        votos = [o.get("voter_count", 0) for o in poll.get("options", [])]
+        if poll.get("total_voter_count", 0) and any(votos):
+            registrar(est, qid, votos.index(max(votos)) == idx[qid]["c"])
+            lidas += 1
+        elif poll.get("total_voter_count", 0):
+            FALHAS.append("o Telegram não mostrou em qual opção você votou")
+    return lidas
+
+
 AJUDA = ("📚 <b>Robô de estudo</b>\n"
          "🚗 Dias úteis e sábado: áudios da ida (prontos às 5h30) e da volta (às 15h30), com lei seca, resumo "
          "e perguntas para responder em voz alta. Nada de tela dirigindo.\n"
          "📖 Toda noite, 20h30: leitura do dia (1 texto, 5 questões) e treino de 10 questões nos estilos Cebraspe, FGV e Idecan, "
          "com foco no que você mais erra e a aula do dia do Prof. Alexandre Soares.\n"
          "📊 Domingo: placar da semana.\n\n"
-         "<b>Comandos</b> (respondo em até uns 30 minutos):\n"
-         "<code>mais 10</code> mais questões agora\n<code>placar</code> acertos por matéria\n"
+         "<b>Comandos</b>:\n"
+         "<code>estudar</code> escolhe matéria e assunto · ex.: <code>estudar constitucional remédios</code>, <code>estudar crase</code>\n"
+         "<code>resumo crase</code> resumo em texto e áudio · <code>resumo</code> lista todos\n"
+         "<code>mais 10</code> questões misturadas · <code>mais 10 matemática</code> só de uma matéria\n<code>placar</code> acertos por matéria\n"
          "<code>mapa</code> acertos por assunto, do pior para o melhor\n"
          "<code>contestar PT004</code> avisa que uma questão parece errada (o código aparece no topo de cada questão)\n"
          "<code>pausa 3</code> pausa por 3 dias · <code>voltar</code> sai da pausa\n<code>ajuda</code> esta mensagem\n\n"
@@ -207,9 +243,24 @@ def tratar_comandos(est, cmds, b, idx):
                             f"Mande ao Claude: <i>contestei {qid}</i> e diga o que achou errado.")
             else:
                 enviar(est, "Mande assim: <code>contestar PT004</code>. O código fica no topo de cada questão.")
+        elif re.match(r"^(estudar|estuda|estudo)\b", t):
+            estudar(est, b, idx, re.sub(r"^(estudar|estuda|estudo)\s*", "", t))
+        elif re.match(r"^resumos?\b", t):
+            alvo = re.sub(r"^resumos?\s*", "", t)
+            materia, assunto, resto = achar_alvo(b, alvo) if alvo else (None, None, "")
+            r = achar_resumo(materia, assunto, resto or alvo) if alvo else None
+            if r:
+                mandar_resumo(est, r)
+            else:
+                res = ler("resumos.json", {"r": []})["r"]
+                enviar(est, ("Não achei esse resumo. " if alvo else "") + "📘 <b>Resumos disponíveis</b>\n\n"
+                       + "\n".join(f"• {E(x['titulo'])} ({E(x.get('materia', ''))})" for x in res)
+                       + "\n\nMande, por exemplo: <code>resumo crase</code>")
         elif re.match(r"^(mais|hoje|treino)\b", t):
             n = re.search(r"\d+", t)
-            treino(est, b, idx, min(int(n.group()) if n else 10, 20), titulo="📝 <b>Mais questões</b>")
+            materia, _, _ = achar_alvo(b, re.sub(r"^(mais|hoje|treino)\s*\d*", "", t))
+            titulo = f"📝 <b>{materia}</b>" if materia else "📝 <b>Mais questões</b>"
+            treino(est, b, idx, min(int(n.group()) if n else 10, 20), titulo=titulo, materia=materia)
         elif re.match(r"^pausa\b", t):
             n = re.search(r"\d+", t)
             d = min(int(n.group()) if n else 1, 30)
@@ -240,30 +291,31 @@ def pontos_fracos(est, idx, minimo=3, corte=0.6):
     return [k for k, _ in sorted(fr, key=lambda kv: kv[1])]
 
 
-def escolher(est, b, idx, n):
+def escolher(est, b, idx, n, materia=None):
     hj = HOJE.isoformat()
     vistos = set(est["q"])
     pendentes = {p[0] for p in est["polls"].values()}
     fora = pendentes | set(est.get("contest", {}))
-    usaveis = lambda x: not x.get("leitura") and x["id"] not in fora
+    usaveis = lambda x: not x.get("leitura") and x["id"] not in fora and (not materia or x["materia"] == materia)
+    pesos = {materia: 1.0} if materia else PESOS
     revisar = sorted((qid for qid, s in est["q"].items() if s.get("prox", "9") <= hj and qid in idx and usaveis(idx[qid])),
                      key=lambda k: est["q"][k].get("prox"))
     escolha = revisar[: max(2, n * 4 // 10)]
     # foco: até 3 questões dos assuntos em que você mais erra
     foco = []
-    for (m, a) in pontos_fracos(est, idx)[:2]:
+    for (m, a) in [k for k in pontos_fracos(est, idx) if not materia or k[0] == materia][:2]:
         cand = [x["id"] for x in b["q"] if x["materia"] == m and x["assunto"] == a and usaveis(x) and not x.get("texto")
                 and x["id"] not in escolha]
         cand.sort(key=lambda k: (k in vistos, est["q"].get(k, {}).get("prox", "")))  # novas primeiro
         for k in cand[: 2 if not foco else 1]:
             if len(escolha) < n:
                 escolha.append(k); foco.append((m, a))
-    novos = {m: [x["id"] for x in b["q"] if x["materia"] == m and x["id"] not in vistos and usaveis(x) and x["id"] not in escolha] for m in PESOS}
+    novos = {m: [x["id"] for x in b["q"] if x["materia"] == m and x["id"] not in vistos and usaveis(x) and x["id"] not in escolha] for m in pesos}
     vagas = n - len(escolha)
-    cota = {m: PESOS[m] * vagas for m in PESOS}
-    feitos = {m: 0 for m in PESOS}
+    cota = {m: pesos[m] * vagas for m in pesos}
+    feitos = {m: 0 for m in pesos}
     while len(escolha) < n and any(novos.values()):
-        mats = [m for m in PESOS if novos[m]]
+        mats = [m for m in pesos if novos[m]]
         m = max(mats, key=lambda k: cota[k] - feitos[k])  # a matéria mais atrasada na sua cota
         qid = novos[m].pop(0)
         escolha.append(qid); feitos[m] += 1
@@ -296,16 +348,31 @@ def enviar_questao(est, x, num, total):
         exp += f" ({x['fonte']})"
     r = tg("sendPoll", {"chat_id": est["chat"], "question": pergunta, "options": [{"text": o} for o in x["op"]],
                         "type": "quiz", "correct_option_id": x["c"], "explanation": exp[:200], "is_anonymous": False})
-    pid = ((r.get("result") or {}).get("poll") or {}).get("id")
+    res = r.get("result") or {}
+    pid = (res.get("poll") or {}).get("id")
     if pid:
-        est["polls"][pid] = [x["id"], HOJE.isoformat()]
+        est["polls"][pid] = [x["id"], HOJE.isoformat(), res.get("message_id"), int(time.time())]
     return bool(pid)
 
 
-def treino(est, b, idx, n=10, titulo="📝 <b>Treino da noite</b>"):
-    ids = escolher(est, b, idx, n)
+def enviar_lista(est, b, idx, ids):
+    textos_ja = set()
+    for i, k in enumerate(ids, 1):
+        x = idx[k]
+        tx = x.get("texto")
+        if tx and tx not in textos_ja:
+            t = b["textos"][tx]
+            enviar(est, f"📄 <b>Texto: {E(t['titulo'])}</b>\n\n{E(t['texto'])}\n\n<i>Texto criado para o treino. Responda as próximas questões com base nele.</i>")
+            textos_ja.add(tx)
+        enviar_questao(est, x, i, len(ids))
+        time.sleep(0 if LOCAL else 1.2)
+
+
+def treino(est, b, idx, n=10, titulo="📝 <b>Treino da noite</b>", materia=None):
+    ids = escolher(est, b, idx, n, materia)
     if not ids:
-        enviar(est, "Você já respondeu todo o banco de questões e não há revisão para hoje. 🎉 Peça mais questões ao Claude.")
+        enviar(est, "Você já respondeu todo o banco de questões" + (f" de {materia}" if materia else "")
+               + " e não há revisão para hoje. 🎉 Peça mais questões ao Claude.")
         return 0
     from collections import Counter
     cont = Counter(idx[k]["materia"] for k in ids)
@@ -325,21 +392,160 @@ def treino(est, b, idx, n=10, titulo="📝 <b>Treino da noite</b>"):
     if la:
         cab += f"\n\n🎬 <b>Aula do dia (grátis):</b> {E(la[1])} · {E(ass)}\n<a href=\"{la[0]}\">Abrir as aulas dele sobre {E(la[2])}</a>"
     enviar(est, cab + "\n\n<i>Toque na resposta: o gabarito e a explicação aparecem na hora.</i>")
-    textos_ja = set()
-    for i, k in enumerate(ids, 1):
-        x = idx[k]
-        tx = x.get("texto")
-        if tx and tx not in textos_ja:
-            t = b["textos"][tx]
-            enviar(est, f"📄 <b>Texto: {E(t['titulo'])}</b>\n\n{E(t['texto'])}\n\n<i>Texto criado para o treino. Responda as próximas questões com base nele.</i>")
-            textos_ja.add(tx)
-        enviar_questao(est, x, i, len(ids))
-        time.sleep(0 if LOCAL else 1.2)
+    enviar_lista(est, b, idx, ids)
     pend = {v[0] for v in est["polls"].values()}
     novos_restantes = sum(1 for x in b["q"] if not x.get("leitura") and x["id"] not in est["q"] and x["id"] not in pend)
-    if novos_restantes < 15:
+    if novos_restantes < 15 and not materia:
         enviar(est, f"ℹ️ Restam {novos_restantes} questões novas no banco. Peça ao Claude a próxima leva.")
     return len(ids)
+
+
+# ------------------------------------------------------------------ estudar por matéria e assunto
+import unicodedata
+
+MATERIAS = {"Português": ["portugues", "port", "lingua portuguesa", "gramatica"],
+            "Constitucional": ["constitucional", "direito constitucional", "const", "constituicao", "dc"],
+            "Matemática": ["matematica", "mat", "rlm", "raciocinio logico", "raciocinio"],
+            "Trânsito": ["transito", "legislacao de transito", "ctb", "codigo de transito"]}
+EMOJI = {"Português": "📖", "Constitucional": "⚖️", "Matemática": "🧮", "Trânsito": "🚦"}
+
+
+def sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+SINONIMOS = {"habeas": "Remédios", "mandado": "Remédios", "injuncao": "Remédios", "inafiancavel": "Crimes inafiançáveis",
+             "imprescritivel": "Crimes inafiançáveis", "hediondo": "Crimes inafiançáveis", "voto": "Direitos políticos",
+             "eleicao": "Direitos políticos", "elegibilidade": "Direitos políticos", "inelegivel": "Direitos políticos",
+             "limpe": "Administração pública", "servidor": "Administração pública", "concurso": "Administração pública",
+             "acumulacao": "Administração pública", "policia": "Segurança pública (art. 144)", "guarda": "Segurança pública (art. 144)",
+             "prf": "Segurança pública (art. 144)", "extradicao": "Nacionalidade", "naturalizado": "Nacionalidade", "nato": "Nacionalidade",
+             "domicilio": "Casa e sigilo", "sigilo": "Casa e sigilo", "fundamentos": "Princípios fundamentais",
+             "virgula": "Pontuação", "pronome": "Colocação pronominal", "proclise": "Colocação pronominal", "conjuncao": "Conectivos",
+             "vocabulario": "Semântica", "significado": "Semântica", "texto": "Interpretação", "condicional": "Lógica",
+             "negacao": "Lógica", "proposicao": "Lógica", "combinatoria": "Contagem", "anagrama": "Contagem", "percentual": "Porcentagem",
+             "celular": "Infrações", "cinto": "Infrações", "capacete": "Infrações", "bafometro": "Álcool", "embriaguez": "Álcool",
+             "cnh": "Habilitação", "permissao": "Habilitação", "carteira": "Habilitação", "rotatoria": "Preferência",
+             "cruzamento": "Preferência", "pontos": "Pontos e suspensão", "suspensao": "Pontos e suspensão", "racha": "Crimes de trânsito"}
+
+
+def achar_alvo(b, texto):
+    """Lê 'constitucional remédios', 'regência', 'art 144'... Devolve (matéria, assunto, resto)."""
+    t = " " + re.sub(r"[^a-z0-9 ]", " ", sem_acento(texto)) + " "
+    t = re.sub(r"\s+", " ", t)
+    materia = None
+    for m, alias in MATERIAS.items():
+        for a in sorted(alias, key=len, reverse=True):
+            if f" {a} " in t:
+                materia = m
+                t = t.replace(f" {a} ", " ", 1)
+                break
+        if materia:
+            break
+    resto = [w for w in t.split() if len(w) >= 3 or w.isdigit()]
+    if not resto:
+        return materia, None, ""
+    assuntos = {}
+    for x in b["q"]:
+        if not materia or x["materia"] == materia:
+            assuntos.setdefault((x["materia"], x["assunto"]), 0)
+            assuntos[(x["materia"], x["assunto"])] += 1
+    def nota(k):
+        alvo = sem_acento(k[1])
+        n = sum(1 for w in resto if w in alvo or any(p.startswith(w[:5]) for p in alvo.split()))
+        return n + sum(2 for w in resto if any(w.startswith(sn[:6]) for sn, a in SINONIMOS.items() if a == k[1]))
+    melhor = max(assuntos, key=lambda k: (nota(k), assuntos[k]), default=None)
+    if melhor and nota(melhor) > 0:
+        return melhor[0], melhor[1], " ".join(resto)
+    return materia, None, " ".join(resto)
+
+
+def menu_materias(est, b, idx):
+    d = desempenho(est, idx, dias=3650)
+    linhas = []
+    for m in MATERIAS:
+        n = sum(1 for x in b["q"] if x["materia"] == m and not x.get("leitura"))
+        ac = [d[k] for k in d if k[0] == m]
+        a, t = sum(x[0] for x in ac), sum(x[1] for x in ac)
+        pc = f" · {round(100 * a / t)}% de acerto" if t else " · ainda não estudado"
+        linhas.append(f"{EMOJI[m]} <b>{m}</b> · {n} questões{pc}")
+    return ("📚 <b>O que você quer estudar?</b>\n\n" + "\n".join(linhas)
+            + "\n\nMande, por exemplo: <code>estudar constitucional</code>\nOu direto o assunto: <code>estudar regência</code>")
+
+
+def menu_assuntos(est, b, idx, materia):
+    d = desempenho(est, idx, dias=3650)
+    cont = {}
+    for x in b["q"]:
+        if x["materia"] == materia and not x.get("leitura"):
+            cont[x["assunto"]] = cont.get(x["assunto"], 0) + 1
+    def chave(a):
+        k = (materia, a)
+        return (0, d[k][0] / d[k][1]) if k in d else (1, 0)
+    linhas = []
+    for a in sorted(cont, key=chave):
+        k = (materia, a)
+        if k in d:
+            pc = round(100 * d[k][0] / d[k][1])
+            sinal = "🔴" if pc < 60 else ("🟡" if pc < 80 else "🟢")
+            linhas.append(f"{sinal} {E(a)} · {cont[a]} questões · {pc}%")
+        else:
+            linhas.append(f"⚪ {E(a)} · {cont[a]} questões · ainda não estudado")
+    exemplo = sem_acento(sorted(cont, key=chave)[0]).split(" (")[0] if cont else ""
+    return (f"{EMOJI.get(materia, '📚')} <b>{materia}: assuntos</b>\n\n" + "\n".join(linhas)
+            + f"\n\nMande: <code>estudar {sem_acento(materia)} {E(exemplo)}</code>")
+
+
+def achar_resumo(materia, assunto, resto=""):
+    res = ler("resumos.json", {"r": []})["r"]
+    if assunto:
+        r = [x for x in res if x.get("materia") == materia and x.get("assunto") == assunto]
+        if r:
+            return r[0]
+    if resto:
+        ws = [w for w in resto.split() if len(w) >= 4]
+        best = max(res, key=lambda x: sum(1 for w in ws if w in sem_acento(x["titulo"])), default=None)
+        if best and any(w in sem_acento(best["titulo"]) for w in ws):
+            return best
+    return None
+
+
+def mandar_resumo(est, r, audio=True):
+    corpo = re.sub(r"^Resumo( falado)?:[^\n]*\n", "", r["texto"].strip())
+    msg = f"📘 <b>Resumo: {E(r['titulo'])}</b>\n\n{E(corpo)}"
+    for i in range(0, len(msg), 3900):
+        enviar(est, msg[i:i + 3900])
+    if audio:
+        mandar_audio(est, r["titulo"], r["texto"], f"resumo-{r['id']}.mp3")
+
+
+def estudar(est, b, idx, texto):
+    if not re.sub(r"\W", "", texto):
+        enviar(est, menu_materias(est, b, idx)); return
+    materia, assunto, resto = achar_alvo(b, texto)
+    if not materia and not assunto:
+        enviar(est, f"Ainda não tenho <b>{E(texto.strip())}</b>. Por enquanto: Português, Constitucional, Matemática e Trânsito.\n"
+                    "Mande <code>estudar</code> para ver a lista.")
+        return
+    if not assunto:
+        if resto:
+            enviar(est, f"Não achei o assunto <b>{E(resto)}</b> em {materia}. Veja a lista:")
+        enviar(est, menu_assuntos(est, b, idx, materia)); return
+    r = achar_resumo(materia, assunto)
+    if r:
+        mandar_resumo(est, r)
+    pend = {p[0] for p in est["polls"].values()}
+    fora = pend | set(est.get("contest", {}))
+    cand = [x["id"] for x in b["q"] if x["materia"] == materia and x["assunto"] == assunto and not x.get("leitura") and x["id"] not in fora]
+    cand.sort(key=lambda k: (k in est["q"], est["q"].get(k, {}).get("cx", 0), est["q"].get(k, {}).get("prox", "")))
+    ids = cand[:10]
+    if not ids:
+        enviar(est, f"As questões de <b>{E(assunto)}</b> estão todas abertas aqui na conversa. Responda as que faltam e peça de novo.")
+        return
+    la = link_aula(b, assunto) if materia == "Português" else None
+    extra = f"\n🎬 <a href=\"{la[0]}\">Aulas do {E(la[1])} sobre {E(la[2])}</a>" if la else ""
+    enviar(est, f"📝 <b>{E(assunto)} · {len(ids)} questões</b>\nPrimeiro as que você nunca fez, depois as que errou ou está fixando." + extra)
+    enviar_lista(est, b, idx, ids)
 
 
 SOBRESCRITO = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
@@ -717,11 +923,26 @@ def main():
         print(f"Bot conectado: @{me['result'].get('username')}")
         if est.get("bot") != me["result"].get("id"):  # token de outro bot: começa do zero a leitura
             est["bot"], est["off"], est["chat"], est["polls"] = me["result"].get("id"), 0, None, {}
-        wh = tg("getWebhookInfo")
-        if (wh.get("result") or {}).get("url"):
-            tg("deleteWebhook", {})  # o robô de estudo lê as mensagens direto; webhook impediria
-            print("Havia um webhook neste bot: removi.")
-    cmds = ler_updates(est, idx)
+    wh_url = "" if LOCAL else ((tg("getWebhookInfo").get("result") or {}).get("url") or "")
+    if os.environ.get("ESTUDO_WEBHOOK"):  # teste
+        wh_url = os.environ["ESTUDO_WEBHOOK"]
+    porteiro = wh_url.rstrip("/").endswith("/estudo")
+    if wh_url and not porteiro:
+        tg("deleteWebhook", {})
+        print("Havia um webhook estranho neste bot: removi.")
+    if porteiro:  # mensagens chegam pelo porteiro; respostas das questões, fechando enquetes antigas
+        print("Resposta rápida (porteiro) ligada.")
+        cmds = []
+        pedido = os.environ.get("PEDIDO", "").strip()
+        if modo == "pedido" and pedido:
+            if not est["chat"] and re.match(r"^/?start", pedido, re.I) and os.environ.get("PEDIDO_CHAT", "").lstrip("-").isdigit():
+                est["chat"] = int(os.environ["PEDIDO_CHAT"])
+            cmds = [pedido]
+        if est["chat"]:
+            n = colher_respostas(est, idx, 3 if modo == "pedido" else 8)
+            print("Respostas lidas:", n)
+    else:
+        cmds = ler_updates(est, idx)
     if not est["chat"]:
         print("Ainda sem conversa: abra o bot certo no Telegram, mande /start e rode de novo.", *FALHAS)
         salvar("estado.json", est)

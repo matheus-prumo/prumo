@@ -254,7 +254,7 @@
   [
    "OR25",
    "Constitucional",
-   "Extradição",
+   "Nacionalidade",
    "Brasileiro nato pode ser extraditado?",
    "Nunca."
   ],
@@ -282,7 +282,7 @@
   [
    "OR29",
    "Trânsito",
-   "Pontuação",
+   "Pontos e suspensão",
    "Quantos pontos vale a infração gravíssima?",
    "Sete. Grave, cinco. Média, quatro. Leve, três."
   ],
@@ -317,7 +317,7 @@
   [
    "OR34",
    "Trânsito",
-   "Suspensão",
+   "Pontos e suspensão",
    "Sem nenhuma infração gravíssima, a suspensão vem com quantos pontos?",
    "Quarenta pontos."
   ],
@@ -362,7 +362,9 @@
    "Crase": "crase",
    "Concordância": "concordância",
    "Reescrita": "reescrita",
-   "Ortografia": "ortografia"
+   "Ortografia": "ortografia",
+   "Regência": "regência",
+   "Colocação pronominal": "colocação pronominal"
   }
  },
  "q": [
@@ -801,7 +803,7 @@
   {
    "id": "PT027",
    "materia": "Português",
-   "assunto": "Reescrita",
+   "assunto": "Conectivos",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "'Caso o condutor recuse o teste, será autuado' mantém o sentido se reescrita como 'Se o condutor recusar o teste, será autuado'.",
@@ -987,7 +989,7 @@
   {
    "id": "DC009",
    "materia": "Constitucional",
-   "assunto": "Extradição",
+   "assunto": "Nacionalidade",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Nenhum brasileiro será extraditado, salvo o naturalizado, por crime comum praticado antes da naturalização ou por comprovado envolvimento em tráfico de drogas.",
@@ -1002,7 +1004,7 @@
   {
    "id": "DC010",
    "materia": "Constitucional",
-   "assunto": "Extradição",
+   "assunto": "Nacionalidade",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "O brasileiro nato poderá ser extraditado em caso de comprovado envolvimento em tráfico ilícito de entorpecentes.",
@@ -1047,7 +1049,7 @@
   {
    "id": "DC013",
    "materia": "Constitucional",
-   "assunto": "Prisão",
+   "assunto": "Garantias individuais",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A Constituição prevê prisão civil do devedor de alimentos e do depositário infiel, mas o STF considera ilícita a prisão do depositário infiel.",
@@ -1122,7 +1124,7 @@
   {
    "id": "DC018",
    "materia": "Constitucional",
-   "assunto": "Prisão",
+   "assunto": "Garantias individuais",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Ninguém será preso senão em flagrante ou por ordem escrita e fundamentada de juiz competente, salvo transgressão militar ou crime propriamente militar.",
@@ -1152,7 +1154,7 @@
   {
    "id": "DC020",
    "materia": "Constitucional",
-   "assunto": "Júri",
+   "assunto": "Garantias individuais",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "É reconhecida a instituição do júri, com competência para o julgamento dos crimes dolosos contra a vida.",
@@ -1167,7 +1169,7 @@
   {
    "id": "DC021",
    "materia": "Constitucional",
-   "assunto": "Liberdades",
+   "assunto": "Garantias individuais",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "É livre a manifestação do pensamento, sendo permitido o anonimato.",
@@ -1311,7 +1313,7 @@
   {
    "id": "MT004",
    "materia": "Matemática",
-   "assunto": "Divisão proporcional",
+   "assunto": "Razão e proporção",
    "banca": "Idecan",
    "texto": null,
    "enunciado": "R$ 1.000,00 são divididos entre três bombeiros, em proporção direta às horas trabalhadas: 4 h, 6 h e 10 h. Quanto recebe quem trabalhou 6 h?",
@@ -1365,7 +1367,7 @@
   {
    "id": "MT007",
    "materia": "Matemática",
-   "assunto": "Função do 1º grau",
+   "assunto": "Equações e funções",
    "banca": "Idecan",
    "texto": null,
    "enunciado": "A função f(x) = 3x − 6 se anula quando x vale:",
@@ -1383,7 +1385,7 @@
   {
    "id": "MT008",
    "materia": "Matemática",
-   "assunto": "Equação do 2º grau",
+   "assunto": "Equações e funções",
    "banca": "Idecan",
    "texto": null,
    "enunciado": "As raízes da equação x² − 5x + 6 = 0 são:",
@@ -1401,7 +1403,7 @@
   {
    "id": "MT009",
    "materia": "Matemática",
-   "assunto": "MMC",
+   "assunto": "Múltiplos e divisores",
    "banca": "Idecan",
    "texto": null,
    "enunciado": "Duas viaturas passam por um posto: uma a cada 12 minutos e outra a cada 18. Se passaram juntas às 8h, voltam a passar juntas às:",
@@ -1419,7 +1421,7 @@
   {
    "id": "MT010",
    "materia": "Matemática",
-   "assunto": "Razão",
+   "assunto": "Razão e proporção",
    "banca": "Idecan",
    "texto": null,
    "enunciado": "Numa turma de 40 candidatos, a razão entre aprovados e reprovados é 3/5. Quantos foram aprovados?",
@@ -1473,7 +1475,7 @@
   {
    "id": "MT013",
    "materia": "Matemática",
-   "assunto": "Medidas de tempo",
+   "assunto": "Medidas",
    "banca": "Idecan",
    "texto": null,
    "enunciado": "Um plantão começou às 19h40 e durou 14 h 35 min. Ele terminou às:",
@@ -1491,7 +1493,7 @@
   {
    "id": "MT014",
    "materia": "Matemática",
-   "assunto": "Regra de três composta",
+   "assunto": "Regra de três",
    "banca": "Idecan",
    "texto": null,
    "enunciado": "5 máquinas produzem 200 peças em 4 horas. No mesmo ritmo, quantas peças 8 máquinas produzem em 3 horas?",
@@ -1575,7 +1577,7 @@
   {
    "id": "TR003",
    "materia": "Trânsito",
-   "assunto": "Pontuação",
+   "assunto": "Pontos e suspensão",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "A infração gravíssima soma 7 pontos no prontuário do condutor.",
@@ -1605,7 +1607,7 @@
   {
    "id": "TR005",
    "materia": "Trânsito",
-   "assunto": "Suspensão",
+   "assunto": "Pontos e suspensão",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "O condutor sem nenhuma infração gravíssima em 12 meses só tem o direito de dirigir suspenso ao atingir 40 pontos.",
@@ -1650,7 +1652,7 @@
   {
    "id": "TR008",
    "materia": "Trânsito",
-   "assunto": "Acidentes",
+   "assunto": "Infrações",
    "banca": "Cebraspe",
    "texto": null,
    "enunciado": "Deixar o condutor envolvido em acidente com vítima de prestar ou providenciar socorro, podendo fazê-lo, é infração gravíssima.",
@@ -1676,6 +1678,1377 @@
    "c": 0,
    "exp": "Certo. Art. 302 do CTB (culposo: sem intenção).",
    "fonte": "CTB, art. 302"
+  },
+  {
+   "id": "DC027",
+   "materia": "Constitucional",
+   "assunto": "Princípios fundamentais",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A dignidade da pessoa humana e o pluralismo político estão entre os fundamentos da República Federativa do Brasil.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Fundamentos: soberania, cidadania, dignidade, valores sociais do trabalho e da livre iniciativa, pluralismo político.",
+   "fonte": "CF, art. 1º"
+  },
+  {
+   "id": "DC028",
+   "materia": "Constitucional",
+   "assunto": "Princípios fundamentais",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Erradicar a pobreza e a marginalização é um dos fundamentos da República Federativa do Brasil.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. É objetivo fundamental (art. 3º), não fundamento (art. 1º). Objetivo vem com verbo: construir, garantir, erradicar, promover.",
+   "fonte": "CF, art. 3º"
+  },
+  {
+   "id": "DC029",
+   "materia": "Constitucional",
+   "assunto": "Princípios fundamentais",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Todo o poder emana do povo, que o exerce exclusivamente por meio de representantes eleitos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. O povo exerce o poder por meio de representantes eleitos OU diretamente.",
+   "fonte": "CF, art. 1º, parágrafo único"
+  },
+  {
+   "id": "DC030",
+   "materia": "Constitucional",
+   "assunto": "Princípios fundamentais",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A concessão de asilo político e o repúdio ao terrorismo e ao racismo são princípios das relações internacionais do Brasil.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Ambos estão no art. 4º.",
+   "fonte": "CF, art. 4º"
+  },
+  {
+   "id": "DC031",
+   "materia": "Constitucional",
+   "assunto": "Princípios fundamentais",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "São Poderes da União, independentes e harmônicos entre si, o Legislativo, o Executivo e o Judiciário.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do art. 2º.",
+   "fonte": "CF, art. 2º"
+  },
+  {
+   "id": "DC032",
+   "materia": "Constitucional",
+   "assunto": "Princípios fundamentais",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A soberania é um dos objetivos fundamentais da República.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Soberania é fundamento (art. 1º, I).",
+   "fonte": "CF, art. 1º, I"
+  },
+  {
+   "id": "DC033",
+   "materia": "Constitucional",
+   "assunto": "Nacionalidade",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "É brasileiro nato o nascido no Brasil, ainda que de pais estrangeiros, desde que estes não estejam a serviço de seu país.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do art. 12, I, a.",
+   "fonte": "CF, art. 12, I, a"
+  },
+  {
+   "id": "DC034",
+   "materia": "Constitucional",
+   "assunto": "Nacionalidade",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O cargo de Ministro do Supremo Tribunal Federal pode ser ocupado por brasileiro naturalizado.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. É privativo de brasileiro nato, como Presidente, Vice, presidentes da Câmara e do Senado, diplomata, oficial das Forças Armadas e Ministro da Defesa.",
+   "fonte": "CF, art. 12, § 3º"
+  },
+  {
+   "id": "DC035",
+   "materia": "Constitucional",
+   "assunto": "Nacionalidade",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O cargo de Senador é privativo de brasileiro nato.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Privativo é o de Presidente do Senado, não o de Senador.",
+   "fonte": "CF, art. 12, § 3º"
+  },
+  {
+   "id": "DC036",
+   "materia": "Constitucional",
+   "assunto": "Nacionalidade",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A língua portuguesa é o idioma oficial da República Federativa do Brasil.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do art. 13.",
+   "fonte": "CF, art. 13"
+  },
+  {
+   "id": "DC037",
+   "materia": "Constitucional",
+   "assunto": "Nacionalidade",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O cargo de oficial das Forças Armadas é privativo de brasileiro nato.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Está na lista do § 3º do art. 12.",
+   "fonte": "CF, art. 12, § 3º, VI"
+  },
+  {
+   "id": "DC038",
+   "materia": "Constitucional",
+   "assunto": "Direitos políticos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O alistamento eleitoral e o voto são facultativos para os maiores de setenta anos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Facultativos: analfabetos, maiores de 70 e quem tem entre 16 e 18 anos.",
+   "fonte": "CF, art. 14, § 1º, II"
+  },
+  {
+   "id": "DC039",
+   "materia": "Constitucional",
+   "assunto": "Direitos políticos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A idade mínima para concorrer a Senador é de trinta anos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Senador: 35 anos, como Presidente e Vice. Governador: 30. Deputado e Prefeito: 21. Vereador: 18.",
+   "fonte": "CF, art. 14, § 3º, VI"
+  },
+  {
+   "id": "DC040",
+   "materia": "Constitucional",
+   "assunto": "Direitos políticos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Os analfabetos podem votar, mas são inelegíveis.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Voto facultativo para analfabetos; inelegíveis são os inalistáveis e os analfabetos.",
+   "fonte": "CF, art. 14, §§ 1º e 4º"
+  },
+  {
+   "id": "DC041",
+   "materia": "Constitucional",
+   "assunto": "Direitos políticos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Para ser eleito vereador, a idade mínima é de vinte e um anos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Vereador: 18 anos. 21 é para deputado, prefeito, vice-prefeito e juiz de paz.",
+   "fonte": "CF, art. 14, § 3º, VI, d"
+  },
+  {
+   "id": "DC042",
+   "materia": "Constitucional",
+   "assunto": "Direitos políticos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O voto é obrigatório para os maiores de dezoito anos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Salvo os casos de voto facultativo.",
+   "fonte": "CF, art. 14, § 1º, I"
+  },
+  {
+   "id": "DC043",
+   "materia": "Constitucional",
+   "assunto": "Administração pública",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A administração pública obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. LIMPE.",
+   "fonte": "CF, art. 37, caput"
+  },
+  {
+   "id": "DC044",
+   "materia": "Constitucional",
+   "assunto": "Administração pública",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O prazo de validade do concurso público será de até dois anos, prorrogável uma vez, por igual período.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Até 2 anos + 1 prorrogação igual.",
+   "fonte": "CF, art. 37, III"
+  },
+  {
+   "id": "DC045",
+   "materia": "Constitucional",
+   "assunto": "Administração pública",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O prazo de validade do concurso público pode ser prorrogado quantas vezes a administração julgar necessário.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Só uma prorrogação, por igual período.",
+   "fonte": "CF, art. 37, III"
+  },
+  {
+   "id": "DC046",
+   "materia": "Constitucional",
+   "assunto": "Administração pública",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "É permitida a acumulação de dois cargos de professor, desde que haja compatibilidade de horários.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Também: professor + técnico ou científico; dois de saúde com profissão regulamentada.",
+   "fonte": "CF, art. 37, XVI"
+  },
+  {
+   "id": "DC047",
+   "materia": "Constitucional",
+   "assunto": "Administração pública",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "As pessoas jurídicas de direito público responderão pelos danos que seus agentes causarem a terceiros, mas só se o agente agir com dolo ou culpa.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. A responsabilidade do Estado é objetiva. Dolo ou culpa só importam para o Estado cobrar o agente (regresso).",
+   "fonte": "CF, art. 37, § 6º"
+  },
+  {
+   "id": "DC048",
+   "materia": "Constitucional",
+   "assunto": "Administração pública",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A investidura em cargo efetivo depende de aprovação prévia em concurso público de provas ou de provas e títulos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Cargo em comissão é que é de livre nomeação e exoneração.",
+   "fonte": "CF, art. 37, II"
+  },
+  {
+   "id": "DC049",
+   "materia": "Constitucional",
+   "assunto": "Segurança pública (art. 144)",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "As polícias penais federal, estaduais e distrital estão entre os órgãos da segurança pública.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Incluídas pela Emenda Constitucional 104, de 2019.",
+   "fonte": "CF, art. 144, VI"
+  },
+  {
+   "id": "DC050",
+   "materia": "Constitucional",
+   "assunto": "Segurança pública (art. 144)",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Segundo o texto da Constituição, os municípios podem constituir guardas municipais destinadas à proteção de seus bens, serviços e instalações.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do § 8º. Atenção: em 2025 o STF ampliou a atuação das guardas; questão de jurisprudência pode cobrar isso.",
+   "fonte": "CF, art. 144, § 8º"
+  },
+  {
+   "id": "DC053",
+   "materia": "Constitucional",
+   "assunto": "Segurança pública (art. 144)",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Segundo o STF (2025), as guardas municipais podem fazer policiamento ostensivo comunitário, respeitadas as atribuições dos demais órgãos de segurança pública.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. RE 608588, Tema 656, julgado em 20/02/2025. Elas não fazem investigação (polícia judiciária).",
+   "fonte": "STF, RE 608588 (Tema 656)"
+  },
+  {
+   "id": "DC051",
+   "materia": "Constitucional",
+   "assunto": "Segurança pública (art. 144)",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Às polícias militares cabem a polícia ostensiva e a preservação da ordem pública.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do § 5º do art. 144.",
+   "fonte": "CF, art. 144, § 5º"
+  },
+  {
+   "id": "DC052",
+   "materia": "Constitucional",
+   "assunto": "Segurança pública (art. 144)",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A segurança pública é dever do Estado, direito e responsabilidade de todos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Texto do caput do art. 144.",
+   "fonte": "CF, art. 144, caput"
+  },
+  {
+   "id": "PT031",
+   "materia": "Português",
+   "assunto": "Regência",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Na norma culta, 'Assistimos o filme' está correto, pois o verbo assistir, no sentido de ver, não pede preposição.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Assistir (ver) pede a: assistimos ao filme. Sem preposição, assistir significa ajudar: o médico assistiu o paciente.",
+   "fonte": ""
+  },
+  {
+   "id": "PT032",
+   "materia": "Português",
+   "assunto": "Regência",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Assinale a frase correta quanto à regência:",
+   "op": [
+    "Prefiro café do que chá.",
+    "Prefiro mais café a chá.",
+    "Prefiro café a chá.",
+    "Prefiro antes café que chá.",
+    "Prefiro muito mais café que chá."
+   ],
+   "c": 2,
+   "exp": "Preferir: prefere-se uma coisa A outra. Sem 'do que' e sem 'mais'.",
+   "fonte": ""
+  },
+  {
+   "id": "PT033",
+   "materia": "Português",
+   "assunto": "Regência",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a frase correta segundo a norma culta:",
+   "op": [
+    "O condutor obedeceu o sinal.",
+    "Todos devem obedecer às leis.",
+    "Ele obedeceu a ordem do chefe.",
+    "É preciso obedecer as normas.",
+    "Obedeça o limite de velocidade."
+   ],
+   "c": 1,
+   "exp": "Obedecer pede a: obedecer às leis, ao sinal, à ordem. Com 'às' há crase porque leis é feminino.",
+   "fonte": ""
+  },
+  {
+   "id": "PT034",
+   "materia": "Português",
+   "assunto": "Regência",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Na frase 'Chegamos no local às oito horas', a norma culta recomenda 'chegamos ao local'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Verbos de movimento pedem a: chegar a, ir a. 'Chegar em' é da fala do dia a dia.",
+   "fonte": ""
+  },
+  {
+   "id": "PT035",
+   "materia": "Português",
+   "assunto": "Regência",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Em 'O cargo a que ele aspira exige nível superior', o 'a' antes de 'que' é exigido porque:",
+   "op": [
+    "é artigo",
+    "aspirar, no sentido de desejar, pede preposição a",
+    "é erro de digitação",
+    "indica tempo",
+    "é obrigatório antes de que"
+   ],
+   "c": 1,
+   "exp": "Aspirar a (desejar). Quem aspira, aspira A algo. Daí 'a que ele aspira'.",
+   "fonte": ""
+  },
+  {
+   "id": "PT036",
+   "materia": "Português",
+   "assunto": "Concordância",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Na frase 'Vende-se casas no centro', a concordância está correta segundo a norma culta.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Com 'se' de voz passiva, o verbo concorda com o sujeito: vendem-se casas (casas são vendidas).",
+   "fonte": ""
+  },
+  {
+   "id": "PT037",
+   "materia": "Português",
+   "assunto": "Concordância",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Na frase 'Precisa-se de motoristas', o verbo deve ficar no singular.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Com preposição (de motoristas) o 'se' indica sujeito indeterminado: verbo no singular.",
+   "fonte": ""
+  },
+  {
+   "id": "PT038",
+   "materia": "Português",
+   "assunto": "Concordância",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a frase correta quanto à concordância:",
+   "op": [
+    "Faltam dois dias para a prova.",
+    "Falta dois dias para a prova.",
+    "Haviam muitas pessoas.",
+    "Fazem três anos que mudei.",
+    "Existe muitos riscos."
+   ],
+   "c": 0,
+   "exp": "Faltar concorda com o sujeito (dois dias). Haver (existir) e fazer (tempo) ficam no singular. Existir concorda: existem riscos.",
+   "fonte": ""
+  },
+  {
+   "id": "PT039",
+   "materia": "Português",
+   "assunto": "Concordância",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Assinale a frase correta quanto à concordância nominal:",
+   "op": [
+    "É proibido a entrada.",
+    "É proibida entrada.",
+    "É proibida a entrada.",
+    "Seguem anexo as fotos.",
+    "Elas mesmo resolveram."
+   ],
+   "c": 2,
+   "exp": "Com artigo (a entrada), concorda: proibida. Sem artigo: é proibido entrada. Fotos anexas. Elas mesmas.",
+   "fonte": ""
+  },
+  {
+   "id": "PT040",
+   "materia": "Português",
+   "assunto": "Colocação pronominal",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Na norma culta, não se deve iniciar frase com pronome oblíquo átono, como em 'Me empresta o carro'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Norma culta: Empresta-me o carro. A banca cobra a regra tradicional.",
+   "fonte": ""
+  },
+  {
+   "id": "PT041",
+   "materia": "Português",
+   "assunto": "Colocação pronominal",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Assinale a frase correta quanto à colocação do pronome:",
+   "op": [
+    "Não disseram-me nada.",
+    "Nunca falaram-lhe a verdade.",
+    "Não me disseram nada.",
+    "Quem disse-te isso?",
+    "Ninguém avisou-me."
+   ],
+   "c": 2,
+   "exp": "Palavras negativas (não, nunca, ninguém) e pronomes como quem atraem o pronome para antes do verbo: não me disseram.",
+   "fonte": ""
+  },
+  {
+   "id": "PT042",
+   "materia": "Português",
+   "assunto": "Crase",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'Entreguei o relatório à delegada', o acento grave é obrigatório.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Entregar a + a delegada = à. Troque por masculino: ao delegado.",
+   "fonte": ""
+  },
+  {
+   "id": "PT043",
+   "materia": "Português",
+   "assunto": "Crase",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a frase em que o acento grave está empregado incorretamente:",
+   "op": [
+    "Fui à praia.",
+    "Saiu às pressas.",
+    "Refiro-me à você.",
+    "Chegou à noite.",
+    "Voltou à delegacia."
+   ],
+   "c": 2,
+   "exp": "Não há crase antes de pronome de tratamento como você. As outras estão corretas.",
+   "fonte": ""
+  },
+  {
+   "id": "PT044",
+   "materia": "Português",
+   "assunto": "Crase",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'Assisti a reuniões importantes', o 'a' não recebe acento grave porque está no singular antes de palavra no plural.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'A' sozinho antes de plural é só preposição. Se fosse 'às reuniões', haveria crase.",
+   "fonte": ""
+  },
+  {
+   "id": "PT045",
+   "materia": "Português",
+   "assunto": "Pontuação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'Senhor apresente os documentos', é obrigatória uma vírgula depois de 'Senhor'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Vocativo (quando se chama alguém) é sempre separado por vírgula.",
+   "fonte": ""
+  },
+  {
+   "id": "PT046",
+   "materia": "Português",
+   "assunto": "Pontuação",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Assinale a frase corretamente pontuada:",
+   "op": [
+    "Os agentes da operação, chegaram cedo.",
+    "Os agentes, da operação chegaram cedo.",
+    "Os agentes da operação chegaram cedo.",
+    "Os agentes da operação chegaram, cedo.",
+    "Os, agentes da operação chegaram cedo."
+   ],
+   "c": 2,
+   "exp": "Não se separa sujeito (os agentes da operação) do verbo (chegaram) com vírgula.",
+   "fonte": ""
+  },
+  {
+   "id": "PT047",
+   "materia": "Português",
+   "assunto": "Pontuação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'Ontem à noite, a equipe fez a abordagem', a vírgula separa um adjunto adverbial deslocado para o início.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Expressão de tempo no início pode ser separada por vírgula.",
+   "fonte": ""
+  },
+  {
+   "id": "PT048",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Em 'O agente foi eminente na investigação', a palavra 'eminente' significa:",
+   "op": [
+    "prestes a acontecer",
+    "de destaque, ilustre",
+    "perigoso",
+    "atrasado",
+    "distraído"
+   ],
+   "c": 1,
+   "exp": "Eminente = ilustre, de destaque. Iminente = prestes a acontecer. Par clássico de prova.",
+   "fonte": ""
+  },
+  {
+   "id": "PT049",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "Em 'O risco de desabamento era iminente', 'iminente' significa:",
+   "op": [
+    "ilustre",
+    "prestes a acontecer",
+    "distante",
+    "inexistente",
+    "pequeno"
+   ],
+   "c": 1,
+   "exp": "Iminente = prestes a acontecer.",
+   "fonte": ""
+  },
+  {
+   "id": "PT050",
+   "materia": "Português",
+   "assunto": "Semântica",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Em 'O juiz expediu o mandado', o sentido de 'mandado' é:",
+   "op": [
+    "período de governo",
+    "ordem escrita de autoridade",
+    "pessoa enviada",
+    "comando militar",
+    "prazo"
+   ],
+   "c": 1,
+   "exp": "Mandado = ordem judicial escrita. Mandato = período de um cargo eletivo ou procuração.",
+   "fonte": ""
+  },
+  {
+   "id": "PT051",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'Ele não foi aprovado, pois não estudou', o 'pois' tem valor de explicação ou causa.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'Pois' antes do verbo explica. Depois do verbo e entre vírgulas, conclui: estudou; passará, pois, na prova.",
+   "fonte": ""
+  },
+  {
+   "id": "PT052",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "'Conforme o delegado informou, a operação começou cedo.' O conectivo 'conforme' indica:",
+   "op": [
+    "conformidade",
+    "condição",
+    "causa",
+    "tempo",
+    "finalidade"
+   ],
+   "c": 0,
+   "exp": "Conforme, segundo, consoante = conformidade (de acordo com).",
+   "fonte": ""
+  },
+  {
+   "id": "PT053",
+   "materia": "Português",
+   "assunto": "Conectivos",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em 'À medida que estudava, entendia melhor', a expressão 'à medida que' indica proporção.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. À medida que = à proporção que. Não confunda com 'na medida em que', que indica causa.",
+   "fonte": ""
+  },
+  {
+   "id": "PT054",
+   "materia": "Português",
+   "assunto": "Ortografia",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a palavra escrita corretamente:",
+   "op": [
+    "previlégio",
+    "privilégio",
+    "privilegio",
+    "previlegio",
+    "privelégio"
+   ],
+   "c": 1,
+   "exp": "Privilégio: pri-vi-lé-gio.",
+   "fonte": ""
+  },
+  {
+   "id": "PT055",
+   "materia": "Português",
+   "assunto": "Ortografia",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Assinale a frase escrita corretamente:",
+   "op": [
+    "Ele não sabe porque saiu.",
+    "Por que você saiu?",
+    "Saiu porquê estava cansado.",
+    "Não sei o por que.",
+    "Por quê ele saiu?"
+   ],
+   "c": 1,
+   "exp": "Por que (separado, sem acento) na pergunta direta. Porque (junto) é explicação. Por quê no fim da frase. O porquê = o motivo.",
+   "fonte": ""
+  },
+  {
+   "id": "MT017",
+   "materia": "Matemática",
+   "assunto": "Lógica",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A negação de 'Se chove, então a pista fica molhada' é 'Se não chove, então a pista não fica molhada'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Negação de 'se P, então Q' é 'P e não Q': chove e a pista não fica molhada.",
+   "fonte": ""
+  },
+  {
+   "id": "MT018",
+   "materia": "Matemática",
+   "assunto": "Lógica",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A proposição 'Se P, então Q' só é falsa quando P é verdadeira e Q é falsa.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Condicional: só falha no Vera Fischer (V com F).",
+   "fonte": ""
+  },
+  {
+   "id": "MT019",
+   "materia": "Matemática",
+   "assunto": "Lógica",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "'Se o motorista bebeu, então ele não pode dirigir' equivale a 'Se o motorista pode dirigir, então ele não bebeu'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Contrapositiva: 'se P então Q' equivale a 'se não Q então não P'.",
+   "fonte": ""
+  },
+  {
+   "id": "MT020",
+   "materia": "Matemática",
+   "assunto": "Lógica",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A negação de 'Todos os candidatos foram aprovados' é 'Nenhum candidato foi aprovado'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Negação de 'todos' é 'pelo menos um não': algum candidato não foi aprovado.",
+   "fonte": ""
+  },
+  {
+   "id": "MT021",
+   "materia": "Matemática",
+   "assunto": "Lógica",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A negação de 'Pedro estuda e trabalha' é 'Pedro não estuda ou não trabalha'.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. De Morgan: nega as duas partes e troca 'e' por 'ou'.",
+   "fonte": ""
+  },
+  {
+   "id": "MT022",
+   "materia": "Matemática",
+   "assunto": "Lógica",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Se a proposição 'P ou Q' é falsa, então P e Q são ambas falsas.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. 'Ou' só é falso quando as duas partes são falsas.",
+   "fonte": ""
+  },
+  {
+   "id": "MT023",
+   "materia": "Matemática",
+   "assunto": "Lógica",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "'Se o sinal está vermelho, o carro para.' Sabendo que o carro não parou, conclui-se que:",
+   "op": [
+    "o sinal estava vermelho",
+    "o sinal não estava vermelho",
+    "o sinal estava verde",
+    "o carro estava rápido",
+    "nada se pode concluir"
+   ],
+   "c": 1,
+   "exp": "Se Q é falso e 'se P então Q' é verdadeiro, P tem que ser falso. Mas não dá para dizer que estava verde: só que não estava vermelho.",
+   "fonte": ""
+  },
+  {
+   "id": "MT024",
+   "materia": "Matemática",
+   "assunto": "Probabilidade",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Ao lançar um dado comum, qual é a probabilidade de sair um número par?",
+   "op": [
+    "1/6",
+    "1/3",
+    "1/2",
+    "2/3",
+    "5/6"
+   ],
+   "c": 2,
+   "exp": "Pares: 2, 4 e 6. São 3 de 6: 1/2.",
+   "fonte": ""
+  },
+  {
+   "id": "MT025",
+   "materia": "Matemática",
+   "assunto": "Probabilidade",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Ao lançar duas moedas, qual é a probabilidade de saírem duas caras?",
+   "op": [
+    "1/2",
+    "1/3",
+    "1/4",
+    "1/8",
+    "3/4"
+   ],
+   "c": 2,
+   "exp": "1/2 × 1/2 = 1/4. Resultados: CC, CK, KC, KK.",
+   "fonte": ""
+  },
+  {
+   "id": "MT026",
+   "materia": "Matemática",
+   "assunto": "Contagem",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Quantos anagramas tem a palavra PROVA?",
+   "op": [
+    "25",
+    "60",
+    "100",
+    "120",
+    "720"
+   ],
+   "c": 3,
+   "exp": "5 letras diferentes: 5! = 5 × 4 × 3 × 2 × 1 = 120.",
+   "fonte": ""
+  },
+  {
+   "id": "MT027",
+   "materia": "Matemática",
+   "assunto": "Contagem",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "De quantas formas 3 policiais podem ser escolhidos, em ordem, para os cargos de motorista, rádio e chefe, entre 5 policiais?",
+   "op": [
+    "10",
+    "15",
+    "20",
+    "60",
+    "125"
+   ],
+   "c": 3,
+   "exp": "A ordem importa (cargos diferentes): 5 × 4 × 3 = 60.",
+   "fonte": ""
+  },
+  {
+   "id": "MT028",
+   "materia": "Matemática",
+   "assunto": "Contagem",
+   "banca": "FGV",
+   "texto": null,
+   "enunciado": "De quantas formas se escolhem 2 policiais, sem ordem, entre 5 para uma patrulha?",
+   "op": [
+    "5",
+    "10",
+    "20",
+    "25",
+    "60"
+   ],
+   "c": 1,
+   "exp": "Sem ordem: (5 × 4) ÷ 2 = 10.",
+   "fonte": ""
+  },
+  {
+   "id": "MT029",
+   "materia": "Matemática",
+   "assunto": "Porcentagem",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Uma multa de R$ 195,23 teve desconto de 20%. O valor a pagar é, aproximadamente:",
+   "op": [
+    "R$ 39,05",
+    "R$ 146,42",
+    "R$ 156,18",
+    "R$ 175,71",
+    "R$ 165,94"
+   ],
+   "c": 2,
+   "exp": "195,23 × 0,8 = 156,184. Aproximadamente R$ 156,18.",
+   "fonte": ""
+  },
+  {
+   "id": "MT030",
+   "materia": "Matemática",
+   "assunto": "Porcentagem",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Em um concurso com 600 candidatos, 15% foram aprovados. Quantos foram reprovados?",
+   "op": [
+    "90",
+    "150",
+    "450",
+    "510",
+    "585"
+   ],
+   "c": 3,
+   "exp": "15% de 600 = 90 aprovados. Reprovados: 600 − 90 = 510.",
+   "fonte": ""
+  },
+  {
+   "id": "MT031",
+   "materia": "Matemática",
+   "assunto": "Razão e proporção",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Uma viatura a 90 km/h percorre quantos quilômetros em 40 minutos?",
+   "op": [
+    "36",
+    "45",
+    "54",
+    "60",
+    "72"
+   ],
+   "c": 3,
+   "exp": "40 min = 2/3 de hora. 90 × 2/3 = 60 km.",
+   "fonte": ""
+  },
+  {
+   "id": "MT032",
+   "materia": "Matemática",
+   "assunto": "Regra de três",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Uma mangueira enche um tanque de 1.200 litros em 30 minutos. Em quanto tempo enche 2.000 litros?",
+   "op": [
+    "40 min",
+    "45 min",
+    "50 min",
+    "55 min",
+    "60 min"
+   ],
+   "c": 2,
+   "exp": "Direta: 1.200 → 30; 2.000 → x. x = 2.000 × 30 ÷ 1.200 = 50 min.",
+   "fonte": ""
+  },
+  {
+   "id": "MT033",
+   "materia": "Matemática",
+   "assunto": "Juros simples",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Que capital, aplicado a juros simples de 2% ao mês, rende R$ 120,00 em 6 meses?",
+   "op": [
+    "R$ 600,00",
+    "R$ 800,00",
+    "R$ 1.000,00",
+    "R$ 1.200,00",
+    "R$ 1.440,00"
+   ],
+   "c": 2,
+   "exp": "J = C × i × t → 120 = C × 0,02 × 6 = C × 0,12 → C = 1.000.",
+   "fonte": ""
+  },
+  {
+   "id": "MT034",
+   "materia": "Matemática",
+   "assunto": "Equações e funções",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "O dobro de um número, somado a 15, é igual a 51. Esse número é:",
+   "op": [
+    "16",
+    "18",
+    "20",
+    "33",
+    "36"
+   ],
+   "c": 1,
+   "exp": "2x + 15 = 51 → 2x = 36 → x = 18.",
+   "fonte": ""
+  },
+  {
+   "id": "MT035",
+   "materia": "Matemática",
+   "assunto": "Medidas",
+   "banca": "Idecan",
+   "texto": null,
+   "enunciado": "Uma piscina tem 10 m de comprimento, 5 m de largura e 2 m de profundidade. Quantos litros cabem nela?",
+   "op": [
+    "100",
+    "1.000",
+    "10.000",
+    "100.000",
+    "1.000.000"
+   ],
+   "c": 3,
+   "exp": "Volume: 10 × 5 × 2 = 100 m³. 1 m³ = 1.000 L → 100.000 litros.",
+   "fonte": ""
+  },
+  {
+   "id": "TR010",
+   "materia": "Trânsito",
+   "assunto": "Competências",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Compete à PRF, no âmbito das rodovias e estradas federais, aplicar e arrecadar as multas por infrações de trânsito.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Está entre as competências da PRF no art. 20 do CTB.",
+   "fonte": "CTB, art. 20, III"
+  },
+  {
+   "id": "TR011",
+   "materia": "Trânsito",
+   "assunto": "Habilitação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "A Permissão para Dirigir tem validade de um ano.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Depois, a CNH definitiva sai se não houver infração grave ou gravíssima, nem reincidência em média.",
+   "fonte": "CTB, art. 148, § 2º"
+  },
+  {
+   "id": "TR012",
+   "materia": "Trânsito",
+   "assunto": "Habilitação",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O condutor com Permissão para Dirigir que cometer uma infração média receberá normalmente a CNH definitiva ao fim de um ano.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Impede a CNH: infração grave, gravíssima ou ser reincidente em média. Uma média só, não.",
+   "fonte": "CTB, art. 148, § 3º"
+  },
+  {
+   "id": "TR013",
+   "materia": "Trânsito",
+   "assunto": "Infrações",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Dirigir segurando ou manuseando o celular é infração gravíssima.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Usar fone ou celular é média; segurar ou manusear o celular é gravíssima.",
+   "fonte": "CTB, art. 252, parágrafo único"
+  },
+  {
+   "id": "TR014",
+   "materia": "Trânsito",
+   "assunto": "Infrações",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Deixar de usar o cinto de segurança é infração leve.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. É grave, com retenção do veículo até a colocação do cinto.",
+   "fonte": "CTB, art. 167"
+  },
+  {
+   "id": "TR015",
+   "materia": "Trânsito",
+   "assunto": "Infrações",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Dirigir moto sem capacete é infração gravíssima, com suspensão do direito de dirigir.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Vale para condutor e passageiro sem capacete.",
+   "fonte": "CTB, art. 244, I"
+  },
+  {
+   "id": "TR016",
+   "materia": "Trânsito",
+   "assunto": "Infrações",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Dirigir sem possuir CNH ou Permissão é infração gravíssima, com multa multiplicada por três.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Medida: retenção do veículo até aparecer condutor habilitado.",
+   "fonte": "CTB, art. 162, I"
+  },
+  {
+   "id": "TR017",
+   "materia": "Trânsito",
+   "assunto": "Preferência",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em rotatória sem sinalização, tem preferência quem vem pela direita.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Na rotatória, a preferência é de quem já circula por ela. 'Pela direita' é a regra para os demais cruzamentos.",
+   "fonte": "CTB, art. 29, III"
+  },
+  {
+   "id": "TR018",
+   "materia": "Trânsito",
+   "assunto": "Preferência",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em cruzamento não sinalizado, se apenas um fluxo vier de rodovia, a preferência é de quem circula pela rodovia.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Ordem: quem vem da rodovia; na rotatória, quem circula nela; nos demais casos, quem vem pela direita.",
+   "fonte": "CTB, art. 29, III, a"
+  },
+  {
+   "id": "TR019",
+   "materia": "Trânsito",
+   "assunto": "Crimes de trânsito",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Conduzir veículo com capacidade psicomotora alterada pelo álcool é crime, com pena de detenção de seis meses a três anos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Além de multa e suspensão ou proibição de se obter a permissão ou a habilitação.",
+   "fonte": "CTB, art. 306"
+  },
+  {
+   "id": "TR020",
+   "materia": "Trânsito",
+   "assunto": "Crimes de trânsito",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Dirigir sem habilitação é sempre crime, mesmo sem gerar perigo de dano.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. Só é crime se gerar perigo de dano (art. 309). Sem perigo, é infração administrativa (art. 162).",
+   "fonte": "CTB, art. 309"
+  },
+  {
+   "id": "TR021",
+   "materia": "Trânsito",
+   "assunto": "Crimes de trânsito",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "O homicídio culposo na direção de veículo, cometido sob influência de álcool, tem pena de reclusão de cinco a oito anos.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. É a forma qualificada do § 3º do art. 302.",
+   "fonte": "CTB, art. 302, § 3º"
+  },
+  {
+   "id": "TR022",
+   "materia": "Trânsito",
+   "assunto": "Crimes de trânsito",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Entregar a direção do veículo a pessoa não habilitada é crime de trânsito.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Art. 310: detenção de seis meses a um ano, ou multa.",
+   "fonte": "CTB, art. 310"
+  },
+  {
+   "id": "TR023",
+   "materia": "Trânsito",
+   "assunto": "Crimes de trânsito",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Participar de racha em via pública, gerando situação de risco, é apenas infração administrativa, e não crime.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 1,
+   "exp": "Errado. É crime (art. 308) e também infração gravíssima (art. 173).",
+   "fonte": "CTB, art. 308"
+  },
+  {
+   "id": "TR024",
+   "materia": "Trânsito",
+   "assunto": "Velocidades",
+   "banca": "Cebraspe",
+   "texto": null,
+   "enunciado": "Em estradas, que são vias rurais não pavimentadas, a velocidade máxima sem sinalização é de 60 km/h.",
+   "op": [
+    "Certo",
+    "Errado"
+   ],
+   "c": 0,
+   "exp": "Certo. Rodovia é rural pavimentada; estrada é rural não pavimentada.",
+   "fonte": "CTB, art. 61, § 1º, II, b"
   },
   {
    "id": "L1A",
