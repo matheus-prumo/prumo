@@ -4534,7 +4534,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.15';
+const APP_VERSAO = '11.16';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13637,6 +13637,7 @@ CEL_NOVIDADES['11.12'] = ['📨 Resumo da carteira no Telegram, enviado pelo Pru
 CEL_NOVIDADES['11.13'] = ['🤖 Robô devocional no Telegram: o que você marca lá (Bíblia, páginas, devocional juntos, Jornada do Pai) entra aqui sozinho', '🔐 Suas anotações e aplicações continuam só no Prumo', '📊 Resumo da carteira sem investimentos lançados agora avisa em vez de mostrar zeros'];
 CEL_NOVIDADES['11.14'] = ['🤖 A linha do robô devocional se atualiza sozinha depois de sincronizar', '🌙 Linha do robô com as cores do tema (claro e escuro)'];
 CEL_NOVIDADES['11.15'] = ['🙏 Pedidos de oração pelo Telegram: anote com "orar …" e marque quando Deus responder (o testemunho entra no caderno)', '📌 Versículo para memorizar também no Telegram, com as mesmas lacunas do Prumo', '🗂️ Respostas do robô salvas no Meu caderno', '👨‍👩‍👦 Às 20h30, versículo e perguntas para o devocional em família'];
+CEL_NOVIDADES['11.16'] = ['💭 Pelo Telegram: como você está, gratidão, anotações do capítulo e desafio do dia entram aqui', '📖 Estudo guiado, quiz da semana e anotações do culto no robô devocional'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -16610,6 +16611,11 @@ function dsAplicar(evs) {
       else if (e.t === 'resp') { const x = (db.diario || []).find((y) => y.id === e.ped && y.tipo === 'pedido'); if (x && !x.resp) { x.resp = true; x.respEm = d; const tt = String(e.test || '').trim().slice(0, 500); if (tt) x.test = tt; mudou++; } }
       else if (e.t === 'mt') { const m = (db.diario || []).find((y) => y.id === e.memo && y.tipo === 'memo'); if (m && !(db.diario || []).some((y) => y.tipo === 'memotreino' && y.memo === m.id && y.data === d)) { db.diario.push({ id, quem: leiQ, data: d, tipo: 'memotreino', memo: m.id, via: 'telegram' }); mudou++; } }
       else if (e.t === 'nota') { const tx = String(e.texto || '').trim().slice(0, 3000); if (tx) { db.diario.push({ id, quem: leiQ, data: d, tipo: 'ianota', pergunta: String(e.q || '').trim().slice(0, 300), texto: tx }); mudou++; } }
+      else if (e.t === 'ck') { const hm = String(e.humor || ''); if (DV_HUMOR.some((h) => h[0] === hm)) { let x = leiDia('checkin', d)[0]; if (!x) { x = { id, quem: leiQ, data: d, tipo: 'checkin' }; db.diario.push(x); } x.humor = hm; x.hora = x.hora || new Date().toTimeString().slice(0, 5); mudou++; } }
+      else if (e.t === 'gr') { const tx = String(e.texto || '').trim().slice(0, 300); if (tx) { let x = leiDia('gratidao', d)[0]; if (!x) { x = { id, quem: leiQ, data: d, tipo: 'gratidao', itens: ['', '', ''] }; db.diario.push(x); } const it = [...(x.itens || ['', '', ''])]; const i = it.findIndex((g) => !(g || '').trim()); if (i >= 0) it[i] = tx; else it.push(tx); x.itens = it; mudou++; } }
+      else if (e.t === 'n3') { const c = ['diz', 'revela', 'fazer'].includes(e.campo) ? e.campo : null; const tx = String(e.texto || '').trim().slice(0, 1000); if (c && tx) { let n = leiDia('nota3', d)[0]; if (!n) { n = { id, quem: leiQ, data: d, tipo: 'nota3' }; db.diario.push(n); } n[c] = n[c] ? `${n[c]} ${tx}` : tx; mudou++; } }
+      else if (e.t === 'ds') { const tx = String(e.texto || '').trim().slice(0, 300); if (tx) { let x = leiDia('desafio', d)[0]; if (!x) { x = { id, quem: leiQ, data: d, tipo: 'desafio' }; db.diario.push(x); } x.texto = tx; x.ok = false; mudou++; } }
+      else if (e.t === 'dsok') { let x = leiDia('desafio', d)[0]; if (!x) { x = { id, quem: leiQ, data: d, tipo: 'desafio', texto: ((leiDia('nota3', d)[0] || {}).fazer || '').trim() }; db.diario.push(x); } if (!x.ok) { x.ok = true; mudou++; } }
       else if (e.t === 'jp') { const h = JP_H.find((x) => x.k === e.k); if (h && jpCfg()) { const m = { ...jpMarks(d) }; if (e.tipo === 'c' || e.tipo === 'm') m[e.k] = e.tipo; else delete m[e.k]; const L = RI(); const rid = `jp-${d}`; const i = L.findIndex((x) => x.id === rid); const o = { id: rid, p: 'mat', tipo: 'jp', data: d, m }; if (i >= 0) L[i] = { ...L[i], ...o }; else L.push(o); mudou++; } }
     } catch (x) { console.warn('robô devocional: não apliquei', e, x); }
     feitos.add(e.id);
@@ -16658,6 +16664,8 @@ document.addEventListener('click', async (e) => { if (!e.target.closest('[data-d
 /* =================== 11.15: pedidos, versículo e caderno no robô devocional =================== */
 { const _snap = dsSnap; dsSnap = function () { const o = _snap.apply(this, arguments); const H = hoje();
   try { const m = dvMemo(); o.memo = m && m.texto ? { id: m.id, ref: m.ref || '', texto: m.texto, treinos: dvMemoTreinos(m), hoje: (db.diario || []).some((x) => x.tipo === 'memotreino' && x.memo === m.id && x.data === H) } : null; } catch (e) { o.memo = null; }
+  try { const ck = leiDia('checkin', H)[0]; o.checkin = (ck && ck.humor) || null; const ds = leiDia('desafio', H)[0]; o.desafio = ds ? { texto: ds.texto || '', ok: !!ds.ok } : null; o.fazer = ((leiDia('nota3', H)[0] || {}).fazer || '').trim();
+    const ini = addDias(H, -8); o.lidos = (db.diario || []).filter((x) => x.quem === leiQ && x.tipo === 'leitura' && x.data > ini && x.ref).map((x) => ({ data: x.data, ref: x.ref })).slice(-20); } catch (e) { /* segue sem */ }
   try { o.pedidos = (db.diario || []).filter((x) => x.quem === leiQ && x.tipo === 'pedido' && !x.resp).sort((a, b) => (a.data < b.data ? -1 : 1)).slice(-30).map((x) => ({ id: x.id, texto: x.texto, data: x.data })); } catch (e) { o.pedidos = []; }
   return o; }; }
 { const _it = dvCadernoItens; dvCadernoItens = function () { const it = _it.apply(this, arguments);
