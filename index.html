@@ -1610,6 +1610,10 @@ tr.lt-g td{border-bottom:0;padding-top:14px}
 .rs-f{display:flex;gap:8px;margin:0 0 8px}.rs-f input{flex:1;min-width:0}
 .rs-ck{display:flex!important;gap:8px;align-items:center}
 .rs-prev{white-space:pre-wrap;font-size:12.5px;background:var(--bg2,#f4f2ee);border-radius:10px;padding:10px;margin:10px 0 0}
+/* 11.13 robô devocional */
+.ds-st{font-size:12.5px;color:var(--muted,#6b6b6b);background:var(--bg2,#f4f2ee);border-radius:10px;padding:8px 10px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ds-st.ok{border-left:3px solid #3f8f5f}.ds-st.er{border-left:3px solid #c0392b}
+.ds-st .btn{margin-left:auto}
 </style>
 </head>
 <body>
@@ -4530,7 +4534,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.12';
+const APP_VERSAO = '11.13';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13630,6 +13634,7 @@ CEL_NOVIDADES['11.9'] = ['🎩 Lições do Buffett (Investimentos › Aprender)'
 CEL_NOVIDADES['11.10'] = ['🔎 Explorar a lista: adicionar ação ou FII pelo código volta a funcionar (usa os dados do robô)'];
 CEL_NOVIDADES['11.11'] = ['👨‍👧 Jornada do Pai: os 9 hábitos do Desafio do Pai em 3 fases, em Ritmo › Matheus › Pai e marido', '📖 Estudo da semana (Liderar servindo) e a conversa do mês com a Helen', '🏠 Cartão no Início e busca por "pai" ou "jornada"'];
 CEL_NOVIDADES['11.12'] = ['📨 Resumo da carteira no Telegram, enviado pelo Prumo (Investimentos › Alertas): a carteira não passa pelo GitHub'];
+CEL_NOVIDADES['11.13'] = ['🤖 Robô devocional no Telegram: o que você marca lá (Bíblia, páginas, devocional juntos, Jornada do Pai) entra aqui sozinho', '🔐 Suas anotações e aplicações continuam só no Prumo', '📊 Resumo da carteira sem investimentos lançados agora avisa em vez de mostrar zeros'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -16564,6 +16569,84 @@ document.addEventListener('click', (e) => {
 }, true);
 setTimeout(() => { try { const c = rsCfg(); if (c.auto && c.senha && Date.now() - c.ult > 6.5 * 864e5 && (db.invest?.ativos || []).length) rsEnviar(true); } catch (e) { /* */ } }, 8000);
 if (typeof BUSCA_INV !== 'undefined') BUSCA_INV.push(['Resumo da carteira no Telegram', 'Investimentos › Alertas', 'alertas']);
+
+/* =================== 11.13: robô devocional no Telegram (sincronia pelo porteiro; nada do devocional passa pelo GitHub) =================== */
+// O Prumo manda ao porteiro um retrato do dia (plano da Bíblia, livros, dias cumpridos, Jornada do Pai) e recebe o que você marcou no Telegram.
+// Suas anotações (O que diz, O que revela, O que vou fazer), aplicações, orações e revisão escrita NÃO saem do Prumo.
+let dsTimer = null, dsRodando = false, dsSemDev = false, dsUlt = { em: 0, sig: '', ok: null, rec: 0, erro: '' };
+const dsAcks = () => { try { return JSON.parse(lsGet('ds-ack') || '[]'); } catch (e) { return []; } };
+const dsSalvarAcks = (a) => lsSet('ds-ack', JSON.stringify(a.slice(-300)));
+function dsSnap() {
+  const H = hoje(); const p = leiPlano(); const pr = p ? mdProgresso(p) : null;
+  const lidoH = (db.diario || []).filter((x) => x.quem === leiQ && x.tipo === 'leitura' && x.data === H).map((x) => x.ref).filter(Boolean);
+  const livros = {}, proximos = {};
+  Object.keys(LEI_TR).forEach((tr) => { const l = leiAtual(tr); if (l) livros[tr] = { id: l.id, titulo: l.titulo, pagina: l.pagina || 0, total: l.total || 0, hoje: leiHojeLivro(l).pags }; const f = leiFila(tr).map((x) => x.titulo).slice(0, 3); if (f.length) proximos[tr] = f; });
+  const dias = {}; for (let i = 0; i < 21; i++) { const d = addDias(H, -i); const o = {}; if (leiBibliaHoje(d)) o.b = 1; if (leiDia('minimo', d).length) o.m = 1; if (leiDia('juntos', d).length) o.j = 1; const pg = soma(db.livroReg.filter((r) => r.data === d), (r) => Math.max(0, r.ate - r.de)); if (pg) o.p = pg; if (Object.keys(o).length) dias[d] = o; }
+  const cumpridos = []; for (let i = 0; i < 120; i++) { const d = addDias(H, -i); if (leiCumprido(d)) cumpridos.push(d); }
+  let jp = null; try { const c = jpCfg(); if (c) { const A = jpAtivos(c); jp = { fase: c.fase, semana: jpSemanaNum(c), ativos: A.map((h) => ({ k: h.k, ic: h.ic, t: h.t, min: h.min, comp: h.comp })), hoje: Object.fromEntries(A.map((h) => [h.k, jpStatus(h, H)]).filter(([, v]) => v)) }; } } catch (e) { jp = null; }
+  let memo = null; try { const m = typeof dvMemo === 'function' ? dvMemo() : null; if (m && m.ref) memo = { ref: m.ref }; } catch (e) { memo = null; }
+  let revisao = null; if (new Date(H + 'T12:00').getDay() === 0) { const r = leiRevisao(); revisao = { fin: !!r.fin, apr: !!r.apr, pri: !!r.pri }; }
+  return { v: 1, data: H, plano: p && pr ? { nome: p.nome, total: pr.total, feitos: pr.feitos, prox: pr.prox, fim: pr.fim } : null,
+    fila: p && pr && !pr.fim ? pr.dias.slice(pr.prox, pr.prox + 14).map((caps) => ({ ref: mdRef(caps), link: mdLink(caps[0][0], caps[0][1], p) })) : [],
+    lido: lidoH.length ? lidoH.join(', ') : null, provBase: mdLink(MD_IDX.PRO, 99, p).replace(/\.99\./, '.{c}.'),
+    livros, proximos, dias, cumpridos, jp, memo, revisao };
+}
+// aplica o que veio do Telegram; cada marcação tem um id e nunca entra duas vezes
+function dsAplicar(evs) {
+  const feitos = new Set(dsAcks()); let mudou = 0; const temId = (id) => (db.diario || []).some((x) => x.id === id) || db.livroReg.some((x) => x.id === id);
+  const dia = (d, id) => { if (!mdDe(leiQ, 'dia').some((x) => x.data === d)) db.diario.push({ id: id + '-d', quem: leiQ, data: d, tipo: 'dia' }); };
+  evs.forEach((e) => {
+    if (!e || !e.id || feitos.has(e.id)) return; const id = 'tg-' + e.id; const d = /^\d{4}-\d{2}-\d{2}$/.test(e.data || '') ? e.data : hoje();
+    try {
+      if (temId(id)) { /* já entrou por outro aparelho */ }
+      else if (e.t === 'li') { const p = leiPlano(); if (p && !leiBibliaHoje(d)) { const pr = mdProgresso(p); if (!pr.fim) { db.diario.push({ id, quem: leiQ, data: d, tipo: 'leitura', plano: p.id, dia: pr.prox, ref: mdRef(pr.dias[pr.prox]), via: 'telegram' }); if (pr.prox === pr.total - 1) db.diario.push({ id: id + '-f', quem: leiQ, data: d, tipo: 'fimplano', ref: p.nome }); dia(d, id); mudou++; } } }
+      else if (e.t === 'min') { if (!leiDia('minimo', d).length) { db.diario.push({ id, quem: leiQ, data: d, tipo: 'minimo', vers: '', oracao: '', via: 'telegram' }); dia(d, id); mudou++; } }
+      else if (e.t === 'jun') { if (!leiDia('juntos', d).length) { db.diario.push({ id, quem: leiQ, data: d, tipo: 'juntos', via: 'telegram' }); mudou++; } }
+      else if (e.t === 'pag') { const l = (e.livro && db.livros.find((x) => x.id === e.livro && x.status === 'lendo')) || leiAtual(e.tr); const ate = Math.round(+e.ate || 0); if (l && ate > (l.pagina || 0)) { db.livroReg.push({ id, livro: l.id, data: d, de: l.pagina || 0, ate }); l.pagina = ate; mudou++; } }
+      else if (e.t === 'fim') { const l = db.livros.find((x) => x.id === e.livro); if (l && l.status !== 'concluido') { leiConcluir(l.id); mudou++; } }
+      else if (e.t === 'jp') { const h = JP_H.find((x) => x.k === e.k); if (h && jpCfg()) { const m = { ...jpMarks(d) }; if (e.tipo === 'c' || e.tipo === 'm') m[e.k] = e.tipo; else delete m[e.k]; const L = RI(); const rid = `jp-${d}`; const i = L.findIndex((x) => x.id === rid); const o = { id: rid, p: 'mat', tipo: 'jp', data: d, m }; if (i >= 0) L[i] = { ...L[i], ...o }; else L.push(o); mudou++; } }
+    } catch (x) { console.warn('robô devocional: não apliquei', e, x); }
+    feitos.add(e.id);
+  });
+  dsSalvarAcks([...feitos]);
+  return mudou;
+}
+async function dsSync(forcar = false) {
+  const c = rsCfg(); if (!db || !c.senha || dsSemDev || dsRodando || bloqueado || !navigator.onLine) return false;
+  if (!db.livros || !db.livros.length) return false;
+  let snap; try { snap = dsSnap(); } catch (e) { console.warn('robô devocional: retrato', e); return false; }
+  const ack = dsAcks(); const sig = JSON.stringify(snap);
+  if (!forcar && !ack.length && sig === dsUlt.sig && Date.now() - dsUlt.em < 60000) return false;
+  dsRodando = true;
+  try {
+    const r = await fetch(c.url.replace(/\/+$/, '') + '/dev/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chave: c.senha, snap, ack }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.erro === 'sem-dev') { dsSemDev = true; dsUlt = { ...dsUlt, ok: null, erro: 'sem-dev' }; return false; }
+    if (!r.ok || !j.ok) { dsUlt = { ...dsUlt, ok: false, erro: j.erro === 'senha' ? 'senha' : `HTTP ${r.status}` }; return false; }
+    if (ack.length) dsSalvarAcks(dsAcks().filter((x) => !ack.includes(x)));
+    dsUlt = { em: Date.now(), sig, ok: true, rec: dsUlt.rec, erro: '', ligado: !!j.ligado };
+    const ev = Array.isArray(j.eventos) ? j.eventos : [];
+    if (ev.length) { const n = dsAplicar(ev); dsUlt.rec += n; if (n) { changed(); toast(`🤖 ${n} ${n === 1 ? 'marcação' : 'marcações'} do Telegram ${n === 1 ? 'entrou' : 'entraram'} no Prumo`); } else dsAgendar(1500); }
+    return true;
+  } catch (e) { dsUlt = { ...dsUlt, ok: false, erro: 'rede' }; return false; } finally { dsRodando = false; }
+}
+function dsAgendar(ms = 4000) { clearTimeout(dsTimer); dsTimer = setTimeout(() => dsSync(), ms); }
+{ const _ch = changed; changed = function () { const r = _ch.apply(this, arguments); if (!dsSemDev && rsCfg().senha) dsAgendar(); return r; }; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dsAgendar(800); });
+setInterval(() => { if (document.visibilityState === 'visible') dsSync(); }, 180000);
+setTimeout(() => dsSync(true), 3000);
+function dsLinha() {
+  const c = rsCfg();
+  if (!c.senha) return '<div class="ds-st">🤖 Robô devocional no Telegram: guarde a senha do porteiro neste aparelho (Investimentos › Alertas › Resumo no Telegram) para ligar a sincronia.</div>';
+  if (dsSemDev) return '<div class="ds-st">🤖 Robô devocional: o porteiro ainda não tem o robô devocional (atualize o porteiro na Cloudflare).</div>';
+  if (dsUlt.ok === false) return `<div class="ds-st er">🤖 Robô devocional: não consegui sincronizar (${dsUlt.erro === 'senha' ? 'senha do porteiro errada' : dsUlt.erro === 'rede' ? 'sem internet' : esc(dsUlt.erro)}). <button class="btn sm" data-ds-sync>Tentar de novo</button></div>`;
+  if (dsUlt.ok) return `<div class="ds-st ok">🤖 Robô devocional sincronizado às ${new Date(dsUlt.em).toTimeString().slice(0, 5)}${dsUlt.ligado === false ? ' · falta apresentar o bot (link do /dev/ativar)' : ''}${dsUlt.rec ? ` · ${dsUlt.rec} ${dsUlt.rec === 1 ? 'marcação recebida' : 'marcações recebidas'} do Telegram` : ''} <button class="btn sm" data-ds-sync>Sincronizar</button></div>`;
+  return '<div class="ds-st">🤖 Robô devocional: sincronizando… <button class="btn sm" data-ds-sync>Sincronizar</button></div>';
+}
+{ const _rl = renderLeituras; renderLeituras = function () { _rl.apply(this, arguments); const el = $('#tab-leit .lei'); if (el && db && db.livros && db.livros.length) el.insertAdjacentHTML('beforeend', dsLinha()); }; }
+document.addEventListener('click', async (e) => { if (!e.target.closest('[data-ds-sync]')) return; dsSemDev = false; const ok = await dsSync(true); toast(ok ? '🤖 Sincronizado com o robô devocional' : 'Não consegui sincronizar agora.'); renderAll(); });
+// resumo da carteira: sem investimento lançado, manda um aviso simples em vez de zeros
+{ const _rs = rsTexto; rsTexto = function () { try { const T = investTotal(); if (!(T.lista || []).length && !(T.atual > 0)) return `<b>📊 Prumo · sua carteira em ${dmy(hoje()).slice(0, 5)}</b>\nNenhum investimento lançado ainda.\nQuando você lançar o primeiro investimento no Prumo, o resumo completo aparece aqui.\n\n<i>Enviado pelo Prumo direto ao Telegram: a carteira não passa pelo GitHub.</i>`; } catch (e) { /* segue o normal */ } return _rs.apply(this, arguments); }; }
 
 /* ---------- início ---------- */
 (async function boot() {
