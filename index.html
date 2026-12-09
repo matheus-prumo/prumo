@@ -1611,8 +1611,8 @@ tr.lt-g td{border-bottom:0;padding-top:14px}
 .rs-ck{display:flex!important;gap:8px;align-items:center}
 .rs-prev{white-space:pre-wrap;font-size:12.5px;background:var(--bg2,#f4f2ee);border-radius:10px;padding:10px;margin:10px 0 0}
 /* 11.13 robô devocional */
-.ds-st{font-size:12.5px;color:var(--muted,#6b6b6b);background:var(--bg2,#f4f2ee);border-radius:10px;padding:8px 10px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ds-st.ok{border-left:3px solid #3f8f5f}.ds-st.er{border-left:3px solid #c0392b}
+.ds-st{font-size:12.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ds-st.ok{border-left:3px solid var(--ok)}.ds-st.er{border-left:3px solid var(--bad)}
 .ds-st .btn{margin-left:auto}
 </style>
 </head>
@@ -4534,7 +4534,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.13';
+const APP_VERSAO = '11.14';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13635,6 +13635,7 @@ CEL_NOVIDADES['11.10'] = ['🔎 Explorar a lista: adicionar ação ou FII pelo c
 CEL_NOVIDADES['11.11'] = ['👨‍👧 Jornada do Pai: os 9 hábitos do Desafio do Pai em 3 fases, em Ritmo › Matheus › Pai e marido', '📖 Estudo da semana (Liderar servindo) e a conversa do mês com a Helen', '🏠 Cartão no Início e busca por "pai" ou "jornada"'];
 CEL_NOVIDADES['11.12'] = ['📨 Resumo da carteira no Telegram, enviado pelo Prumo (Investimentos › Alertas): a carteira não passa pelo GitHub'];
 CEL_NOVIDADES['11.13'] = ['🤖 Robô devocional no Telegram: o que você marca lá (Bíblia, páginas, devocional juntos, Jornada do Pai) entra aqui sozinho', '🔐 Suas anotações e aplicações continuam só no Prumo', '📊 Resumo da carteira sem investimentos lançados agora avisa em vez de mostrar zeros'];
+CEL_NOVIDADES['11.14'] = ['🤖 A linha do robô devocional se atualiza sozinha depois de sincronizar', '🌙 Linha do robô com as cores do tema (claro e escuro)'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -16628,8 +16629,9 @@ async function dsSync(forcar = false) {
     const ev = Array.isArray(j.eventos) ? j.eventos : [];
     if (ev.length) { const n = dsAplicar(ev); dsUlt.rec += n; if (n) { changed(); toast(`🤖 ${n} ${n === 1 ? 'marcação' : 'marcações'} do Telegram ${n === 1 ? 'entrou' : 'entraram'} no Prumo`); } else dsAgendar(1500); }
     return true;
-  } catch (e) { dsUlt = { ...dsUlt, ok: false, erro: 'rede' }; return false; } finally { dsRodando = false; }
+  } catch (e) { dsUlt = { ...dsUlt, ok: false, erro: 'rede' }; return false; } finally { dsRodando = false; dsLinhaAtualizar(); }
 }
+function dsLinhaAtualizar() { try { const el = $('.ds-st'); if (el) el.outerHTML = dsLinha(); } catch (e) { /* tela fechada */ } }
 function dsAgendar(ms = 4000) { clearTimeout(dsTimer); dsTimer = setTimeout(() => dsSync(), ms); }
 { const _ch = changed; changed = function () { const r = _ch.apply(this, arguments); if (!dsSemDev && rsCfg().senha) dsAgendar(); return r; }; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dsAgendar(800); });
