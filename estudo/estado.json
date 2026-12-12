@@ -56,7 +56,7 @@
  "polls": {},
  "lei": {
   "cf": 2,
-  "ctb": 8
+  "ctb": 10
  },
  "resumo": 6,
  "pausa": null,
@@ -103,5 +103,5 @@
   "L4",
   "L5"
  ],
- "oral_i": 92
+ "oral_i": 102
 }
