@@ -3042,7 +3042,7 @@ function recAjustes() {
 }
 
 /* =================== LOJA =================== */
-const vendaBruta = (v) => (Number(v.pix) || 0) + (Number(v.debito) || 0) + (Number(v.credito) || 0) + (Number(v.creditoP) || 0) + (Number(v.dinheiro) || 0);
+const vendaBruta = (v) => (Number(v.pix) || 0) + (Number(v.debito) || 0) + (Number(v.credito) || 0) + (Number(v.creditoP) || 0) + (Number(v.dinheiro) || 0) + (Number(v.outros) || 0);
 const vendaTaxa = (v) => cxTaxaVenda(v);
 function lojaMes(mes) {
   const L = db.loja; const vs = noMes(L.vendas, mes);
@@ -4534,7 +4534,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sy
 /* =================== SENHA E CRIPTOGRAFIA DOS DADOS =================== */
 // Os dados são cifrados com uma chave aleatória (AES-GCM 256). Essa chave fica guardada no arquivo
 // duas vezes: protegida pela senha e protegida pelo código de recuperação (PBKDF2-SHA256).
-const APP_VERSAO = '11.16';
+const APP_VERSAO = '11.17';
 let CRIPTO = null; // { dek: CryptoKey, kid, senha: {...}, rec: {...} } enquanto o app está desbloqueado
 const ITER = 250000;
 const b64 = { de: (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, para: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
@@ -13638,6 +13638,7 @@ CEL_NOVIDADES['11.13'] = ['🤖 Robô devocional no Telegram: o que você marca 
 CEL_NOVIDADES['11.14'] = ['🤖 A linha do robô devocional se atualiza sozinha depois de sincronizar', '🌙 Linha do robô com as cores do tema (claro e escuro)'];
 CEL_NOVIDADES['11.15'] = ['🙏 Pedidos de oração pelo Telegram: anote com "orar …" e marque quando Deus responder (o testemunho entra no caderno)', '📌 Versículo para memorizar também no Telegram, com as mesmas lacunas do Prumo', '🗂️ Respostas do robô salvas no Meu caderno', '👨‍👩‍👦 Às 20h30, versículo e perguntas para o devocional em família'];
 CEL_NOVIDADES['11.16'] = ['💭 Pelo Telegram: como você está, gratidão, anotações do capítulo e desafio do dia entram aqui', '📖 Estudo guiado, quiz da semana e anotações do culto no robô devocional'];
+CEL_NOVIDADES['11.17'] = ['🏪 Robô da loja no Telegram: a venda do dia e as contas pagas entram na Loja do Prumo', '🏠 Robô da casa: você e a Helen lançam gastos pelo Telegram e eles entram nos Lançamentos'];
 
 /* ---------- v8.4 · 🏛️ Mestres da disciplina + 📜 plano de longo prazo ---------- */
 function inv84() { const I = inv83(); if (!I.habitos || typeof I.habitos !== 'object') I.habitos = {}; if (!I.planoLP) I.planoLP = { regras: PLANO_PADRAO.slice(), assinado: null, helen: null, revisar: null }; if (!I.bola) I.bola = { v: null, dy: 8, anos: 10 }; return I; }
@@ -16671,6 +16672,74 @@ document.addEventListener('click', async (e) => { if (!e.target.closest('[data-d
 { const _it = dvCadernoItens; dvCadernoItens = function () { const it = _it.apply(this, arguments);
   (db.diario || []).filter((x) => x.quem === leiQ && x.tipo === 'ianota').forEach((x) => it.push({ k: 'nota', c: 'v', t: x.texto, s: `🤖 Resposta do robô${x.pergunta ? ` · ${x.pergunta}` : ''}`, d: x.data }));
   return it.sort((a, b) => (a.d < b.d ? 1 : -1)); }; }
+
+/* =================== 11.17: robôs da loja e da casa (sincronia pelo porteiro; nenhum valor passa pelo GitHub) =================== */
+let fsTimer = null, fsRodando = false, fsUlt = { em: 0, sig: '' };
+const fsAcks = () => { try { return JSON.parse(lsGet('fs-ack') || '{"loja":[],"casa":[]}'); } catch (e) { return { loja: [], casa: [] }; } };
+const fsSalvarAcks = (a) => lsSet('fs-ack', JSON.stringify({ loja: (a.loja || []).slice(-400), casa: (a.casa || []).slice(-400) }));
+function fsSnap() {
+  const H = hoje(); const ym = ymOf(H); const ymAnt = ymOf(addMDate(H, -1));
+  const vendasDia = {}; (db.loja.vendas || []).forEach((v) => { if (ymOf(v.data) === ym || ymOf(v.data) === ymAnt) vendasDia[v.data] = r2((vendasDia[v.data] || 0) + vendaBruta(v)); });
+  const desp = (db.lancamentos || []).filter((l) => l.tipo === 'Despesa');
+  const gastosMes = { [ym]: {} }; desp.filter((l) => ymOf(l.data) === ym).forEach((l) => { gastosMes[ym][l.categoria] = r2((gastosMes[ym][l.categoria] || 0) + (Number(l.valor) || 0)); });
+  const ini = addDias(H, -14);
+  return {
+    loja: { custoPct: db.loja.custoPct, vendasDia },
+    casa: { cats: (db.categorias || []).filter((c) => c.tipo === 'Despesa').map((c) => ({ nome: c.nome, meta: Number(c.meta) || 0 })), gastosMes,
+      gastos14: desp.filter((l) => l.data > ini && l.data <= H).map((l) => ({ id: String(l.id).replace(/^tg-/, ''), data: l.data, valor: Number(l.valor) || 0, cat: l.categoria, por: l.membro })).slice(-300),
+      contas: (db.contas || []).map((c) => ({ id: c.id, nome: c.nome, tipo: c.tipo })), membros: db.membros || [] },
+  };
+}
+function fsAplicar(q, evs) {
+  const feitos = new Set(fsAcks()[q] || []); let mudou = 0;
+  evs.forEach((e) => {
+    if (!e || !e.id || feitos.has(e.id)) return; const id = 'tg-' + e.id; const d = /^\d{4}-\d{2}-\d{2}$/.test(e.data || '') ? e.data : hoje();
+    try {
+      if (q === 'loja' && e.t === 'venda') {
+        const ex = db.loja.vendas.find((v) => v.data === d); const tot = r2(Number(e.total) || 0);
+        if (ex && ex.via !== 'telegram') { /* o Prumo já tem o fechamento detalhado desse dia: ele vale */ }
+        else if (!(tot > 0)) { if (ex) { db.loja.vendas = db.loja.vendas.filter((v) => v !== ex); mudou++; } }
+        else { const f = e.formas || null; const v = ex || { id, data: d, obs: '' }; Object.assign(v, { pix: r2(f && f.pix || 0), debito: r2(f && f.debito || 0), credito: r2(f && f.credito || 0), dinheiro: r2(f && f.dinheiro || 0), outros: f ? 0 : tot, via: 'telegram', obs: `pelo Telegram (${e.por || ''})` });
+          if (!ex) db.loja.vendas.push(v); mudou++; }
+      } else if (q === 'loja' && e.t === 'custo') { const p = Number(e.pct); if (p >= 5 && p <= 95) { db.loja.custoPct = p; mudou++; } }
+      else if (q === 'loja' && e.t === 'desp') { if (!(db.loja.despesas || []).some((x) => x.id === id)) { db.loja.despesas.push({ id, data: d, descricao: e.nome || 'Conta', categoria: e.cat || 'Outros', valor: r2(Number(e.valor) || 0), via: 'telegram' }); mudou++; } }
+      else if (q === 'loja' && e.t === 'despdel') { const n0 = db.loja.despesas.length; db.loja.despesas = db.loja.despesas.filter((x) => x.id !== 'tg-' + e.ref); if (db.loja.despesas.length !== n0) mudou++; }
+      else if (q === 'casa' && e.t === 'gasto') {
+        if (!db.lancamentos.some((l) => l.id === id)) {
+          const cat = db.categorias.some((c) => c.nome === e.cat && c.tipo === 'Despesa') ? e.cat : 'Outros';
+          const membro = db.membros.includes(e.membro) ? e.membro : db.membros.includes('Casa') ? 'Casa' : db.membros[0];
+          const conta = (db.contas.find((c) => c.nome === e.conta) || db.contas.find((c) => c.tipo !== 'cartao') || db.contas[0] || {}).id;
+          db.lancamentos.push({ id, data: d, descricao: e.desc || cat, tipo: 'Despesa', categoria: cat, membro, conta, valor: r2(Number(e.valor) || 0), via: 'telegram' }); mudou++;
+        }
+      } else if (q === 'casa' && e.t === 'gastodel') { const n0 = db.lancamentos.length; db.lancamentos = db.lancamentos.filter((l) => l.id !== 'tg-' + e.ref); if (db.lancamentos.length !== n0) mudou++; }
+    } catch (x) { console.warn('robô ' + q + ': não apliquei', e, x); }
+    feitos.add(e.id);
+  });
+  const a = fsAcks(); a[q] = [...feitos]; fsSalvarAcks(a);
+  return mudou;
+}
+async function fsSync(forcar = false) {
+  const c = rsCfg(); if (!db || !c.senha || fsRodando || bloqueado || !navigator.onLine) return false;
+  let snap; try { snap = fsSnap(); } catch (e) { console.warn('robôs loja/casa: retrato', e); return false; }
+  const ack = fsAcks(); const sig = JSON.stringify(snap); const temAck = (ack.loja || []).length + (ack.casa || []).length;
+  if (!forcar && !temAck && sig === fsUlt.sig && Date.now() - fsUlt.em < 60000) return false;
+  fsRodando = true;
+  try {
+    const r = await fetch(c.url.replace(/\/+$/, '') + '/fin/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chave: c.senha, ...snap, ack }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) return false;
+    const a = fsAcks(); for (const q of ['loja', 'casa']) a[q] = (a[q] || []).filter((x) => !(ack[q] || []).includes(x)); fsSalvarAcks(a);
+    fsUlt = { em: Date.now(), sig }; let n = 0;
+    for (const q of ['loja', 'casa']) { const ev = (j[q] && j[q].eventos) || []; if (ev.length) n += fsAplicar(q, ev); }
+    if (n) { changed(); toast(`🤖 ${n} ${n === 1 ? 'lançamento' : 'lançamentos'} do Telegram ${n === 1 ? 'entrou' : 'entraram'} no Prumo`); }
+    else if (['loja', 'casa'].some((q) => ((j[q] && j[q].eventos) || []).length)) setTimeout(() => fsSync(), 1500);
+    return true;
+  } catch (e) { return false; } finally { fsRodando = false; }
+}
+{ const _ch2 = changed; changed = function () { const r = _ch2.apply(this, arguments); if (rsCfg().senha) { clearTimeout(fsTimer); fsTimer = setTimeout(() => fsSync(), 5000); } return r; }; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => fsSync(), 1200); });
+setInterval(() => { if (document.visibilityState === 'visible') fsSync(); }, 180000);
+setTimeout(() => fsSync(true), 4000);
+
 /* ---------- início ---------- */
 (async function boot() {
   let local = null; try { local = localStorage.getItem('ff-db'); } catch (e) { local = null; }
